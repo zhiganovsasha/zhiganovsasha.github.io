@@ -39,14 +39,14 @@ const CURATED_METADATA = {
     code: 'AZ-PH-0001',
     alt: 'Singapore Airlines Airbus A350-900 parked on a snow-covered apron during snowfall, showing curved winglet, turbofan engine, and forward fuselage.',
     location: 'Moscow',
-    collections: ['events', 'architecture'],
+    collections: ['reportage', 'architecture'],
     featured: true,
   },
   'IMG_9555.jpg': {
     code: 'AZ-PH-0002',
     alt: 'Low-angle wide view across snowy tarmac of a Singapore Airlines Airbus A350-900 undergoing winter de-icing service by airport trucks.',
     location: 'Moscow',
-    collections: ['landscape', 'events'],
+    collections: ['landscape', 'reportage'],
     featured: true,
   },
   'IMG_9674.jpg': {
@@ -81,7 +81,7 @@ const CURATED_METADATA = {
     code: 'AZ-PH-0007',
     alt: 'Full-length vertical portrait of a visitor in high-visibility gear smiling beneath the circular cowling of an airliner jet engine.',
     location: 'Moscow',
-    collections: ['portraits', 'events'],
+    collections: ['portraits', 'reportage'],
     featured: true,
   },
   'IMG_9688.jpg': {
@@ -109,7 +109,7 @@ const CURATED_METADATA = {
     code: 'AZ-PH-0011',
     alt: 'Spotter wearing a festive Santa hat and neon vest standing on snow beneath a wide-body aircraft turbofan engine intake.',
     location: 'Moscow',
-    collections: ['portraits', 'events'],
+    collections: ['portraits', 'reportage'],
     featured: false,
   },
   'IMG_9692.jpg': {
@@ -137,7 +137,7 @@ const CURATED_METADATA = {
     code: 'AZ-PH-0015',
     alt: 'Airport apron shuttle bus driving forward through heavy falling snow at dusk with warm headlights illuminating the icy road.',
     location: 'Moscow',
-    collections: ['street', 'events'],
+    collections: ['street', 'reportage'],
     featured: true,
   },
   'IMG_9710.jpg': {
@@ -158,21 +158,21 @@ const CURATED_METADATA = {
     code: 'AZ-PH-0018',
     alt: 'Regional passenger jet illuminated by runway lights taxiing past a glowing red holding point sign against a dark sky.',
     location: 'Moscow',
-    collections: ['landscape', 'events'],
+    collections: ['landscape', 'reportage'],
     featured: false,
   },
   'IMG_9781.jpg': {
     code: 'AZ-PH-0019',
     alt: 'Square night photograph of a Thai Airways Boeing 747 taxiing on snowy tarmac with a bright starburst landing light.',
     location: 'Moscow',
-    collections: ['events', 'architecture'],
+    collections: ['reportage', 'architecture'],
     featured: true,
   },
   'IMG_9786.jpg': {
     code: 'AZ-PH-0020',
     alt: 'Side profile of a Thai Airways Boeing 747 forward fuselage and iconic upper deck illuminated against the night sky.',
     location: 'Moscow',
-    collections: ['architecture', 'events'],
+    collections: ['architecture', 'reportage'],
     featured: true,
   },
   'IMG_9789.jpg': {
@@ -274,11 +274,51 @@ function extractYearFromExif(exifBuffer) {
   return match ? match[1] : undefined;
 }
 
+function extractYearFromFilename(filename) {
+  const match = filename.match(/(?:^|[^0-9])(19\d{2}|20\d{2})(?:[^0-9]|$)/);
+  return match ? match[1] : undefined;
+}
+
+function collectImageFiles(dir, recursive = false) {
+  const results = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name.startsWith('.')) continue;
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (recursive) {
+        results.push(...collectImageFiles(fullPath, true));
+      }
+    } else if (entry.isFile() && /\.(jpe?g|png|webp|tif?f)$/i.test(entry.name)) {
+      results.push(fullPath);
+    }
+  }
+  return results.sort((a, b) => a.localeCompare(b, 'en'));
+}
+
+function getMaxExistingOrder(contentDir) {
+  let maxOrder = 0;
+  for (const file of fs.readdirSync(contentDir)) {
+    if (!file.endsWith('.json')) continue;
+    try {
+      const data = JSON.parse(fs.readFileSync(path.join(contentDir, file), 'utf8'));
+      if (typeof data.order === 'number' && data.order > maxOrder) {
+        maxOrder = data.order;
+      }
+    } catch {
+      // ignore invalid json
+    }
+  }
+  return maxOrder;
+}
+
 function parseArgs(argv) {
   const opts = {
     source: null,
     pilot: false,
     limit: 0,
+    append: false,
+    collection: null,
+    recursive: false,
   };
   for (let i = 2; i < argv.length; i++) {
     const arg = argv[i];
@@ -289,6 +329,12 @@ function parseArgs(argv) {
       opts.source = argv[++i];
     } else if (arg === '--limit' && argv[i + 1]) {
       opts.limit = Number.parseInt(argv[++i], 10) || 0;
+    } else if (arg === '--append') {
+      opts.append = true;
+    } else if (arg === '--collection' && argv[i + 1]) {
+      opts.collection = argv[++i];
+    } else if (arg === '--recursive') {
+      opts.recursive = true;
     }
   }
   return opts;
@@ -317,29 +363,26 @@ async function main() {
   fs.mkdirSync(fullDir, { recursive: true });
   fs.mkdirSync(contentDir, { recursive: true });
 
-  const allFiles = fs
-    .readdirSync(sourceDir)
-    .filter((f) => /\.(jpe?g|png|webp|tif?f)$/i.test(f))
-    .sort((a, b) => a.localeCompare(b, 'en'));
-
+  const allFiles = collectImageFiles(sourceDir, opts.recursive);
   const files = opts.limit > 0 ? allFiles.slice(0, opts.limit) : allFiles;
+  const startOrder = opts.append ? getMaxExistingOrder(contentDir) : 0;
 
   console.log(
-    `Processing ${files.length} photograph(s) from "${sourceDir}"${opts.pilot ? ' [PILOT MODE]' : ''}...`
+    `Processing ${files.length} photograph(s) from "${sourceDir}"${opts.pilot ? ' [PILOT MODE]' : ''}${opts.append ? ` [APPEND from ${startOrder + 1}]` : ''}...`
   );
 
   for (let idx = 0; idx < files.length; idx++) {
-    const filename = files[idx];
-    const inputPath = path.join(sourceDir, filename);
-    const curated = CURATED_METADATA[filename];
+    const inputPath = files[idx];
+    const filename = path.basename(inputPath);
+    const curated = opts.append ? undefined : CURATED_METADATA[filename];
 
-    const order = idx + 1;
+    const order = startOrder + idx + 1;
     const code = curated?.code || `AZ-PH-${String(order).padStart(4, '0')}`;
     const slug = code.toLowerCase();
 
     const srcImage = sharp(inputPath, { failOn: 'none' });
     const srcMeta = await srcImage.metadata();
-    const extractedYear = extractYearFromExif(srcMeta.exif);
+    const extractedYear = extractYearFromExif(srcMeta.exif) || extractYearFromFilename(filename);
     const year = curated?.year || extractedYear;
 
     // 1. Clean grid thumbnail (~900px longest edge, WebP, no watermark, stripped EXIF/GPS)
@@ -413,7 +456,7 @@ async function main() {
         `Photograph ${code} by Alexander Zhiganov${year ? ` (${year})` : ''}.`,
       ...(year ? { year } : {}),
       ...(curated?.location ? { location: curated.location } : {}),
-      collections: curated?.collections || ['events'],
+      collections: curated?.collections || [opts.collection || 'reportage'],
       featured: curated?.featured ?? order <= 12,
       thumbSrc: `/images/art/photos/thumbs/${slug}.webp`,
       thumbWidth: thumbInfo.width,
@@ -446,7 +489,7 @@ async function main() {
     doNotTrainAiAssertion: true,
     licensingUrl: LICENSING_URL,
     fullJpegDirectory: 'public/images/art/photos/full/',
-    processedCount: files.length,
+    processedCount: fs.readdirSync(contentDir).filter((f) => f.endsWith('.json')).length,
   };
   fs.writeFileSync(
     path.join(PROJECT_ROOT, 'public/images/art/photos/c2pa-profile.json'),

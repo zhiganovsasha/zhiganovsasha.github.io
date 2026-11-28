@@ -21,14 +21,12 @@ export interface PhotoEntry {
 interface Props {
   photos: PhotoEntry[];
   galleryId?: string;
-  showCaptionPrototype?: boolean;
   includeJsonLd?: boolean;
 }
 
 const {
   photos,
   galleryId = 'photo-gallery',
-  showCaptionPrototype = true,
   includeJsonLd = true,
 } = Astro.props;
 
@@ -78,53 +76,7 @@ const jsonLdPayload = includeJsonLd
   )
 }
 
-<div
-  class="photo-gallery-root"
-  data-photo-gallery-root
-  data-caption-mode="none"
->
-  {
-    showCaptionPrototype && (
-      <div class="gallery-toolbar">
-        <div
-          class="caption-switcher"
-          role="group"
-          aria-label="Grid caption display mode"
-        >
-          <span class="switcher-label">Grid captions:</span>
-          <button
-            type="button"
-            class="caption-mode-btn is-active"
-            data-set-caption="none"
-            aria-pressed="true"
-          >
-            Clean grid
-          </button>
-          <button
-            type="button"
-            class="caption-mode-btn"
-            data-set-caption="code"
-            aria-pressed="false"
-          >
-            Catalog ID
-          </button>
-          <button
-            type="button"
-            class="caption-mode-btn"
-            data-set-caption="meta"
-            aria-pressed="false"
-          >
-            ID + year &amp; location
-          </button>
-        </div>
-        <p class="toolbar-count">
-          <span>{photos.length}</span>{' '}
-          {photos.length === 1 ? 'photograph' : 'photographs'}
-        </p>
-      </div>
-    )
-  }
-
+<div class="photo-gallery-root">
   <ul class="photo-grid" id={galleryId} data-pswp-gallery role="list">
     {
       photos.map((photo, index) => {
@@ -153,10 +105,6 @@ const jsonLdPayload = includeJsonLd
                   loading={index < 6 ? 'eager' : 'lazy'}
                   decoding="async"
                 />
-              </span>
-              <span class="photo-caption">
-                <code class="photo-code">{photo.code}</code>
-                {metaText && <span class="photo-meta">{metaText}</span>}
               </span>
             </a>
           </li>
@@ -257,40 +205,7 @@ const jsonLdPayload = includeJsonLd
   import PhotoSwipe from '../vendor/photoswipe/photoswipe.esm.js';
 
   function initPhotoGalleries() {
-    // 1. Caption prototype switcher (persisted across photography pages in localStorage)
-    const roots = document.querySelectorAll<HTMLElement>('[data-photo-gallery-root]');
-    const savedMode = window.localStorage?.getItem('az-photo-caption-mode') || 'none';
-
-    const applyCaptionMode = (mode: string) => {
-      roots.forEach((root) => {
-        root.setAttribute('data-caption-mode', mode);
-        root.querySelectorAll<HTMLButtonElement>('[data-set-caption]').forEach((btn) => {
-          const active = btn.getAttribute('data-set-caption') === mode;
-          btn.classList.toggle('is-active', active);
-          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-        });
-      });
-      try {
-        window.localStorage?.setItem('az-photo-caption-mode', mode);
-      } catch {
-        // ignore storage quota errors
-      }
-    };
-
-    if (savedMode === 'none' || savedMode === 'code' || savedMode === 'meta') {
-      applyCaptionMode(savedMode);
-    }
-
-    roots.forEach((root) => {
-      root.querySelectorAll<HTMLButtonElement>('[data-set-caption]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const mode = btn.getAttribute('data-set-caption') || 'none';
-          applyCaptionMode(mode);
-        });
-      });
-    });
-
-    // 2. Inquiry dialog controller
+    // 1. Inquiry dialog controller
     const dialog = document.getElementById('photo-inquiry-dialog') as HTMLDialogElement | null;
     const codeEl = dialog?.querySelector('[data-inquiry-code]') as HTMLElement | null;
     const metaEl = dialog?.querySelector('[data-inquiry-meta]') as HTMLElement | null;
@@ -475,66 +390,6 @@ const jsonLdPayload = includeJsonLd
     width: 100%;
   }
 
-  .gallery-toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px 24px;
-    margin-bottom: 28px;
-  }
-
-  .caption-switcher {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px;
-    padding: 4px;
-    background: var(--bg-sunken);
-  }
-
-  .switcher-label {
-    font-size: var(--type-small);
-    color: var(--mute);
-    padding: 6px 10px 6px 12px;
-    font-weight: 500;
-  }
-
-  .caption-mode-btn {
-    appearance: none;
-    background: transparent;
-    border: 0;
-    border-radius: 0;
-    color: var(--mute);
-    font-family: var(--font);
-    font-size: var(--type-small);
-    font-weight: 550;
-    padding: 6px 12px;
-    min-height: 36px;
-    cursor: pointer;
-    transition:
-      color var(--dur-fast) var(--ease-out),
-      background var(--dur-fast) var(--ease-out),
-      border-color var(--dur-fast) var(--ease-out);
-  }
-
-  .caption-mode-btn:hover {
-    color: var(--ink);
-  }
-
-  .caption-mode-btn.is-active {
-    background: var(--bg-surface);
-    color: var(--ink);
-    font-weight: 650;
-  }
-
-  .toolbar-count {
-    margin: 0;
-    font-size: var(--type-small);
-    color: var(--mute);
-    font-variant-numeric: tabular-nums;
-  }
-
   /* ---------- PHOTO GRID ---------- */
 
   .photo-grid {
@@ -584,42 +439,6 @@ const jsonLdPayload = includeJsonLd
 
   .photo-card:hover .photo-thumb {
     transform: scale(1.02);
-  }
-
-  /* Caption Prototype Variants */
-  .photo-caption {
-    display: none;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-    padding-top: 10px;
-    font-size: var(--type-small);
-    line-height: 1.35;
-  }
-
-  .photo-code {
-    font-family: var(--font-code);
-    font-size: var(--type-small);
-    font-weight: 500;
-    color: var(--ink);
-  }
-
-  .photo-meta {
-    font-family: var(--font);
-    font-size: var(--type-small);
-    color: var(--mute);
-  }
-
-  .photo-gallery-root[data-caption-mode='code'] .photo-caption {
-    display: flex;
-  }
-
-  .photo-gallery-root[data-caption-mode='code'] .photo-meta {
-    display: none;
-  }
-
-  .photo-gallery-root[data-caption-mode='meta'] .photo-caption {
-    display: flex;
   }
 
   /* ---------- INQUIRY DIALOG ---------- */

@@ -8,22 +8,20 @@ const allPhotos = (await getCollection('photos'))
   .map((entry) => entry.data)
   .sort((a, b) => a.order - b.order);
 
-const featuredPhotos = allPhotos.filter((p) => p.featured).slice(0, 4);
+const shumPreviewImages = worksData.map((work) => work.cover.src);
 
-const shumHighlights = [
-  worksData[0], // the Rock of History
-  worksData[1], // Seedling
-  worksData[2], // alive
-  worksData[7], // Microrave
-];
-
-const shumCategories = [
-  { title: 'Projection mapping', count: '1' },
-  { title: 'Art installations', count: '5' },
-  { title: 'AV performance', count: '1' },
-  { title: 'Video art', count: '2' },
-  { title: 'Sculpture', count: '1' },
-];
+const photoPreviewSet = new Set<string>();
+for (const col of PHOTO_COLLECTIONS) {
+  const matching = allPhotos.filter((p) => p.collections.includes(col.slug));
+  for (const photo of matching.slice(0, 3)) {
+    photoPreviewSet.add(photo.thumbSrc);
+  }
+}
+for (const photo of allPhotos.filter((p) => p.featured)) {
+  if (photoPreviewSet.size >= 18) break;
+  photoPreviewSet.add(photo.thumbSrc);
+}
+const photoPreviewImages = Array.from(photoPreviewSet);
 ---
 
 <Base
@@ -50,37 +48,29 @@ const shumCategories = [
 
   <section class="section entry-section" aria-label="Art directions">
     <div class="wrap entry-stack">
-      <!-- SHUM Studio Card -->
-      <article class="entry-card" aria-labelledby="shum-entry-title">
-        <div class="entry-copy">
-          <div class="entry-top">
-            <h2 id="shum-entry-title" class="entry-title">
-              <a href="/art/shum" class="entry-title-link">
-                SHUM
-              </a>
-            </h2>
-            <p class="entry-lead">
-              Physical light installations, spatial objects, projection mapping, audiovisual performances, and generative systems.
-            </p>
-            <p class="entry-body muted">
-              Co-founded in January 2023 with Andrey Gorlachev. A collective of eleven specialists with over 40 exhibitions and festivals across seven countries, including Sharjah Light Festival, Intervals, and Outline.
-            </p>
-          </div>
+      <!-- SHUM Studio Row -->
+      <article
+        class="entry-row js-cursor-row"
+        aria-labelledby="shum-entry-title"
+        data-images={JSON.stringify(shumPreviewImages)}
+      >
+        <div class="entry-left">
+          <h2 id="shum-entry-title" class="entry-title">
+            <a href="/art/shum" class="entry-title-link">
+              SHUM
+            </a>
+          </h2>
+          <p class="entry-facts">
+            {worksData.length} works, 40+ exhibitions, 7 countries
+          </p>
+        </div>
 
-          <div class="entry-collections">
-            <h3 class="collections-heading">Disciplines</h3>
-            <ul class="discipline-tags" role="list">
-              {
-                shumCategories.map((cat) => (
-                  <li class="discipline-tag">
-                    <span>{cat.title}</span>
-                    <span class="tag-count">({cat.count})</span>
-                  </li>
-                ))
-              }
-            </ul>
-          </div>
-
+        <div class="entry-right">
+          <p class="entry-desc">
+            Physical light installations, spatial objects, projection mapping,
+            audiovisual performances, and generative systems. Co-founded in
+            January 2023 with Andrey Gorlachev.
+          </p>
           <div class="entry-actions">
             <a class="btn btn-primary" href="/art/shum">
               Explore SHUM <span aria-hidden="true">↗</span>
@@ -95,74 +85,32 @@ const shumCategories = [
             </a>
           </div>
         </div>
-
-        <a
-          class="entry-mosaic"
-          href="/art/shum"
-          aria-label="Open SHUM section"
-        >
-          {
-            shumHighlights.map((work) => (
-              <figure class="mosaic-cell">
-                <img
-                  src={work.cover.src}
-                  width={work.cover.width}
-                  height={work.cover.height}
-                  alt={work.cover.alt}
-                  loading="eager"
-                  decoding="async"
-                />
-              </figure>
-            ))
-          }
-        </a>
       </article>
 
-      <!-- Photography Card -->
-      <article class="entry-card" aria-labelledby="photography-entry-title">
-        <div class="entry-copy">
-          <div class="entry-top">
-            <h2 id="photography-entry-title" class="entry-title">
-              <a href="/art/photography" class="entry-title-link">
-                Photography
-              </a>
-            </h2>
-            <p class="entry-lead">
-              An edited authorial portfolio across street observation,
-              portraits, landscapes, architecture, live events, mobile frames,
-              and monochrome film studies.
-            </p>
-            <p class="entry-body muted">
-              Curated in seven collections with fullscreen inspection,
-              Content Credentials, and direct inquiries for fine art prints or
-              individual licenses.
-            </p>
-          </div>
+      <!-- Photography Row -->
+      <article
+        class="entry-row js-cursor-row"
+        aria-labelledby="photography-entry-title"
+        data-images={JSON.stringify(photoPreviewImages)}
+      >
+        <div class="entry-left">
+          <h2 id="photography-entry-title" class="entry-title">
+            <a href="/art/photography" class="entry-title-link">
+              Photography
+            </a>
+          </h2>
+          <p class="entry-facts">
+            {PHOTO_COLLECTIONS.length} collections, {allPhotos.length} photographs
+          </p>
+        </div>
 
-          <div class="entry-collections">
-            <h3 class="collections-heading">Collections</h3>
-            <ul class="collection-pills" role="list">
-              {
-                PHOTO_COLLECTIONS.map((col) => {
-                  const count = allPhotos.filter((p) =>
-                    p.collections.includes(col.slug)
-                  ).length;
-                  return (
-                    <li>
-                      <a
-                        class="collection-pill"
-                        href={`/art/photography/${col.slug}`}
-                      >
-                        <span>{col.title}</span>
-                        <span class="pill-count">({count})</span>
-                      </a>
-                    </li>
-                  );
-                })
-              }
-            </ul>
-          </div>
-
+        <div class="entry-right">
+          <p class="entry-desc">
+            An edited authorial portfolio across street observation, portraits,
+            landscapes, architecture, reportage, mobile frames, and monochrome
+            film studies, with fullscreen inspection and fine art print
+            licensing.
+          </p>
           <div class="entry-actions">
             <a class="btn btn-primary" href="/art/photography">
               Explore Photography <span aria-hidden="true">↗</span>
@@ -172,31 +120,125 @@ const shumCategories = [
             </a>
           </div>
         </div>
-
-        <a
-          class="entry-mosaic"
-          href="/art/photography"
-          aria-label="Open Photography gallery"
-        >
-          {
-            featuredPhotos.map((photo) => (
-              <figure class="mosaic-cell">
-                <img
-                  src={photo.thumbSrc}
-                  width={photo.thumbWidth}
-                  height={photo.thumbHeight}
-                  alt={photo.alt}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </figure>
-            ))
-          }
-        </a>
       </article>
     </div>
   </section>
+
+  <div class="cursor-preview" id="cursor-preview" aria-hidden="true">
+    <img id="cursor-preview-img" src="" alt="" />
+  </div>
 </Base>
+
+<script>
+  (() => {
+    const preview = document.getElementById('cursor-preview');
+    const previewImg = document.getElementById('cursor-preview-img') as HTMLImageElement | null;
+    const rows = document.querySelectorAll<HTMLElement>('.js-cursor-row');
+    if (!preview || !previewImg || !rows.length) return;
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const preloaded = new Set<string>();
+
+    function shuffle(arr: string[]): string[] {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function preloadAll(urls: string[]) {
+      for (const url of urls) {
+        if (preloaded.has(url)) continue;
+        preloaded.add(url);
+        const img = new Image();
+        img.src = url;
+      }
+    }
+
+    let targetX = -9999;
+    let targetY = -9999;
+    let currentX = -9999;
+    let currentY = -9999;
+    let visible = false;
+    let rafId: number | null = null;
+
+    let activeDeck: string[] = [];
+    let activeIndex = 0;
+    let lastScrubX = 0;
+    let lastScrubY = 0;
+
+    function tick() {
+      currentX += (targetX - currentX) * 0.18;
+      currentY += (targetY - currentY) * 0.18;
+      preview!.style.transform = `translate3d(${Math.round(currentX)}px, ${Math.round(currentY)}px, 0)`;
+      if (visible) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = null;
+      }
+    }
+
+    function showNextFrame() {
+      if (!activeDeck.length || !previewImg) return;
+      activeIndex = (activeIndex + 1) % activeDeck.length;
+      previewImg.src = activeDeck[activeIndex];
+    }
+
+    rows.forEach((row) => {
+      let rawList: string[] = [];
+      try {
+        rawList = JSON.parse(row.getAttribute('data-images') || '[]');
+      } catch {
+        rawList = [];
+      }
+
+      row.addEventListener('mouseenter', (e) => {
+        if (!rawList.length) return;
+        preloadAll(rawList);
+        activeDeck = shuffle(rawList);
+        activeIndex = 0;
+        lastScrubX = e.clientX;
+        lastScrubY = e.clientY;
+        previewImg.src = activeDeck[0];
+
+        const offsetW = 324;
+        targetX = e.clientX + offsetW > window.innerWidth ? e.clientX - offsetW : e.clientX + 24;
+        targetY = Math.max(16, Math.min(window.innerHeight - 190, e.clientY - 70));
+        if (!visible) {
+          currentX = targetX;
+          currentY = targetY;
+        }
+        visible = true;
+        preview.classList.add('is-visible');
+        if (!rafId) rafId = requestAnimationFrame(tick);
+      });
+
+      row.addEventListener('mousemove', (e) => {
+        if (!visible) return;
+        const offsetW = 324;
+        targetX = e.clientX + offsetW > window.innerWidth ? e.clientX - offsetW : e.clientX + 24;
+        targetY = Math.max(16, Math.min(window.innerHeight - 190, e.clientY - 70));
+
+        if (!reducedMotion && activeDeck.length > 1) {
+          const dist = Math.hypot(e.clientX - lastScrubX, e.clientY - lastScrubY);
+          if (dist >= 48) {
+            lastScrubX = e.clientX;
+            lastScrubY = e.clientY;
+            showNextFrame();
+          }
+        }
+      });
+
+      row.addEventListener('mouseleave', () => {
+        visible = false;
+        preview.classList.remove('is-visible');
+      });
+    });
+  })();
+</script>
 
 <style>
   .art-head {
@@ -228,24 +270,16 @@ const shumCategories = [
   .entry-stack {
     display: flex;
     flex-direction: column;
-    gap: clamp(40px, 6vw, 72px);
+    gap: 20px;
   }
 
-  .entry-card {
+  .entry-row {
     background: var(--bg-surface);
+    padding: clamp(28px, 3.5vw, 44px) clamp(24px, 4vw, 48px);
     display: grid;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-    gap: clamp(28px, 4vw, 56px);
-    padding: clamp(24px, 4vw, 48px);
-    align-items: stretch;
-  }
-
-  .entry-copy {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 28px;
-    min-width: 0;
+    grid-template-columns: minmax(220px, 0.42fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: start;
   }
 
   .entry-title {
@@ -253,7 +287,7 @@ const shumCategories = [
     font-weight: 680;
     letter-spacing: -0.035em;
     line-height: 1.05;
-    margin: 0 0 16px;
+    margin: 0 0 10px;
   }
 
   .entry-title-link {
@@ -266,137 +300,69 @@ const shumCategories = [
     color: var(--signal);
   }
 
-  .entry-lead {
-    font-size: var(--type-lead);
-    line-height: 1.4;
-    color: var(--ink);
-    margin: 0 0 14px;
-    max-width: 54ch;
+  .entry-facts {
+    margin: 0;
+    font-size: var(--type-small);
+    color: var(--mute);
   }
 
-  .entry-body {
+  .entry-right {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+  }
+
+  .entry-desc {
+    margin: 0;
     font-size: var(--type-body);
     line-height: 1.55;
-    margin: 0;
-    max-width: 58ch;
-  }
-
-  .entry-collections {
-    background: var(--bg-sunken);
-    padding: 18px 20px;
-  }
-
-  .collections-heading {
-    font-size: var(--type-small);
-    font-weight: 600;
     color: var(--ink);
-    margin: 0 0 12px;
-  }
-
-  .collection-pills {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .collection-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 14px;
-    min-height: 44px;
-    background: var(--bg-surface);
-    color: var(--ink);
-    text-decoration: none;
-    font-size: var(--type-small);
-    font-weight: 550;
-    transition:
-      background var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out);
-  }
-
-  .collection-pill:hover {
-    background: var(--signal-subtle);
-    color: var(--signal);
-  }
-
-  .pill-count {
-    color: var(--mute);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .discipline-tags {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .discipline-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    min-height: 32px;
-    background: var(--bg-surface);
-    color: var(--ink);
-    font-size: var(--type-small);
-    font-weight: 550;
-    user-select: none;
-  }
-
-  .tag-count {
-    color: var(--mute);
-    font-variant-numeric: tabular-nums;
+    max-width: 60ch;
   }
 
   .entry-actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 12px;
   }
 
-  .entry-mosaic {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    text-decoration: none;
-    align-content: stretch;
-  }
-
-  .mosaic-cell {
-    margin: 0;
+  .cursor-preview {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 300px;
+    aspect-ratio: 16 / 9;
     background: var(--bg-sunken);
-    aspect-ratio: 4 / 3;
+    pointer-events: none;
+    z-index: 50;
+    opacity: 0;
+    transform: translate3d(-9999px, -9999px, 0);
+    transition: opacity var(--dur-fast) var(--ease-out);
     overflow: hidden;
+    box-shadow: var(--shadow-lg);
   }
 
-  .mosaic-cell img {
+  .cursor-preview.is-visible {
+    opacity: 1;
+  }
+
+  .cursor-preview img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform 380ms var(--ease-out);
   }
 
-  .entry-mosaic:hover .mosaic-cell img {
-    transform: scale(1.03);
-  }
-
-  @media (max-width: 960px) {
-    .entry-card {
+  @media (max-width: 768px) {
+    .entry-row {
       grid-template-columns: 1fr;
     }
-  }
 
-  @media (max-width: 640px) {
     .entry-actions {
       flex-direction: column;
+      align-items: stretch;
       width: 100%;
     }
 
@@ -404,10 +370,11 @@ const shumCategories = [
       width: 100%;
       justify-content: center;
     }
+  }
 
-    .entry-mosaic {
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+  @media (prefers-reduced-motion: reduce) {
+    .cursor-preview {
+      transition: none;
     }
   }
 </style>
