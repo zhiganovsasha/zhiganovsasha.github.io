@@ -78,6 +78,7 @@ export interface PhotoSeriesMeta {
   title: string;
   year?: string;
   description?: string;
+  collapsedByDefault?: boolean;
 }
 
 export const PHOTO_SERIES: PhotoSeriesMeta[] = [
@@ -88,6 +89,7 @@ export const PHOTO_SERIES: PhotoSeriesMeta[] = [
     year: '2019',
     description:
       "On March 10, 2019, a rally against the isolation of the Russian internet took place in Moscow. Arriving an hour and a half before it began, I noticed a man in a coat and a Pornhub T-shirt arguing with someone. My photographer's instinct told me something interesting might come out of it. I followed him for 40 minutes. In that time, we danced, fell, walked against the crowd, and never exchanged a single word. My subject left before the rally even started.",
+    collapsedByDefault: true,
   },
 ];
 
