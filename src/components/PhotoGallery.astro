@@ -82,8 +82,13 @@ const jsonLdPayload = includeJsonLd
       photos.map((photo, index) => {
         const metaParts = [photo.location, photo.year].filter(Boolean);
         const metaText = metaParts.join(', ');
+        const ratio = (photo.thumbWidth / photo.thumbHeight).toFixed(6);
         return (
-          <li class="photo-card">
+          <li
+            class="photo-card"
+            data-ratio={ratio}
+            style={`--photo-ratio: ${photo.thumbWidth} / ${photo.thumbHeight};`}
+          >
             <a
               class="photo-link"
               href={photo.fullSrc}
@@ -95,6 +100,9 @@ const jsonLdPayload = includeJsonLd
               data-photo-meta={metaText}
               aria-label={`Open photograph ${photo.code} in fullscreen viewer: ${photo.alt}`}
             >
+              <span class="photo-reticle" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+              </span>
               <span class="photo-frame">
                 <img
                   class="photo-thumb"
@@ -106,6 +114,7 @@ const jsonLdPayload = includeJsonLd
                   decoding="async"
                 />
               </span>
+              <span class="photo-code" aria-hidden="true">{photo.code}</span>
             </a>
           </li>
         );
@@ -276,6 +285,80 @@ const jsonLdPayload = includeJsonLd
       });
     }
 
+    // 2. Justified-row layout preserving natural aspect ratios
+    const layoutJustifiedGrid = (grid: HTMLElement) => {
+      const cards = Array.from(grid.querySelectorAll<HTMLElement>('.photo-card'));
+      if (!cards.length) return;
+
+      const containerWidth = grid.clientWidth;
+      if (!containerWidth) return;
+
+      if (window.innerWidth < 520) {
+        cards.forEach((card) => {
+          card.style.width = '';
+          card.style.height = '';
+        });
+        return;
+      }
+
+      const computedGap = parseFloat(getComputedStyle(grid).columnGap || '20') || 20;
+      const targetHeight =
+        window.innerWidth < 768 ? 250 : window.innerWidth < 1080 ? 300 : 350;
+
+      let row: { el: HTMLElement; ratio: number }[] = [];
+      let rowRatioSum = 0;
+
+      const flushRow = (
+        items: { el: HTMLElement; ratio: number }[],
+        ratioSum: number,
+        isLastRow: boolean
+      ) => {
+        const totalGap = computedGap * (items.length - 1);
+        const availWidth = containerWidth - totalGap;
+        const rawHeight = availWidth / ratioSum;
+        const rowHeight = isLastRow
+          ? Math.min(rawHeight, targetHeight * 1.15)
+          : rawHeight;
+
+        let usedWidth = 0;
+        items.forEach((item, i) => {
+          const isLastInFullRow = !isLastRow && i === items.length - 1;
+          const itemWidth = isLastInFullRow
+            ? Math.max(40, availWidth - usedWidth)
+            : Math.round(rowHeight * item.ratio * 100) / 100;
+          usedWidth += itemWidth;
+          item.el.style.width = `${itemWidth}px`;
+          item.el.style.height = `${Math.round(rowHeight * 100) / 100}px`;
+        });
+      };
+
+      cards.forEach((card, idx) => {
+        const ratio = parseFloat(card.getAttribute('data-ratio') || '1') || 1;
+        row.push({ el: card, ratio });
+        rowRatioSum += ratio;
+
+        const projectedWidth =
+          rowRatioSum * targetHeight + computedGap * (row.length - 1);
+        if (projectedWidth >= containerWidth) {
+          flushRow(row, rowRatioSum, false);
+          row = [];
+          rowRatioSum = 0;
+        } else if (idx === cards.length - 1 && row.length > 0) {
+          flushRow(row, rowRatioSum, true);
+        }
+      });
+    };
+
+    const allGrids = document.querySelectorAll<HTMLElement>('.photo-grid');
+    allGrids.forEach((grid) => {
+      layoutJustifiedGrid(grid);
+      if (typeof ResizeObserver !== 'undefined' && !grid.hasAttribute('data-ro-bound')) {
+        grid.setAttribute('data-ro-bound', 'true');
+        const ro = new ResizeObserver(() => layoutJustifiedGrid(grid));
+        ro.observe(grid);
+      }
+    });
+
     // 3. PhotoSwipe Lightbox
     const galleries = document.querySelectorAll<HTMLElement>('[data-pswp-gallery]');
     galleries.forEach((galleryEl) => {
@@ -390,55 +473,141 @@ const jsonLdPayload = includeJsonLd
     width: 100%;
   }
 
-  /* ---------- PHOTO GRID ---------- */
+  /* ---------- PHOTO GRID (FRAMELESS JUSTIFIED ROWS) ---------- */
 
   .photo-grid {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-    gap: clamp(16px, 2.2vw, 28px);
-    align-items: start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(14px, 1.8vw, 22px);
+    align-items: flex-start;
   }
 
   .photo-card {
     margin: 0;
-    background: var(--bg-surface);
-    transition: transform var(--dur-fast) var(--ease-out);
-  }
-
-  .photo-card:hover,
-  .photo-card:focus-within {
-    transform: translateY(-2px);
+    padding: 0;
+    flex: 0 0 auto;
+    width: 100%;
+    background: transparent;
+    border-radius: 0;
   }
 
   .photo-link {
+    position: relative;
     display: block;
+    width: 100%;
+    height: 100%;
     text-decoration: none;
     color: var(--ink);
-    padding: 12px;
+    padding: 0;
+    border-radius: 0;
+  }
+
+  .photo-reticle {
+    position: absolute;
+    inset: -8px;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    transition:
+      opacity var(--dur-fast) var(--ease-out),
+      inset var(--dur-fast) var(--ease-out);
+  }
+
+  .photo-link:hover .photo-reticle,
+  .photo-link:focus-visible .photo-reticle {
+    opacity: 1;
+    inset: -6px;
+  }
+
+  .photo-reticle span {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: var(--signal);
+    border-style: solid;
+    border-width: 0;
+  }
+
+  .photo-reticle span:nth-child(1) {
+    top: 0;
+    left: 0;
+    border-top-width: 2px;
+    border-left-width: 2px;
+  }
+
+  .photo-reticle span:nth-child(2) {
+    top: 0;
+    right: 0;
+    border-top-width: 2px;
+    border-right-width: 2px;
+  }
+
+  .photo-reticle span:nth-child(3) {
+    bottom: 0;
+    left: 0;
+    border-bottom-width: 2px;
+    border-left-width: 2px;
+  }
+
+  .photo-reticle span:nth-child(4) {
+    bottom: 0;
+    right: 0;
+    border-bottom-width: 2px;
+    border-right-width: 2px;
   }
 
   .photo-frame {
     display: block;
     width: 100%;
-    aspect-ratio: 4 / 3;
+    height: 100%;
+    aspect-ratio: var(--photo-ratio, auto);
     background: var(--bg-sunken);
     overflow: hidden;
     position: relative;
+    border-radius: 0;
   }
 
   .photo-thumb {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     display: block;
-    transition: transform 360ms var(--ease-out);
+    border-radius: 0;
   }
 
-  .photo-card:hover .photo-thumb {
-    transform: scale(1.02);
+  .photo-code {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 2;
+    background: rgba(11, 11, 11, 0.86);
+    color: #ffffff;
+    font-family: var(--font-code);
+    font-size: var(--type-small);
+    line-height: 1.2;
+    padding: 4px 8px;
+    opacity: 0;
+    transform: translateY(4px);
+    pointer-events: none;
+    transition:
+      opacity var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+
+  .photo-link:hover .photo-code,
+  .photo-link:focus-visible .photo-code {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .photo-reticle,
+    .photo-code {
+      transition: none;
+    }
   }
 
   /* ---------- INQUIRY DIALOG ---------- */
@@ -734,10 +903,6 @@ const jsonLdPayload = includeJsonLd
   }
 
   @media (max-width: 640px) {
-    .photo-grid {
-      grid-template-columns: 1fr;
-    }
-
     :global(.pswp__az-alt) {
       display: none;
     }
