@@ -4,245 +4,240 @@ import Base from '../layouts/Base.astro';
 import stagePhoto from '../assets/speaking-stage-microrave.png';
 
 interface RegistryItem {
-  year: string;
+  year: '2025' | '2024' | '2023';
   platform: string;
   topic: string;
   format: string;
   linkText: string;
   url: string;
+  langCode: 'RU' | 'EN';
   language: 'Russian' | 'English';
-  category: 'talks' | 'press' | 'research';
 }
 
 const registry: RegistryItem[] = [
   {
     year: '2025',
     platform: 'ArtMasters 2025',
-    topic: 'Финальный этап индивидуальных соревнований ArtMasters-2025 подошёл к концу',
+    topic: 'ArtMasters 2025 individual competition finals',
     format: 'Lecture',
-    linkText: 'View Announcement',
+    linkText: 'View announcement',
     url: 'https://vk.com/wall-194343825_21154',
-    language: 'Russian',
-    category: 'talks'
+    langCode: 'RU',
+    language: 'Russian'
   },
   {
     year: '2025',
     platform: 'Reuters (Worldwide)',
     topic: 'Coffee raves turn Russian cafes into morning party destinations',
     format: 'Global Press',
-    linkText: 'Read Feature',
+    linkText: 'Read feature',
     url: 'https://www.reuters.com/lifestyle/russia-early-bird-ravers-flock-coffeehouses-2025-03-07',
-    language: 'English',
-    category: 'press'
+    langCode: 'EN',
+    language: 'English'
   },
   {
     year: '2025',
     platform: 'VK Prostore',
-    topic: 'На этой неделе стартует Digital Rain — первый масштабный фестиваль медиаискусства в Петербурге',
+    topic: "Digital Rain: St. Petersburg's first large-scale media art festival",
     format: 'Workshop',
-    linkText: 'View Masterclass',
+    linkText: 'View masterclass',
     url: 'https://vk.com/wall-215494353_27775',
-    language: 'Russian',
-    category: 'talks'
+    langCode: 'RU',
+    language: 'Russian'
   },
   {
     year: '2024',
     platform: 'ÉKRAN 2024 (Alexandrinsky Theatre New Stage)',
-    topic: 'Александр Жиганов | Невидимый сюжет | ЭКРАН 2024 | Новая Сцена, СПб',
+    topic: 'The Invisible Plot',
     format: 'Keynote Talk',
-    linkText: 'Watch Keynote',
+    linkText: 'Watch keynote',
     url: 'https://www.youtube.com/watch?v=zMkn6tobpPA',
-    language: 'Russian',
-    category: 'talks'
+    langCode: 'RU',
+    language: 'Russian'
   },
   {
     year: '2024',
     platform: 'TIME CODE Festival',
-    topic: 'Александр Жиганов. Лекция «14-й элемент: ИИ как неотъемлемая часть команды»',
+    topic: 'The 14th Element: AI as an integral part of the team',
     format: 'Video Lecture',
-    linkText: 'Watch Lecture',
+    linkText: 'Watch lecture',
     url: 'https://vkvideo.ru/video-190860512_456239300',
-    language: 'Russian',
-    category: 'talks'
+    langCode: 'RU',
+    language: 'Russian'
   },
   {
     year: '2024',
     platform: 'G8 Creative Industries Festival',
-    topic: 'Александр Жиганов — сооснователь и креативный продюсер, мультимедиа студия SHUM',
+    topic: 'Speaker profile: co-founder of SHUM Studio',
     format: 'Keynote',
-    linkText: 'Speaker Profile',
+    linkText: 'Speaker profile',
     url: 'https://g8.art/ru/account/37445',
-    language: 'Russian',
-    category: 'talks'
+    langCode: 'RU',
+    language: 'Russian'
   },
   {
     year: '2024',
     platform: 'TASS Press Center',
-    topic: 'Международный фестиваль светового и медиаискусства «Ночь света» в Гатчине',
+    topic: 'Night of Light International Light & Media Art Festival in Gatchina',
     format: 'Press Conference',
-    linkText: 'Watch Broadcast',
+    linkText: 'Watch broadcast',
     url: 'https://vk.com/video-210951176_456242076',
-    language: 'Russian',
-    category: 'press'
+    langCode: 'RU',
+    language: 'Russian'
   },
   {
     year: '2024',
     platform: 'TV Russia 1 (Vesti Moscow)',
-    topic: 'Вести-Москва. В Талдоме завершился фестиваль Outline',
+    topic: 'Outline Festival wrap-up in Taldom',
     format: 'TV Broadcast',
-    linkText: 'Watch Story',
+    linkText: 'Watch story',
     url: 'https://smotrim.ru/video/2838968',
-    language: 'Russian',
-    category: 'press'
+    langCode: 'RU',
+    language: 'Russian'
   },
   {
     year: '2024',
     platform: 'TV St. Petersburg',
-    topic: 'Фестиваль светового и медиа искусства в Гатчине',
+    topic: 'Light and media art festival in Gatchina',
     format: 'TV Broadcast',
-    linkText: 'Watch Segment',
+    linkText: 'Watch segment',
     url: 'https://tvspb.ru/programs/stories/3363843',
-    language: 'Russian',
-    category: 'press'
+    langCode: 'RU',
+    language: 'Russian'
   },
   {
     year: '2024',
     platform: 'IQTalk Podcast',
-    topic: 'Как быстро компании заявить о себе на рынке? Где брать идеи. Александр Жиганов',
+    topic: 'How a company can quickly stand out in the market, and where to find ideas',
     format: 'Video Podcast',
-    linkText: 'Watch Episode',
+    linkText: 'Watch episode',
     url: 'https://youtu.be/SznWaPqp6JQ?si=qup22IrwRxVHR0qW',
-    language: 'Russian',
-    category: 'press'
+    langCode: 'RU',
+    language: 'Russian'
   },
   {
     year: '2024',
     platform: 'T-Business Secrets (T-Bank)',
-    topic: 'Тренды визуального оформления мероприятий в 2026 году',
+    topic: 'Visual event design trends for 2026',
     format: 'Expert Column',
-    linkText: 'Read Column',
+    linkText: 'Read column',
     url: 'https://secrets.tbank.ru/blogi-kompanij/trendy-vizualnogo-oformleniya-meropriyatij/',
-    language: 'Russian',
-    category: 'press'
+    langCode: 'RU',
+    language: 'Russian'
   },
   {
     year: '2024',
     platform: 'Ridero',
-    topic: 'Формула рейва',
+    topic: 'The Rave Formula',
     format: 'Book',
-    linkText: 'Book Page',
+    linkText: 'Book page',
     url: 'https://ridero.ru/books/formula_reiva/',
-    language: 'Russian',
-    category: 'research'
+    langCode: 'RU',
+    language: 'Russian'
   },
   {
     year: '2024',
     platform: 'Night of Light at Gatchina',
-    topic: 'Еще одни участники фестиваля «Ночь света» прошлого сезона — студия SHUM',
+    topic: 'SHUM Studio at the Night of Light festival',
     format: 'Talk',
-    linkText: 'View Post',
+    linkText: 'View post',
     url: 'https://vk.com/wall-55848808_2764',
-    language: 'Russian',
-    category: 'talks'
+    langCode: 'RU',
+    language: 'Russian'
   },
   {
     year: '2024',
     platform: 'MICRORAVE Samara',
-    topic: 'SHUM «Микрорейва»: как устроить вечеринку на полутора метрах',
+    topic: 'The SHUM of Microrave: how to throw a party in 1.5 square meters',
     format: 'Public Talk',
-    linkText: 'Read Coverage',
+    linkText: 'Read coverage',
     url: 'https://www.sobaka.ru/smr/entertainment/weekend/171487',
-    language: 'Russian',
-    category: 'talks'
+    langCode: 'RU',
+    language: 'Russian'
   },
   {
     year: '2023',
-    platform: 'eLibrary (Russian Science Citation Index)',
-    topic: 'Экспериментальный проект «Киригами»: интеграция танца и нейросети',
+    platform: 'eLibrary (RSCI)',
+    topic: 'Experimental project Kirigami: integrating dance and neural networks',
     format: 'Research Paper',
-    linkText: 'Read Paper',
+    linkText: 'Read paper',
     url: 'https://www.elibrary.ru/item.asp?id=74498708&pff=1',
-    language: 'Russian',
-    category: 'research'
+    langCode: 'RU',
+    language: 'Russian'
   },
   {
     year: '2023',
     platform: 'Tinkoff Journal (T-Zh)',
-    topic: 'Мы сгенерировали в нейросети 3250 кадров и объединили их в видео о танце',
+    topic: 'We generated 3,250 frames with a neural network and combined them into a dance film',
     format: 'Feature Interview',
-    linkText: 'Read Longread',
+    linkText: 'Read longread',
     url: 'https://journal.tinkoff.ru/ai-generated-dance-video/',
-    language: 'Russian',
-    category: 'press'
+    langCode: 'RU',
+    language: 'Russian'
   },
   {
     year: '2023',
     platform: 'MAER / RBC+ / Vedomosti / TASS',
-    topic: 'Maer представил на медиаэкранах страны образ женской красоты от нейросети',
+    topic: 'MAER presented a neural-network-generated image of female beauty on media screens across the country',
     format: 'National Press',
-    linkText: 'Read Story',
+    linkText: 'Read story',
     url: 'https://plus.rbc.ru/pressrelease/6406ee1a7a8aa95e099fd8f0',
-    language: 'Russian',
-    category: 'press'
+    langCode: 'RU',
+    language: 'Russian'
   },
   {
     year: '2023',
     platform: 'BOX Media',
-    topic: 'Мини-Интервью с Александром Жигановым',
+    topic: 'Mini-interview with Alexander Zhiganov',
     format: 'Video Interview',
-    linkText: 'Watch Interview',
+    linkText: 'Watch interview',
     url: 'https://www.youtube.com/watch?v=puZO21Stxqk',
-    language: 'Russian',
-    category: 'press'
+    langCode: 'RU',
+    language: 'Russian'
   },
   {
     year: '2023',
     platform: 'INTERVALS Festival 2023',
-    topic: 'Новости «Волга 24» 24.08.2023 19:00',
+    topic: 'Volga 24 News segment on INTERVALS Festival (24.08.2023)',
     format: 'TV Broadcast',
-    linkText: 'Watch Story',
+    linkText: 'Watch story',
     url: 'https://rutube.ru/video/b28c791cf2ee5eb236fd73c6f9eae18d/?r=wd&t=679',
-    language: 'Russian',
-    category: 'press'
+    langCode: 'RU',
+    language: 'Russian'
   },
   {
     year: '2023',
     platform: 'Vechernyaya Moskva',
-    topic: 'Купол здания украсили цифровые картины',
+    topic: "Digital paintings adorned the building's dome",
     format: 'Print Press',
-    linkText: 'View Archive (PDF)',
+    linkText: 'View archive (PDF)',
     url: 'https://files.vm.ru/pdf/2023.07/original/64adb17e82682c1a5fe38d82.pdf',
-    language: 'Russian',
-    category: 'press'
+    langCode: 'RU',
+    language: 'Russian'
   },
   {
     year: '2023',
     platform: 'Nika FM Radio',
-    topic: 'В гостях у Паши Селезнева и Яны Юхиной: студия SHUM (проект «Киригами»)',
+    topic: 'Radio interview with SHUM Studio on the Kirigami project',
     format: 'Radio Broadcast',
-    linkText: 'Listen Story',
+    linkText: 'Listen story',
     url: 'https://vk.com/wall-79377876_20083',
-    language: 'Russian',
-    category: 'press'
+    langCode: 'RU',
+    language: 'Russian'
   },
   {
     year: '2023',
     platform: 'Cinedance',
-    topic: 'О нейросети и танце: экспериментальный проект «Киригами» (студия SHUM)',
+    topic: 'On neural networks and dance: the experimental Kirigami project (SHUM Studio)',
     format: 'Review',
-    linkText: 'Read Critique',
+    linkText: 'Read critique',
     url: 'https://t.me/cinedance/428',
-    language: 'Russian',
-    category: 'press'
+    langCode: 'RU',
+    language: 'Russian'
   }
 ];
 
-const counts = {
-  all: registry.length,
-  talks: registry.filter((r) => r.category === 'talks').length,
-  press: registry.filter((r) => r.category === 'press').length,
-  research: registry.filter((r) => r.category === 'research').length,
-};
+const years: Array<RegistryItem['year']> = ['2025', '2024', '2023'];
 ---
 
 <Base
@@ -277,6 +272,9 @@ const counts = {
           <a class="btn btn-primary" href="#book">
             Book a Talk or Workshop <span aria-hidden="true">↓</span>
           </a>
+          <a class="btn btn-ghost" href="#programs">
+            Programs <span aria-hidden="true">↓</span>
+          </a>
         </div>
       </div>
     </div>
@@ -291,117 +289,106 @@ const counts = {
         </p>
       </div>
 
-      <div class="programs-grid">
-        <article class="program-card">
-          <div class="card-head">
-            <h3 class="card-title">Autonomous AI Agents in Production</h3>
-            <p class="card-pitch">
+      <div class="programs-list">
+        <article class="program-row">
+          <div>
+            <h3 class="program-title">Autonomous AI agents in production</h3>
+            <p class="program-pitch">
               How teams run autonomous coding agents to build software, automate pipelines, and ship faster with smaller stacks.
             </p>
-          </div>
-
-          <div class="card-meta">
-            <div class="meta-row">
-              <span class="meta-label">Available Formats:</span>
-              <span class="meta-value">Keynote (45 min), Intensive Workshop (2–4 hours), Guest Lecture</span>
+            <div class="program-specs">
+              <div class="spec-line">
+                <strong>Formats:</strong>
+                <span>Keynote (45 min), Intensive Workshop (2–4 hours), Guest Lecture</span>
+              </div>
+              <div class="spec-line">
+                <strong>Audience:</strong>
+                <span>Engineering leads, product managers, creative technologists, startup founders</span>
+              </div>
             </div>
-            <div class="meta-row">
-              <span class="meta-label">Target Audience:</span>
-              <span class="meta-value">Engineering leads, product managers, creative technologists, startup founders</span>
-            </div>
+            <a
+              class="btn btn-ghost"
+              href="#contact"
+              aria-label="Book Autonomous AI agents in production program"
+            >
+              Book this program <span aria-hidden="true">↗</span>
+            </a>
           </div>
-
-          <div class="card-takeaways">
-            <h4 class="takeaways-title">Key Takeaways</h4>
+          <div>
+            <h4 class="takeaways-heading">What teams take away</h4>
             <ul class="takeaways-list" role="list">
               <li>Set up autonomous agents with Google Antigravity, Codex, and MCP servers</li>
-              <li>Design context boundaries and guardrails so agents don't break production</li>
+              <li>Design context boundaries and guardrails so agents do not break production</li>
               <li>Real architectures that moved projects from zero to shipped code</li>
             </ul>
           </div>
-
-          <div class="card-actions">
-            <a
-              class="btn btn-card"
-              href="#contact"
-              aria-label="Book Autonomous AI Agents in Production program"
-            >
-              Book This Program <span aria-hidden="true">↗</span>
-            </a>
-          </div>
         </article>
 
-        <article class="program-card">
-          <div class="card-head">
-            <h3 class="card-title">Generative Video in Commercial Production</h3>
-            <p class="card-pitch">
+        <article class="program-row">
+          <div>
+            <h3 class="program-title">Generative video in commercial production</h3>
+            <p class="program-pitch">
               Pipelines for delivering client video with generative tools, from storyboard to broadcast and DOOH billboards.
             </p>
-          </div>
-
-          <div class="card-meta">
-            <div class="meta-row">
-              <span class="meta-label">Available Formats:</span>
-              <span class="meta-value">Keynote (45 min), Studio Workshop (3–4 hours), Masterclass</span>
+            <div class="program-specs">
+              <div class="spec-line">
+                <strong>Formats:</strong>
+                <span>Keynote (45 min), Studio Workshop (3–4 hours), Masterclass</span>
+              </div>
+              <div class="spec-line">
+                <strong>Audience:</strong>
+                <span>Production studios, art directors, motion designers, brand marketers</span>
+              </div>
             </div>
-            <div class="meta-row">
-              <span class="meta-label">Target Audience:</span>
-              <span class="meta-value">Production studios, art directors, motion designers, brand marketers</span>
-            </div>
+            <a
+              class="btn btn-ghost"
+              href="#contact"
+              aria-label="Book Generative video in commercial production program"
+            >
+              Book this program <span aria-hidden="true">↗</span>
+            </a>
           </div>
-
-          <div class="card-takeaways">
-            <h4 class="takeaways-title">Key Takeaways</h4>
+          <div>
+            <h4 class="takeaways-heading">What teams take away</h4>
             <ul class="takeaways-list" role="list">
               <li>Fix flickering and keep characters consistent across cuts</li>
               <li>Multi-GPU render pipelines and upscaling for large formats</li>
               <li>Production breakdown: the Kirigami dance film (3,250 frames) and MAER DOOH campaign</li>
             </ul>
           </div>
-
-          <div class="card-actions">
-            <a class="btn btn-card" href="#contact">
-              Book This Program <span aria-hidden="true">↗</span>
-            </a>
-          </div>
         </article>
 
-        <article class="program-card">
-          <div class="card-head">
-            <h3 class="card-title">Interactive Installations &amp; Real-Time Systems</h3>
-            <p class="card-pitch">
+        <article class="program-row">
+          <div>
+            <h3 class="program-title">Interactive installations and real-time systems</h3>
+            <p class="program-pitch">
               How to build large-scale festival installations and computer vision systems that run reliably in front of live crowds.
             </p>
-          </div>
-
-          <div class="card-meta">
-            <div class="meta-row">
-              <span class="meta-label">Available Formats:</span>
-              <span class="meta-value">Keynote (45 min), Masterclass, Panel Discussion</span>
+            <div class="program-specs">
+              <div class="spec-line">
+                <strong>Formats:</strong>
+                <span>Keynote (45 min), Masterclass, Panel Discussion</span>
+              </div>
+              <div class="spec-line">
+                <strong>Audience:</strong>
+                <span>Festival curators, experiential agencies, spatial designers, cultural institutions</span>
+              </div>
             </div>
-            <div class="meta-row">
-              <span class="meta-label">Target Audience:</span>
-              <span class="meta-value">Festival curators, experiential agencies, spatial designers, cultural institutions</span>
-            </div>
+            <a
+              class="btn btn-ghost"
+              href="#contact"
+              aria-label="Book Interactive installations and real-time systems program"
+            >
+              Book this program <span aria-hidden="true">↗</span>
+            </a>
           </div>
-
-          <div class="card-takeaways">
-            <h4 class="takeaways-title">Key Takeaways</h4>
+          <div>
+            <h4 class="takeaways-heading">What teams take away</h4>
             <ul class="takeaways-list" role="list">
               <li>Real-time tracking and interaction using OpenCV, WebGL, and depth sensors</li>
               <li>Keep hardware and software running without crashes through 72-hour outdoor festivals</li>
               <li>Case studies from Outline, Intervals, and morning coffeehouse raves</li>
             </ul>
-          </div>
-
-          <div class="card-actions">
-            <a
-              class="btn btn-card"
-              href="#contact"
-              aria-label="Book Generative Video in Commercial Production program"
-            >
-              Book This Program <span aria-hidden="true">↗</span>
-            </a>
           </div>
         </article>
       </div>
@@ -413,78 +400,50 @@ const counts = {
       <div class="section-head">
         <h2 id="registry-title">Appearances &amp; Press</h2>
         <p class="section-lead muted">
-          Chronological record of keynotes, lectures, research papers, and media coverage from 2023 to 2026.
+          Chronological record of keynotes, lectures, research papers, and media coverage from 2023 to 2025.
         </p>
       </div>
 
-      <div class="registry-filter-bar" role="toolbar" aria-label="Filter track record by category">
-        <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">
-          <span>All</span>
-          <span class="filter-count">({counts.all})</span>
-        </button>
-        <button type="button" class="filter-btn" data-filter="talks" aria-pressed="false">
-          <span>Keynotes &amp; Talks</span>
-          <span class="filter-count">({counts.talks})</span>
-        </button>
-        <button type="button" class="filter-btn" data-filter="press" aria-pressed="false">
-          <span>Media &amp; Press</span>
-          <span class="filter-count">({counts.press})</span>
-        </button>
-        <button type="button" class="filter-btn" data-filter="research" aria-pressed="false">
-          <span>Research &amp; Book</span>
-          <span class="filter-count">({counts.research})</span>
-        </button>
-        <span class="sr-only" aria-live="polite" id="filter-status">
-          Showing all {counts.all} appearances
-        </span>
-      </div>
-
-      <div class="table-wrap">
-        <table class="registry-table" aria-label="Chronological registry of speaking appearances, lectures, and media features">
-          <thead>
-            <tr>
-              <th scope="col" class="th-year">Year</th>
-              <th scope="col" class="th-platform">Platform / Event</th>
-              <th scope="col" class="th-topic">Topic &amp; Narrative Context</th>
-              <th scope="col" class="th-format">Format</th>
-              <th scope="col" class="th-source">Source</th>
-              <th scope="col" class="th-language">Language</th>
-            </tr>
-          </thead>
-          <tbody>
-            {registry.map((item) => (
-              <tr class="registry-row" data-category={item.category}>
-                <td class="td-year">
-                  <span class="year-badge">{item.year}</span>
-                </td>
-                <td class="td-platform">
-                  <strong class="platform-name">{item.platform}</strong>
-                </td>
-                <td class="td-topic">
-                  <p class="topic-text">{item.topic}</p>
-                </td>
-                <td class="td-format">
-                  <span class="format-badge">{item.format}</span>
-                </td>
-                <td class="td-source">
-                  <a
-                    class="source-link"
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${item.linkText}: ${item.platform} (opens in new tab)`}
-                  >
-                    <span>{item.linkText}</span>
-                    <span class="arrow" aria-hidden="true">↗</span>
-                  </a>
-                </td>
-                <td class="td-language">
-                  <span class="language-text">{item.language}</span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div class="year-groups">
+        {years.map((year) => {
+          const items = registry.filter((item) => item.year === year);
+          return (
+            <div class="year-group">
+              <div class="year-label">{year}</div>
+              <div class="year-rows">
+                {items.map((item) => (
+                  <div class="ledger-row">
+                    <div class="row-platform">
+                      <span class="platform-name">{item.platform}</span>
+                      <span class="format-label">{item.format}</span>
+                    </div>
+                    <p class="row-topic">{item.topic}</p>
+                    <div class="row-lang">
+                      <span
+                        class:list={['lang-tag', { en: item.langCode === 'EN' }]}
+                        title={`Source language: ${item.language}`}
+                      >
+                        {item.langCode}
+                      </span>
+                    </div>
+                    <div class="row-link">
+                      <a
+                        class="source-link"
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${item.linkText}: ${item.platform} (${item.language}, opens in new tab)`}
+                      >
+                        <span>{item.linkText}</span>
+                        <span class="arrow" aria-hidden="true">↗</span>
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   </section>
@@ -515,51 +474,6 @@ const counts = {
       </div>
     </div>
   </section>
-  <script>
-    function initRegistryFilter() {
-      const filterButtons = document.querySelectorAll<HTMLButtonElement>(
-        '.registry-filter-bar .filter-btn'
-      );
-      const rows = document.querySelectorAll<HTMLTableRowElement>('.registry-row');
-      const status = document.getElementById('filter-status');
-
-      if (!filterButtons.length || !rows.length) return;
-
-      filterButtons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const filter = btn.getAttribute('data-filter') || 'all';
-
-          filterButtons.forEach((b) => {
-            b.classList.remove('active');
-            b.setAttribute('aria-pressed', 'false');
-          });
-          btn.classList.add('active');
-          btn.setAttribute('aria-pressed', 'true');
-
-          let visibleCount = 0;
-          rows.forEach((row) => {
-            const category = row.getAttribute('data-category');
-            if (filter === 'all' || category === filter) {
-              row.removeAttribute('hidden');
-              visibleCount++;
-            } else {
-              row.setAttribute('hidden', '');
-            }
-          });
-
-          if (status) {
-            status.textContent = `Showing ${visibleCount} appearances.`;
-          }
-        });
-      });
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initRegistryFilter);
-    } else {
-      initRegistryFilter();
-    }
-  </script>
 </Base>
 
 <style>
@@ -567,19 +481,21 @@ const counts = {
   .hero {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    min-height: 720px;
+    min-height: 660px;
     background: var(--bg-surface);
   }
 
   .hero-media {
     position: relative;
-    min-height: 720px;
+    min-height: 660px;
     margin: 0;
     overflow: hidden;
+    background: var(--bg-sunken);
   }
 
   .hero-media img {
     position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -590,20 +506,20 @@ const counts = {
     display: flex;
     align-items: center;
     min-width: 0;
-    min-height: 720px;
-    padding: 60px clamp(36px, 5vw, 80px);
+    min-height: 660px;
+    padding: 56px clamp(28px, 5vw, 76px);
   }
 
   .hero-panel {
-    width: min(660px, 100%);
+    width: min(640px, 100%);
   }
 
   .hero-title {
-    max-width: 650px;
+    max-width: 640px;
   }
 
   .hero-lede {
-    margin-top: 32px;
+    margin-top: 28px;
     font-weight: 550;
     line-height: 1.35;
     color: var(--ink);
@@ -613,7 +529,7 @@ const counts = {
     font-size: var(--type-body);
     margin-top: 16px;
     line-height: 1.55;
-    max-width: 58ch;
+    max-width: 56ch;
   }
 
   .hero-actions {
@@ -625,54 +541,45 @@ const counts = {
 
   /* ---------- SECTION HEADS ---------- */
   .section-head {
-    margin-bottom: clamp(32px, 4vw, 56px);
+    margin-bottom: clamp(28px, 3.5vw, 44px);
   }
 
   .section-head h2 {
     font-size: var(--type-heading);
-    line-height: 1.15;
-    letter-spacing: -0.02em;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
     margin: 0;
   }
 
   .section-lead {
     font-size: var(--type-body);
     margin-top: 14px;
-    max-width: 68ch;
+    max-width: 66ch;
     line-height: 1.55;
   }
 
-  /* ---------- PROGRAMS GRID ---------- */
+  /* ---------- HORIZONTAL PROGRAM ROWS ---------- */
   .programs-section {
-    padding-top: clamp(64px, 8vw, 112px);
-    padding-bottom: clamp(64px, 8vw, 112px);
+    padding-top: clamp(56px, 7vw, 96px);
+    padding-bottom: clamp(56px, 7vw, 96px);
   }
 
-  .programs-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(20px, 2.5vw, 32px);
-    align-items: stretch;
-  }
-
-  .program-card {
-    background: var(--bg-surface);
-    padding: clamp(24px, 2.5vw, 36px);
+  .programs-list {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    transition: transform var(--dur-fast) var(--ease-out);
+    gap: 16px;
   }
 
-  .program-card:hover {
-    transform: translateY(-2px);
+  .program-row {
+    background: var(--bg-surface);
+    padding: clamp(24px, 3vw, 40px);
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: start;
   }
 
-  .card-head {
-    margin-bottom: 24px;
-  }
-
-  .card-title {
+  .program-title {
     font-size: var(--type-lead);
     line-height: 1.25;
     margin: 0 0 12px;
@@ -681,51 +588,42 @@ const counts = {
     text-wrap: balance;
   }
 
-  .card-pitch {
+  .program-pitch {
     font-size: var(--type-body);
     color: var(--mute);
+    margin: 0 0 20px;
     line-height: 1.5;
-    margin: 0;
     text-wrap: pretty;
   }
 
-  .card-meta {
+  .program-specs {
     background: var(--bg-sunken);
     padding: 16px;
-    margin-bottom: 24px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
+    margin-bottom: 20px;
   }
 
-  .meta-row {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .meta-label {
+  .spec-line {
     font-size: var(--type-small);
-    font-weight: 600;
-    color: var(--ink);
-  }
-
-  .meta-value {
-    font-size: var(--type-small);
-    color: var(--mute);
     line-height: 1.45;
   }
 
-  .card-takeaways {
-    flex-grow: 1;
-    margin-bottom: 28px;
+  .spec-line strong {
+    color: var(--ink);
+    font-weight: 600;
   }
 
-  .takeaways-title {
+  .spec-line span {
+    color: var(--mute);
+  }
+
+  .takeaways-heading {
     font-size: var(--type-small);
     font-weight: 600;
     color: var(--ink);
-    margin: 0 0 10px;
+    margin: 0 0 14px;
   }
 
   .takeaways-list {
@@ -734,200 +632,130 @@ const counts = {
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
   }
 
   .takeaways-list li {
     font-size: var(--type-body);
     color: var(--ink);
     line-height: 1.5;
-    position: relative;
     padding-left: 24px;
+    position: relative;
   }
 
   .takeaways-list li::before {
-    content: "—";
+    content: '—';
     position: absolute;
     left: 0;
     color: var(--signal);
-  }
-
-  .card-actions {
-    margin-top: auto;
-  }
-
-  .btn-card {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 100%;
-    min-height: 44px;
-    padding: 10px 18px;
-    box-sizing: border-box;
-    background: var(--bg-canvas);
-    color: var(--ink);
-    text-decoration: none;
-    font-size: var(--type-small);
-    font-weight: 550;
-    transition:
-      background var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out);
-  }
-
-  .btn-card:hover {
-    background: var(--signal);
-    color: #ffffff;
-  }
-
-    /* ---------- REGISTRY FILTER BAR ---------- */
-  .registry-filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 24px;
-  }
-
-  .filter-btn {
-    appearance: none;
-    background: var(--bg-surface);
-    border: 0;
-    border-radius: 0;
-    color: var(--ink);
-    padding: 8px 14px;
-    font-family: inherit;
-    font-size: var(--type-small);
-    font-weight: 550;
-    line-height: 1.4;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      background var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out);
-  }
-
-  .filter-btn:hover {
-    background: var(--bg-sunken);
-  }
-
-  .filter-btn.active {
-    background: var(--ink);
-    color: #ffffff;
-  }
-
-  .filter-count {
-    opacity: 0.7;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .filter-btn.active .filter-count {
-    opacity: 0.85;
-  }
-
-  /* ---------- REGISTRY TABLE ---------- */
-  .registry-section {
-    padding-top: clamp(64px, 8vw, 112px);
-    padding-bottom: clamp(64px, 8vw, 112px);
-  }
-
-  .table-wrap {
-    overflow-x: auto;
-    background: var(--bg-surface);
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .registry-table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
-    font-size: var(--type-small);
-    font-family: inherit;
-    min-width: 860px;
-  }
-
-  .registry-table th {
-    background: var(--bg-sunken);
-    padding: 14px 18px;
-    font-size: var(--type-small);
     font-weight: 600;
+  }
+
+  /* ---------- YEAR-GROUPED REGISTRY ---------- */
+  .registry-section {
+    padding-top: clamp(56px, 7vw, 96px);
+    padding-bottom: clamp(56px, 7vw, 96px);
+  }
+
+  .year-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .year-group {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .year-label {
+    font-size: var(--type-heading);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
     color: var(--ink);
-    border-bottom: 1px solid var(--rule);
-    white-space: nowrap;
-  }
-
-  .th-year {
-    width: 84px;
     font-variant-numeric: tabular-nums;
+    padding-top: 16px;
+    position: sticky;
+    top: 88px;
   }
 
-  .th-platform {
-    width: 220px;
+  .year-rows {
+    background: var(--bg-surface);
+    display: flex;
+    flex-direction: column;
   }
 
-  .th-format {
-    width: 140px;
-  }
-
-  .th-source {
-    width: 170px;
-  }
-
-  .th-language {
-    width: 110px;
-  }
-
-  .registry-table td {
-    padding: 16px 18px;
+  .ledger-row {
+    display: grid;
+    grid-template-columns: minmax(190px, 240px) minmax(0, 1fr) 44px 176px;
+    gap: 16px 24px;
+    padding: 18px 24px;
     border-bottom: 1px solid var(--rule);
-    vertical-align: top;
-    line-height: 1.45;
+    align-items: baseline;
+    transition: background var(--dur-fast) var(--ease-out);
   }
 
-  .registry-row:last-child td {
+  .ledger-row:last-child {
     border-bottom: none;
   }
 
-  .registry-row:hover td {
+  .ledger-row:hover {
     background: var(--signal-subtle);
   }
 
-  .year-badge {
-    font-family: inherit;
-    font-weight: 600;
-    color: var(--mute);
-    font-variant-numeric: tabular-nums;
+  .row-platform {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
 
   .platform-name {
-    color: var(--ink);
+    font-size: var(--type-body);
     font-weight: 600;
-    font-size: var(--type-body);
+    color: var(--ink);
+    line-height: 1.35;
   }
 
-  .topic-text {
+  .format-label {
+    font-size: var(--type-small);
+    color: var(--mute);
+  }
+
+  .row-topic {
+    font-size: var(--type-body);
+    color: var(--ink);
+    line-height: 1.45;
     margin: 0;
-    color: var(--ink);
-    font-size: var(--type-body);
-    line-height: 1.5;
-    max-width: 60ch;
   }
 
-  .td-format {
+  .row-lang {
+    display: flex;
+    justify-content: center;
+  }
+
+  .row-link {
+    display: flex;
+    justify-content: flex-start;
     white-space: nowrap;
   }
 
-  .format-badge {
+  .lang-tag {
     display: inline-block;
-    color: var(--ink);
-    font-weight: 500;
+    width: 36px;
+    text-align: center;
+    font-size: var(--type-small);
+    font-weight: 600;
+    padding: 2px 6px;
+    background: var(--bg-sunken);
+    color: var(--mute);
   }
 
-  .td-source {
-    white-space: nowrap;
+  .lang-tag.en {
+    background: var(--signal-soft);
+    color: var(--signal);
   }
 
   .source-link {
@@ -935,23 +763,11 @@ const counts = {
     align-items: center;
     gap: 4px;
     color: var(--signal);
+    font-size: var(--type-small);
+    font-weight: 600;
     text-decoration: none;
-    font-weight: 550;
-    white-space: nowrap;
-    padding: 4px 6px;
-    margin-left: -6px;
-    box-sizing: border-box;
+    min-height: 44px;
     transition: opacity var(--dur-fast) var(--ease-out);
-  }
-
-  .td-language {
-    white-space: nowrap;
-  }
-
-  .language-text {
-    display: inline-block;
-    color: var(--mute);
-    font-weight: 500;
   }
 
   .source-link:hover {
@@ -970,23 +786,24 @@ const counts = {
 
   /* ---------- CTA SECTION ---------- */
   .cta-section {
-    padding-top: clamp(64px, 8vw, 112px);
+    padding-top: clamp(56px, 7vw, 96px);
     padding-bottom: clamp(64px, 8vw, 128px);
   }
 
   .cta-box {
     background: var(--bg-sunken);
-    padding: clamp(32px, 5vw, 64px);
+    border-left: 3px solid var(--signal);
+    padding: clamp(28px, 4.5vw, 56px);
     display: flex;
     flex-direction: column;
-    gap: 28px;
+    gap: 24px;
   }
 
   .cta-title {
     font-size: var(--type-heading);
-    line-height: 1.2;
-    margin: 0 0 16px;
+    line-height: 1.15;
     letter-spacing: -0.02em;
+    margin: 0 0 12px;
     color: var(--ink);
     text-wrap: balance;
   }
@@ -996,7 +813,7 @@ const counts = {
     color: var(--mute);
     line-height: 1.45;
     margin: 0;
-    max-width: 60ch;
+    max-width: 58ch;
     text-wrap: pretty;
   }
 
@@ -1006,14 +823,7 @@ const counts = {
     gap: 12px;
   }
 
-  /* ---------- RESPONSIVE BREAKPOINTS ---------- */
-  @media (max-width: 1024px) {
-    .programs-grid {
-      grid-template-columns: 1fr;
-      gap: 24px;
-    }
-  }
-
+  /* ---------- RESPONSIVE ---------- */
   @media (max-width: 1100px) {
     .hero {
       grid-template-columns: 1fr;
@@ -1022,7 +832,7 @@ const counts = {
 
     .hero-media {
       min-height: 0;
-      height: clamp(390px, 40vw, 440px);
+      height: clamp(280px, 42vw, 420px);
     }
 
     .hero-media img {
@@ -1032,6 +842,43 @@ const counts = {
     .hero-content {
       min-height: 0;
       padding: 48px 32px 64px;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .program-row {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .year-group {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .year-label {
+      position: static;
+      padding-top: 0;
+    }
+
+    .ledger-row {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 8px 12px;
+      padding: 18px 20px;
+    }
+
+    .row-platform,
+    .row-topic {
+      grid-column: 1 / -1;
+    }
+
+    .row-lang {
+      justify-content: flex-start;
+      align-self: center;
+    }
+
+    .row-link {
+      align-self: center;
     }
   }
 
@@ -1050,87 +897,6 @@ const counts = {
 
     .hero-actions {
       margin-top: 28px;
-    }
-
-  }
-  @media (max-width: 768px) {
-    .table-wrap {
-      border: none;
-      background: transparent;
-      overflow-x: visible;
-    }
-
-    .registry-table,
-    .registry-table tbody,
-    .registry-row,
-    .registry-table td {
-      display: block;
-      width: 100%;
-      min-width: 0;
-    }
-
-    .registry-table thead {
-      display: none;
-    }
-
-    .registry-row {
-      background: var(--bg-surface);
-      padding: 18px 20px;
-      margin-bottom: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .registry-row:last-child {
-      margin-bottom: 0;
-    }
-
-    .registry-table td {
-      padding: 0;
-      border: none;
-    }
-
-    .td-year {
-      order: 1;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .td-platform {
-      order: 2;
-    }
-
-    .td-topic {
-      order: 3;
-    }
-
-    .td-format {
-      order: 4;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding-top: 4px;
-    }
-
-    .td-language {
-      order: 5;
-    }
-
-    .td-source {
-      order: 6;
-      text-align: left;
-      padding-top: 8px;
-      margin-top: 4px;
-    }
-
-    .source-link {
-      padding: 6px 0;
-      margin-left: 0;
-      min-height: 44px;
-      display: inline-flex;
-      align-items: center;
     }
   }
 
