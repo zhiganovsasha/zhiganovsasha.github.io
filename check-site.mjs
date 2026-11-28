@@ -95,7 +95,7 @@ await page.goto(base + '/education');
 check('education page loads', page.url() === base + '/education');
 
 // Middle dot check across pages
-for (const p of ['/', '/development', '/development/shum-brain', '/development/studio-shum-ru', '/development/shum-telegram-assistant', '/development/blob-tracker', '/development/market-data-research', '/education', '/art', '/blog']) {
+for (const p of ['/', '/development', '/development/shum-brain', '/development/studio-shum-ru', '/development/shum-telegram-assistant', '/development/blob-tracker', '/development/market-data-research', '/education', '/art', '/art/shum', '/blog']) {
   await page.goto(base + p);
   const text = await page.evaluate(() => document.body.innerText);
   check(`no middle dot on ${p}`, !text.includes('·'));

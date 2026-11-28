@@ -2,17 +2,33 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { PHOTO_COLLECTIONS } from '../../content.config';
+import worksData from '../../data/shum-works.json';
 
 const allPhotos = (await getCollection('photos'))
   .map((entry) => entry.data)
   .sort((a, b) => a.order - b.order);
 
-const featuredPreview = allPhotos.filter((p) => p.featured).slice(0, 4);
+const featuredPhotos = allPhotos.filter((p) => p.featured).slice(0, 4);
+
+const shumHighlights = [
+  worksData[0], // the Rock of History
+  worksData[1], // Seedling
+  worksData[2], // alive
+  worksData[7], // Microrave
+];
+
+const shumCategories = [
+  { title: 'Projection mapping', count: '1' },
+  { title: 'Art installations', count: '5' },
+  { title: 'AV performance', count: '1' },
+  { title: 'Video art', count: '2' },
+  { title: 'Sculpture', count: '1' },
+];
 ---
 
 <Base
   title="Art — Alexander Zhiganov"
-  description="Art practice, photography, and visual experiments by Alexander Zhiganov across physical light, spatial systems, and documentary observation."
+  description="Art practice, spatial installations, projection mapping, and photography by Alexander Zhiganov."
   current="art"
 >
   <header class="art-head">
@@ -32,9 +48,78 @@ const featuredPreview = allPhotos.filter((p) => p.featured).slice(0, 4);
     </div>
   </header>
 
-  <section class="section entry-section" aria-labelledby="photography-entry-title">
-    <div class="wrap">
-      <article class="photo-entry-card">
+  <section class="section entry-section" aria-label="Art directions">
+    <div class="wrap entry-stack">
+      <!-- SHUM Studio Card -->
+      <article class="entry-card" aria-labelledby="shum-entry-title">
+        <div class="entry-copy">
+          <div class="entry-top">
+            <h2 id="shum-entry-title" class="entry-title">
+              <a href="/art/shum" class="entry-title-link">
+                SHUM
+              </a>
+            </h2>
+            <p class="entry-lead">
+              Physical light installations, spatial objects, projection mapping, audiovisual performances, and generative systems.
+            </p>
+            <p class="entry-body muted">
+              Co-founded in January 2023 with Andrey Gorlachev. A collective of eleven specialists with over 40 exhibitions and festivals across seven countries, including Sharjah Light Festival, Intervals, and Outline.
+            </p>
+          </div>
+
+          <div class="entry-collections">
+            <h3 class="collections-heading">Disciplines</h3>
+            <ul class="discipline-tags" role="list">
+              {
+                shumCategories.map((cat) => (
+                  <li class="discipline-tag">
+                    <span>{cat.title}</span>
+                    <span class="tag-count">({cat.count})</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+
+          <div class="entry-actions">
+            <a class="btn btn-primary" href="/art/shum">
+              Explore SHUM <span aria-hidden="true">↗</span>
+            </a>
+            <a
+              class="btn btn-ghost"
+              href="https://studio-shum.art"
+              target="_blank"
+              rel="noopener"
+            >
+              studio-shum.art <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+
+        <a
+          class="entry-mosaic"
+          href="/art/shum"
+          aria-label="Open SHUM section"
+        >
+          {
+            shumHighlights.map((work) => (
+              <figure class="mosaic-cell">
+                <img
+                  src={work.cover.src}
+                  width={work.cover.width}
+                  height={work.cover.height}
+                  alt={work.cover.alt}
+                  loading="eager"
+                  decoding="async"
+                />
+              </figure>
+            ))
+          }
+        </a>
+      </article>
+
+      <!-- Photography Card -->
+      <article class="entry-card" aria-labelledby="photography-entry-title">
         <div class="entry-copy">
           <div class="entry-top">
             <h2 id="photography-entry-title" class="entry-title">
@@ -94,14 +179,14 @@ const featuredPreview = allPhotos.filter((p) => p.featured).slice(0, 4);
           aria-label="Open Photography gallery"
         >
           {
-            featuredPreview.map((photo) => (
+            featuredPhotos.map((photo) => (
               <figure class="mosaic-cell">
                 <img
                   src={photo.thumbSrc}
                   width={photo.thumbWidth}
                   height={photo.thumbHeight}
                   alt={photo.alt}
-                  loading="eager"
+                  loading="lazy"
                   decoding="async"
                 />
               </figure>
@@ -140,7 +225,13 @@ const featuredPreview = allPhotos.filter((p) => p.featured).slice(0, 4);
     padding-block: clamp(48px, 7vw, 96px) clamp(64px, 9vw, 128px);
   }
 
-  .photo-entry-card {
+  .entry-stack {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(40px, 6vw, 72px);
+  }
+
+  .entry-card {
     background: var(--bg-surface);
     display: grid;
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
@@ -215,8 +306,8 @@ const featuredPreview = allPhotos.filter((p) => p.featured).slice(0, 4);
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 12px;
-    min-height: 36px;
+    padding: 8px 14px;
+    min-height: 44px;
     background: var(--bg-surface);
     color: var(--ink);
     text-decoration: none;
@@ -233,6 +324,33 @@ const featuredPreview = allPhotos.filter((p) => p.featured).slice(0, 4);
   }
 
   .pill-count {
+    color: var(--mute);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .discipline-tags {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .discipline-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    min-height: 32px;
+    background: var(--bg-surface);
+    color: var(--ink);
+    font-size: var(--type-small);
+    font-weight: 550;
+    user-select: none;
+  }
+
+  .tag-count {
     color: var(--mute);
     font-variant-numeric: tabular-nums;
   }
@@ -271,7 +389,7 @@ const featuredPreview = allPhotos.filter((p) => p.featured).slice(0, 4);
   }
 
   @media (max-width: 960px) {
-    .photo-entry-card {
+    .entry-card {
       grid-template-columns: 1fr;
     }
   }
