@@ -665,7 +665,7 @@ const years: Array<RegistryItem['year']> = ['2025', '2024', '2023'];
 
   .year-group {
     display: grid;
-    grid-template-columns: 110px minmax(0, 1fr);
+    grid-template-columns: 140px minmax(0, 1fr);
     gap: 24px;
     align-items: start;
   }
@@ -677,6 +677,7 @@ const years: Array<RegistryItem['year']> = ['2025', '2024', '2023'];
     letter-spacing: -0.02em;
     color: var(--ink);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
     padding-top: 16px;
     position: sticky;
     top: 88px;
