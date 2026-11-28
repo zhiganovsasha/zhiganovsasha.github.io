@@ -129,6 +129,8 @@ All interactive triggers strictly follow three canonical styles:
 ## 6. Media & Visual Content Guidelines
 
 - **Case Study Covers & Cards**: Project thumbnails and case study cards strictly use a `16:9` aspect ratio (`aspect-ratio: 16 / 9`) with `object-fit: cover` to preserve uniform visual rhythm.
+- **Mixed-Orientation Exhibition Stages**: Inside case study or project viewing stages (`16:9` container), landscape photos (`16:9`, `3:2`, `4:3`) use `object-fit: cover` to fill the frame without sidebars. Portrait photos (`height > width`) must NOT be cropped to `16:9` — apply `object-fit: contain` on `--bg-sunken` so the entire vertical frame remains visible. Thumbnail contact strips may stay uniform `16:9` (`object-fit: cover`).
+- **Fullscreen Photo Credits & Trigger**: Do not add a separate "Fullscreen gallery" button below an image when clicking the photo itself opens PhotoSwipe. Place photography credits inside the fullscreen PhotoSwipe caption bar rather than as a standalone credits footer on the page.
 - **NO Decorative AI Icons & Emojis**: Never place decorative icons, pictograms, or emojis before section headings, titles, or list items just to "make it look nice". Icons are permitted only as functional UI controls (e.g. download arrow, external link arrow `↗`, social media logos).
 
 ---
@@ -167,5 +169,6 @@ Coding agents must actively avoid the following generic AI tropes:
    - The middle dot symbol is completely banned as a separator across the entire site. Use commas, colons, slashes, em-dashes, or line breaks instead.
 5. **NO Unnecessary Title Case**:
    - Keep case study section headings conversational in sentence case (e.g. *"The input is never clean. The system is built for that."*). Do not rewrite them into Chicago Title Case.
-6. **Arrow Direction**:
+6. **Arrow Direction & Placement**:
    - External/page navigation arrows must point north-east: use `↗` (U+2197), not `→`. Back links use left arrow `←`.
+   - Do not append `↗` to project/section headings (`h2`, `h3`) even when the heading is a link — keep `↗` for explicit action buttons and standalone link rows.
