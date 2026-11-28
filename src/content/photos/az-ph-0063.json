@@ -1,8 +1,10 @@
 {
-  "code": "AZ-PH-0063",
+  "code": "Against Everyone 01",
   "slug": "az-ph-0063",
   "order": 63,
-  "alt": "Photograph AZ-PH-0063 by Alexander Zhiganov (2019).",
+  "series": "against-everyone",
+  "seriesOrder": 1,
+  "alt": "Against Everyone, 01 by Alexander Zhiganov (2019).",
   "year": "2019",
   "collections": [
     "reportage"
