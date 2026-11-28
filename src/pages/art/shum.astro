@@ -36,7 +36,6 @@ interface WorkItem {
 
 const works = worksData as WorkItem[];
 
-// Structured data
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -95,9 +94,6 @@ const jsonLd = {
     },
   ],
 };
-
-// Russian site flag (false for English version; no studio-shum.ru references)
-const ruSite = false;
 ---
 
 <Base
@@ -115,225 +111,296 @@ const ruSite = false;
     <a href="/art" class="back">← Back to Art</a>
   </nav>
 
-  <header class="shum-head">
-    <div class="wrap">
-      <h1 class="display rainbow-gradient">SHUM</h1>
-      <p class="lede shum-lede">
-        Art practice, physical light installations, projection mapping, audiovisual performances, and generative systems.
-      </p>
-      <p class="shum-sublede muted">
-        I co-founded SHUM in January 2023 with Andrey Gorlachev, shaping how research and technology turn into sensory public environments.
-      </p>
+  <!-- Hero + Studio Facts in a single unified opening band -->
+  <header class="shum-hero">
+    <div class="wrap hero-grid">
+      <div class="hero-main">
+        <h1 class="display rainbow-gradient">SHUM</h1>
+        <p class="lede hero-lede">
+          Art practice, physical light installations, projection mapping, audiovisual performances, and generative systems.
+        </p>
+        <p class="hero-sublede muted">
+          Co-founded in January 2023 with Andrey Gorlachev, shaping how research and technology turn into sensory public environments.
+        </p>
+        <div class="hero-actions">
+          <a href="#hire-studio" class="btn btn-primary">
+            Hire a studio
+          </a>
+          <a
+            href="https://studio-shum.art"
+            class="btn btn-ghost"
+            target="_blank"
+            rel="noopener"
+          >
+            studio-shum.art <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <aside class="hero-facts" aria-label="Studio quick facts">
+        <div class="fact-tile">
+          <span class="fact-number">2023</span>
+          <span class="fact-desc">Founded in January 2023 by Alexander Zhiganov and Andrey Gorlachev</span>
+        </div>
+        <div class="fact-tile">
+          <span class="fact-number">11</span>
+          <span class="fact-desc">Core team specialists across engineering, sound, software, and production</span>
+        </div>
+        <div class="fact-tile">
+          <span class="fact-number">40+</span>
+          <span class="fact-desc">Exhibitions and festivals across 7 countries</span>
+        </div>
+      </aside>
     </div>
   </header>
 
-  <section class="section shum-about-section" aria-labelledby="about-shum-title">
-    <div class="wrap">
-      <div class="about-grid">
-        <div class="about-main">
-          <h2 id="about-shum-title" class="about-title">Practice and Collective</h2>
-          <p class="about-text">
-            SHUM is an art studio I co-founded in January 2023 together with Andrey Gorlachev. What began as experimental collaboration around computer vision and generative algorithms evolved into a core team of eleven specialists across technical direction, physical engineering, spatial sound design, and custom software.
-          </p>
-          <p class="about-text">
-            Our studio practice spans installations, spatial objects, light, sound, and digital content. We engineer custom physical enclosures, synchronize multi-channel audio with responsive visuals, and build systems engineered for autonomous continuous operation in public spaces.
-          </p>
-          <p class="about-text">
-            Over three years, our works have been shown at more than 40 exhibitions and festivals across seven countries, including the Sharjah Light Festival in the United Arab Emirates, Intervals, Outline, Signal, and NUR. We work directly with cultural institutions, architectural manufacturers, and engineering teams to explore the quiet tension between human perception, machine systems, and physical matter.
-          </p>
-          <div class="about-link-row">
-            <a
-              href="https://studio-shum.art"
-              class="about-studio-link"
-              target="_blank"
-              rel="noopener"
-            >
-              Explore SHUM studio site <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-        </div>
-
-        <aside class="about-facts" aria-label="Studio quick facts">
-          <div class="fact-card">
-            <span class="fact-number">2023</span>
-            <span class="fact-desc">Founded in January 2023 by Alexander Zhiganov and Andrey Gorlachev</span>
-          </div>
-          <div class="fact-card">
-            <span class="fact-number">11</span>
-            <span class="fact-desc">Specialists in the core team: engineers, artists, developers, and producers</span>
-          </div>
-          <div class="fact-card">
-            <span class="fact-number">40+</span>
-            <span class="fact-desc">Exhibitions and festivals across 7 countries</span>
-          </div>
-        </aside>
+  <!-- Practice Narrative (Compact 2-column editorial band) -->
+  <section class="practice-band" aria-labelledby="practice-title">
+    <div class="wrap practice-grid">
+      <div class="practice-heading-col">
+        <h2 id="practice-title" class="practice-title">Practice and Collective</h2>
+      </div>
+      <div class="practice-copy-col">
+        <p class="practice-text">
+          What began as experimental collaboration around computer vision and generative algorithms evolved into a studio spanning physical installations, spatial objects, light, sound, and custom software engineered for autonomous operation in public spaces.
+        </p>
+        <p class="practice-text">
+          Our works have been shown at Sharjah Light Festival in the UAE, Intervals, Outline, Signal, and NUR. We collaborate with cultural institutions, architectural manufacturers, and engineering teams to explore the tension between human perception, machine systems, and physical matter.
+        </p>
       </div>
     </div>
   </section>
 
-  <!-- Ten Works in Chronological Order (Newest to Oldest) -->
-  <section class="section works-section" aria-labelledby="works-heading">
+  <!-- Quick Index -->
+  <section id="works-index" class="works-section" aria-labelledby="works-heading">
     <div class="wrap">
-      <div class="works-header">
-        <h2 id="works-heading" class="works-heading-title">Projects</h2>
-        <p class="works-lead muted">
-          Ten works spanning projection mapping, physical installations, audiovisual performances, and video art.
-        </p>
+      <div class="works-topbar">
+        <div class="works-heading-wrap">
+          <h2 id="works-heading" class="works-heading-title">Selected works</h2>
+          <p class="works-lead muted">
+            Jump directly to a project dossier.
+          </p>
+        </div>
       </div>
 
-      <div class="works-list">
+      <!-- Compact Scannable Index Strip -->
+      <nav class="index-strip" aria-label="Project quick index">
+        {
+          works.map((work) => (
+            <a
+              href={`#${work.slug}`}
+              class="index-pill"
+            >
+              <span class="index-title">{work.title}</span>
+              <span class="index-year">{work.year}</span>
+            </a>
+          ))
+        }
+      </nav>
+
+      <!-- Dossier List: Asymmetric 2-Column Split + Unified Media Stage -->
+      <div class="dossier-list">
         {
           works.map((work, index) => (
-            <article class="work-card" id={work.slug} aria-labelledby={`title-${work.slug}`}>
-              <div class="work-header">
-                <div class="work-title-wrap">
-                  <h3 id={`title-${work.slug}`} class="work-title">
-                    <a
-                      href={work.url}
-                      target="_blank"
-                      rel="noopener"
-                      class="work-title-link"
-                    >
-                      {work.title} <span aria-hidden="true">↗</span>
-                    </a>
-                  </h3>
-                  <div class="work-meta">
-                    <span class="meta-tag">{work.type}</span>
-                    <span class="meta-sep">/</span>
-                    <span class="meta-tag">{work.year}</span>
-                    <span class="meta-sep">/</span>
-                    <span class="meta-role">Role: {work.role}</span>
-                  </div>
-                </div>
-                <div class="work-top-action">
-                  <a
-                    href={work.url}
-                    target="_blank"
-                    rel="noopener"
-                    class="btn btn-ghost work-ext-link"
-                  >
-                    studio-shum.art <span aria-hidden="true">↗</span>
-                  </a>
-                </div>
-              </div>
-
-              <p class="work-body">{work.body}</p>
-
-              <!-- Carousel Block -->
-              <div
-                class="work-carousel"
-                data-work-carousel={work.slug}
-                data-pswp-gallery={work.slug}
+              <article
+                class="dossier-card"
+                id={work.slug}
+                data-work-card
+                aria-labelledby={`title-${work.slug}`}
               >
-                <div class="carousel-viewport">
-                  {
-                    work.frames.map((frame, fIdx) => (
-                      <div
-                        class={`carousel-slide ${fIdx === 0 ? 'is-active' : ''}`}
-                        data-slide-index={fIdx}
-                        aria-hidden={fIdx === 0 ? 'false' : 'true'}
-                      >
+                <div class="dossier-grid">
+                  <!-- Left Column: Editorial Info & Contact Sheet Switcher -->
+                  <div class="dossier-info">
+                    <div class="dossier-head">
+                      <h3 id={`title-${work.slug}`} class="dossier-title">
                         <a
-                          href={frame.src}
-                          class="carousel-image-link"
-                          data-pswp-src={frame.src}
-                          data-pswp-width={frame.width}
-                          data-pswp-height={frame.height}
-                          data-pswp-caption={`${work.title} (${work.year}) — ${frame.alt}`}
-                          aria-label={`Open fullscreen frame ${fIdx + 1} of ${work.frames.length} for ${work.title}`}
+                          href={work.url}
+                          target="_blank"
+                          rel="noopener"
+                          class="dossier-title-link"
                         >
-                          <img
-                            src={frame.src}
-                            width={frame.width}
-                            height={frame.height}
-                            alt={frame.alt}
-                            loading={index === 0 && fIdx === 0 ? 'eager' : 'lazy'}
-                            decoding="async"
-                            class="carousel-img"
-                          />
+                          {work.title}
                         </a>
+                      </h3>
+                      <div class="dossier-meta">
+                        <span class="meta-type">{work.type}</span>
+                        <span class="meta-sep">/</span>
+                        <span class="meta-year">{work.year}</span>
+                        <span class="meta-sep">/</span>
+                        <span class="meta-role">{work.role}</span>
                       </div>
-                    ))
-                  }
-                </div>
+                    </div>
 
-                <div class="carousel-toolbar">
-                  <div class="carousel-nav">
-                    <button
-                      type="button"
-                      class="carousel-btn prev-btn"
-                      aria-label={`Previous image in ${work.title}`}
-                      data-carousel-prev
-                    >
-                      ←
-                    </button>
-                    <span class="carousel-counter" aria-live="polite">
-                      <span data-counter-current>1</span> / {work.frames.length}
-                    </span>
-                    <button
-                      type="button"
-                      class="carousel-btn next-btn"
-                      aria-label={`Next image in ${work.title}`}
-                      data-carousel-next
-                    >
-                      →
-                    </button>
-                  </div>
-                  <button
-                    type="button"
-                    class="carousel-fullscreen-btn"
-                    data-carousel-fullscreen
-                    aria-label={`View fullscreen gallery for ${work.title}`}
-                  >
-                    View photos fullscreen
-                  </button>
-                </div>
-              </div>
+                    <p class="dossier-body">{work.body}</p>
 
-              <!-- Video Block (Only rendered if videoId exists) -->
-              {
-                work.videoId && work.videoPoster && (
-                  <div class="work-video-container">
-                    <div
-                      class="video-facade"
-                      data-video-facade
-                      data-video-id={work.videoId}
-                      data-video-title={work.title}
-                    >
-                      <button
-                        type="button"
-                        class="video-play-btn"
-                        data-play-trigger
-                        aria-label={`Play documentation video for ${work.title}`}
-                      >
-                        <img
-                          src={work.videoPoster.src}
-                          width={work.videoPoster.width}
-                          height={work.videoPoster.height}
-                          alt={work.videoPoster.alt}
-                          loading="lazy"
-                          decoding="async"
-                          class="video-poster-img"
-                        />
-                        <span class="video-overlay">
-                          <span class="play-icon-box" aria-hidden="true">
-                            <svg
-                              width="22"
-                              height="22"
-                              viewBox="0 0 24 24"
-                              fill="currentColor"
+                    <!-- Media Mode Tabs & Thumbnail Contact Sheet -->
+                    <div class="media-switcher" data-media-switcher={work.slug}>
+                      <div class="switcher-tabs" role="tablist" aria-label={`Media view for ${work.title}`}>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected="true"
+                          class="switcher-tab is-active"
+                          data-switch-mode="photos"
+                        >
+                          Photos ({work.frames.length})
+                        </button>
+                        {
+                          work.videoId && work.videoPoster && (
+                            <button
+                              type="button"
+                              role="tab"
+                              aria-selected="false"
+                              class="switcher-tab"
+                              data-switch-mode="video"
                             >
-                              <path d="M8 5v14l11-7z" />
-                            </svg>
-                          </span>
-                          <span class="play-label">Play Video</span>
-                        </span>
-                      </button>
+                              Video documentation
+                            </button>
+                          )
+                        }
+                      </div>
+
+                      <div class="thumb-strip" data-thumb-strip>
+                        {
+                          work.frames.map((frame, fIdx) => (
+                            <button
+                              type="button"
+                              class={`thumb-btn ${fIdx === 0 ? 'is-active' : ''}`}
+                              data-thumb-index={fIdx}
+                              aria-label={`Show frame ${fIdx + 1} of ${work.frames.length} for ${work.title}`}
+                              aria-pressed={fIdx === 0 ? 'true' : 'false'}
+                            >
+                              <img
+                                src={frame.src}
+                                width={frame.width}
+                                height={frame.height}
+                                alt=""
+                                loading="lazy"
+                                decoding="async"
+                                class="thumb-img"
+                              />
+                            </button>
+                          ))
+                        }
+                      </div>
                     </div>
                   </div>
-                )
-              }
-            </article>
+
+                  <!-- Right Column: Unified 16:9 Exhibition Stage -->
+                  <div class="dossier-stage" data-stage={work.slug}>
+                    <!-- Photo Stage -->
+                    <div
+                      class="stage-photos is-active"
+                      data-stage-photos
+                      data-pswp-gallery={work.slug}
+                    >
+                      <div class="stage-viewport">
+                        {
+                          work.frames.map((frame, fIdx) => (
+                            <div
+                              class={`stage-slide ${fIdx === 0 ? 'is-active' : ''}`}
+                              data-slide-index={fIdx}
+                              aria-hidden={fIdx === 0 ? 'false' : 'true'}
+                            >
+                              <a
+                                href={frame.src}
+                                class="stage-image-link"
+                                data-pswp-src={frame.src}
+                                data-pswp-width={frame.width}
+                                data-pswp-height={frame.height}
+                                data-pswp-caption={`${work.title} (${work.year}) — ${frame.alt}`}
+                                data-pswp-credit={work.credit.startsWith('Photography:') ? work.credit : `Photography: ${work.credit}`}
+                                aria-label={`Open fullscreen frame ${fIdx + 1} of ${work.frames.length} for ${work.title}`}
+                              >
+                                <img
+                                  src={frame.src}
+                                  width={frame.width}
+                                  height={frame.height}
+                                  alt={frame.alt}
+                                  loading={index === 0 && fIdx === 0 ? 'eager' : 'lazy'}
+                                  decoding="async"
+                                  class={`stage-img ${frame.height > frame.width ? 'is-portrait' : ''}`}
+                                />
+                              </a>
+                            </div>
+                          ))
+                        }
+                      </div>
+
+                      <div class="stage-toolbar">
+                        <div class="stage-nav">
+                          <button
+                            type="button"
+                            class="stage-btn"
+                            aria-label={`Previous image in ${work.title}`}
+                            data-stage-prev
+                          >
+                            ←
+                          </button>
+                          <span class="stage-counter" aria-live="polite">
+                            <span data-counter-current>1</span> / {work.frames.length}
+                          </span>
+                          <button
+                            type="button"
+                            class="stage-btn"
+                            aria-label={`Next image in ${work.title}`}
+                            data-stage-next
+                          >
+                            →
+                          </button>
+                        </div>
+                        <a
+                          href={work.url}
+                          target="_blank"
+                          rel="noopener"
+                          class="stage-ext-link"
+                        >
+                          View on studio-shum.art <span aria-hidden="true">↗</span>
+                        </a>
+                      </div>
+                    </div>
+
+                    <!-- Video Stage (swaps into the same 16:9 slot) -->
+                    {
+                      work.videoId && work.videoPoster && (
+                        <div class="stage-video" data-stage-video hidden>
+                          <div
+                            class="video-facade"
+                            data-video-facade
+                            data-video-id={work.videoId}
+                            data-video-title={work.title}
+                          >
+                            <button
+                              type="button"
+                              class="video-play-btn"
+                              data-play-trigger
+                              aria-label={`Play documentation video for ${work.title}`}
+                            >
+                              <img
+                                src={work.videoPoster.src}
+                                width={work.videoPoster.width}
+                                height={work.videoPoster.height}
+                                alt={work.videoPoster.alt}
+                                loading="lazy"
+                                decoding="async"
+                                class="video-poster-img"
+                              />
+                              <span class="video-overlay">
+                                <span class="play-icon-box" aria-hidden="true">
+                                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M8 5v14l11-7z" />
+                                  </svg>
+                                </span>
+                                <span class="play-label">Play video</span>
+                              </span>
+                            </button>
+                          </div>
+                        </div>
+                      )
+                    }
+                  </div>
+                </div>
+              </article>
           ))
         }
       </div>
@@ -341,7 +408,7 @@ const ruSite = false;
   </section>
 
   <!-- CTA Section -->
-  <section class="section cta-section" aria-labelledby="cta-heading">
+  <section id="hire-studio" class="section cta-section" aria-labelledby="cta-heading">
     <div class="wrap">
       <div class="cta-card">
         <div class="cta-copy">
@@ -383,12 +450,6 @@ const ruSite = false;
           </a>
         </div>
       </div>
-
-      <footer class="shum-credits">
-        <p class="credits-text">
-          Seedling photography: Vladislav Kurganov, Nickolay Oberemchenko, Rodion Balkov, Matvey Naugolnykh. All other project images: SHUM.
-        </p>
-      </footer>
     </div>
   </section>
 </Base>
@@ -398,7 +459,7 @@ const ruSite = false;
   import PhotoSwipe from '../../vendor/photoswipe/photoswipe.esm.js';
 
   function initShumPage() {
-    // 1. PhotoSwipe Lightbox initialization
+    // 1. PhotoSwipe Lightbox
     const pswpGalleries = document.querySelectorAll<HTMLElement>('[data-pswp-gallery]');
     pswpGalleries.forEach((galleryEl) => {
       if (galleryEl.hasAttribute('data-pswp-bound')) return;
@@ -406,7 +467,7 @@ const ruSite = false;
 
       const lightbox = new PhotoSwipeLightbox({
         gallery: galleryEl,
-        children: 'a.carousel-image-link',
+        children: 'a.stage-image-link',
         pswpModule: PhotoSwipe,
         bgOpacity: 0.96,
         paddingFn: (viewportSize: { x: number; y: number }) => ({
@@ -427,7 +488,6 @@ const ruSite = false;
           html: '',
           onInit: (el: HTMLElement, pswpInstance: any) => {
             el.className = 'pswp__shum-caption-bar';
-
             const updateCaption = () => {
               const currSlide = pswpInstance.currSlide;
               const linkEl = currSlide?.data?.element as HTMLElement | undefined;
@@ -435,11 +495,17 @@ const ruSite = false;
                 linkEl?.getAttribute('data-pswp-caption') ||
                 linkEl?.querySelector('img')?.getAttribute('alt') ||
                 '';
-              el.innerHTML = captionText
-                ? `<div class="pswp__shum-caption-inner">${captionText}</div>`
-                : '';
+              const creditText = linkEl?.getAttribute('data-pswp-credit') || '';
+              if (captionText || creditText) {
+                el.innerHTML = `<div class="pswp__shum-caption-inner">${
+                  captionText ? `<span>${captionText}</span>` : ''
+                }${
+                  creditText ? `<span class="pswp__shum-credit">${creditText}</span>` : ''
+                }</div>`;
+              } else {
+                el.innerHTML = '';
+              }
             };
-
             pswpInstance.on('change', updateCaption);
             updateCaption();
           },
@@ -449,17 +515,22 @@ const ruSite = false;
       lightbox.init();
     });
 
-    // 2. Carousel Controllers for Each Project
-    const carousels = document.querySelectorAll<HTMLElement>('[data-work-carousel]');
-    carousels.forEach((carouselEl) => {
-      if (carouselEl.hasAttribute('data-carousel-bound')) return;
-      carouselEl.setAttribute('data-carousel-bound', 'true');
+    // 2. Per-Work Unified Stage Controller (Photos + Thumbnails + Video Tab)
+    const workCards = document.querySelectorAll<HTMLElement>('[data-work-card]');
+    workCards.forEach((card) => {
+      if (card.hasAttribute('data-dossier-bound')) return;
+      card.setAttribute('data-dossier-bound', 'true');
 
-      const slides = carouselEl.querySelectorAll<HTMLElement>('.carousel-slide');
-      const counterCurrent = carouselEl.querySelector<HTMLElement>('[data-counter-current]');
-      const prevBtn = carouselEl.querySelector<HTMLButtonElement>('[data-carousel-prev]');
-      const nextBtn = carouselEl.querySelector<HTMLButtonElement>('[data-carousel-next]');
-      const fullscreenBtn = carouselEl.querySelector<HTMLButtonElement>('[data-carousel-fullscreen]');
+      const slides = card.querySelectorAll<HTMLElement>('.stage-slide');
+      const thumbs = card.querySelectorAll<HTMLButtonElement>('[data-thumb-index]');
+      const counterCurrent = card.querySelector<HTMLElement>('[data-counter-current]');
+      const prevBtn = card.querySelector<HTMLButtonElement>('[data-stage-prev]');
+      const nextBtn = card.querySelector<HTMLButtonElement>('[data-stage-next]');
+
+      const modeTabs = card.querySelectorAll<HTMLButtonElement>('[data-switch-mode]');
+      const photoStage = card.querySelector<HTMLElement>('[data-stage-photos]');
+      const videoStage = card.querySelector<HTMLElement>('[data-stage-video]');
+      const thumbStrip = card.querySelector<HTMLElement>('[data-thumb-strip]');
 
       let currentIndex = 0;
       const total = slides.length;
@@ -471,32 +542,52 @@ const ruSite = false;
           s.classList.toggle('is-active', active);
           s.setAttribute('aria-hidden', active ? 'false' : 'true');
         });
+        thumbs.forEach((t, i) => {
+          const active = i === currentIndex;
+          t.classList.toggle('is-active', active);
+          t.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
         if (counterCurrent) {
           counterCurrent.textContent = String(currentIndex + 1);
+        }
+      };
+
+      const setMode = (mode: string) => {
+        modeTabs.forEach((tab) => {
+          const active = tab.getAttribute('data-switch-mode') === mode;
+          tab.classList.toggle('is-active', active);
+          tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        if (mode === 'video' && videoStage) {
+          if (photoStage) photoStage.hidden = true;
+          videoStage.hidden = false;
+          if (thumbStrip) thumbStrip.classList.add('is-dimmed');
+        } else {
+          if (photoStage) photoStage.hidden = false;
+          if (videoStage) videoStage.hidden = true;
+          if (thumbStrip) thumbStrip.classList.remove('is-dimmed');
         }
       };
 
       prevBtn?.addEventListener('click', () => setSlide(currentIndex - 1));
       nextBtn?.addEventListener('click', () => setSlide(currentIndex + 1));
 
-      fullscreenBtn?.addEventListener('click', () => {
-        const activeLink = slides[currentIndex]?.querySelector<HTMLAnchorElement>('a.carousel-image-link');
-        activeLink?.click();
+      thumbs.forEach((thumb, idx) => {
+        thumb.addEventListener('click', () => {
+          setMode('photos');
+          setSlide(idx);
+        });
       });
 
-      // Keyboard left/right arrows when carousel has focus
-      carouselEl.addEventListener('keydown', (e: KeyboardEvent) => {
-        if (e.key === 'ArrowLeft') {
-          e.preventDefault();
-          setSlide(currentIndex - 1);
-        } else if (e.key === 'ArrowRight') {
-          e.preventDefault();
-          setSlide(currentIndex + 1);
-        }
+      modeTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const mode = tab.getAttribute('data-switch-mode') || 'photos';
+          setMode(mode);
+        });
       });
     });
 
-    // 3. Video Facade to YouTube Player Swap
+    // 4. Video Facade to YouTube Player Swap
     const facades = document.querySelectorAll<HTMLElement>('[data-video-facade]');
     facades.forEach((facade) => {
       if (facade.hasAttribute('data-facade-bound')) return;
@@ -524,7 +615,7 @@ const ruSite = false;
       });
     });
 
-    // 5. Copy Email Button Controller
+    // 5. Copy Email Button
     const copyBtns = document.querySelectorAll<HTMLButtonElement>('[data-copy-email]');
     copyBtns.forEach((btn) => {
       if (btn.hasAttribute('data-copy-bound')) return;
@@ -541,34 +632,14 @@ const ruSite = false;
           }
           await navigator.clipboard.writeText(email);
           btn.textContent = 'Copied!';
-          btn.setAttribute('aria-label', `Email ${email} copied to clipboard`);
           if (statusEl) statusEl.textContent = `Email ${email} copied to clipboard.`;
           window.clearTimeout(copyTimeout);
           copyTimeout = window.setTimeout(() => {
             btn.textContent = 'Copy Email';
-            btn.setAttribute('aria-label', `Copy studio email address ${email}`);
             if (statusEl) statusEl.textContent = '';
           }, 2000);
         } catch {
-          const emailEl = btn.parentElement?.querySelector('.email-address');
-          if (emailEl) {
-            const range = document.createRange();
-            range.selectNodeContents(emailEl);
-            const sel = window.getSelection();
-            sel?.removeAllRanges();
-            sel?.addRange(range);
-          }
           btn.textContent = 'Selected';
-          btn.setAttribute('aria-label', `Email ${email} selected for manual copying`);
-          if (statusEl) {
-            statusEl.textContent = `Email ${email} selected. Press Ctrl+C or Cmd+C to copy.`;
-          }
-          window.clearTimeout(copyTimeout);
-          copyTimeout = window.setTimeout(() => {
-            btn.textContent = 'Copy Email';
-            btn.setAttribute('aria-label', `Copy studio email address ${email}`);
-            if (statusEl) statusEl.textContent = '';
-          }, 3000);
         }
       });
     });
@@ -582,9 +653,9 @@ const ruSite = false;
 </script>
 
 <style>
-  /* ---------- BREADCRUMB & HEADER ---------- */
+  /* ---------- BREADCRUMB ---------- */
   .breadcrumb {
-    padding-top: clamp(24px, 4vw, 40px);
+    padding-top: clamp(20px, 3vw, 32px);
     padding-bottom: 0;
   }
 
@@ -603,91 +674,57 @@ const ruSite = false;
     color: var(--signal);
   }
 
-  .shum-head {
-    padding-block: clamp(32px, 5vw, 64px) clamp(36px, 5vw, 64px);
+  /* ---------- UNIFIED HERO + FACTS ---------- */
+  .shum-hero {
+    padding-block: clamp(28px, 4vw, 56px) clamp(40px, 6vw, 72px);
     background: var(--bg-surface);
   }
 
-  .shum-head h1 {
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.75fr);
+    gap: clamp(28px, 5vw, 64px);
+    align-items: end;
+  }
+
+  .hero-main h1 {
     margin: 0;
   }
 
-  .shum-lede {
-    margin-top: 24px;
-    max-width: 62ch;
+  .hero-lede {
+    margin-top: 20px;
+    max-width: 52ch;
     color: var(--ink);
     font-size: var(--type-lead);
-    line-height: 1.4;
+    line-height: 1.38;
   }
 
-  .shum-sublede {
+  .hero-sublede {
     margin-top: 14px;
-    max-width: 66ch;
+    max-width: 58ch;
     font-size: var(--type-body);
     line-height: 1.55;
   }
 
-  /* ---------- ABOUT STUDIO ---------- */
-  .shum-about-section {
-    padding-block: clamp(48px, 6vw, 80px);
-    background: var(--bg-canvas);
-  }
-
-  .about-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
-    gap: clamp(32px, 5vw, 64px);
-    align-items: start;
-  }
-
-  .about-title {
-    font-size: var(--type-heading);
-    font-weight: 680;
-    letter-spacing: -0.035em;
-    line-height: 1.05;
-    margin: 0 0 24px;
-    color: var(--ink);
-  }
-
-  .about-text {
-    font-size: var(--type-body);
-    line-height: 1.6;
-    margin: 0 0 18px;
-    color: var(--ink);
-    max-width: 62ch;
-  }
-
-  .about-link-row {
+  .hero-actions {
     margin-top: 28px;
-  }
-
-  .about-studio-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: var(--type-body);
-    font-weight: 600;
-    color: var(--signal);
-    text-decoration: none;
-    transition: color var(--dur-fast) var(--ease-out);
-  }
-
-  .about-studio-link:hover {
-    color: var(--ink);
-  }
-
-  .about-facts {
     display: flex;
-    flex-direction: column;
-    gap: 16px;
+    flex-wrap: wrap;
+    gap: 12px;
   }
 
-  .fact-card {
-    background: var(--bg-surface);
-    padding: clamp(20px, 3vw, 28px);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+  .hero-facts {
+    display: grid;
+    gap: 12px;
+  }
+
+  .fact-tile {
+    background: var(--bg-sunken);
+    padding: 20px 24px;
+    display: grid;
+    grid-template-columns: 124px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 20px;
   }
 
   .fact-number {
@@ -696,99 +733,211 @@ const ruSite = false;
     line-height: 1;
     color: var(--ink);
     letter-spacing: -0.03em;
+    white-space: nowrap;
   }
 
   .fact-desc {
     font-size: var(--type-small);
-    line-height: 1.45;
+    line-height: 1.4;
     color: var(--mute);
   }
 
-  /* ---------- WORKS SECTION ---------- */
-  .works-section {
-    padding-block: clamp(48px, 7vw, 96px);
+  /* ---------- COMPACT PRACTICE BAND ---------- */
+  .practice-band {
+    padding-block: clamp(40px, 5vw, 64px);
+    background: var(--bg-canvas);
   }
 
-  .works-header {
-    margin-bottom: clamp(36px, 5vw, 64px);
+  .practice-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    gap: clamp(24px, 5vw, 64px);
+    align-items: start;
+  }
+
+  .practice-title {
+    font-size: var(--type-heading);
+    font-weight: 680;
+    letter-spacing: -0.035em;
+    line-height: 1.08;
+    margin: 0;
+    color: var(--ink);
+  }
+
+  .practice-text {
+    font-size: var(--type-body);
+    line-height: 1.6;
+    margin: 0 0 16px;
+    color: var(--ink);
+    max-width: 64ch;
+  }
+
+  .practice-text:last-child {
+    margin-bottom: 0;
+  }
+
+  /* ---------- WORKS FILTER & INDEX ---------- */
+  .works-section {
+    padding-block: clamp(40px, 6vw, 88px);
+    background: var(--bg-canvas);
+  }
+
+  .works-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 24px;
   }
 
   .works-heading-title {
     font-size: var(--type-heading);
     font-weight: 680;
     letter-spacing: -0.035em;
-    margin: 0 0 12px;
+    margin: 0 0 8px;
     color: var(--ink);
   }
 
   .works-lead {
-    font-size: var(--type-lead);
+    font-size: var(--type-body);
     margin: 0;
-    max-width: 62ch;
-    line-height: 1.45;
   }
 
-  .works-list {
+  .filter-bar {
     display: flex;
-    flex-direction: column;
-    gap: clamp(48px, 7vw, 84px);
-  }
-
-  .work-card {
-    background: var(--bg-surface);
-    padding: clamp(24px, 4vw, 48px);
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-  }
-
-  .work-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 20px;
     flex-wrap: wrap;
+    gap: 8px;
   }
 
-  .work-title-wrap {
-    flex: 1 1 320px;
+  .filter-btn {
+    background: var(--bg-sunken);
+    color: var(--ink);
+    padding: 10px 16px;
+    min-height: 44px;
+    font-size: var(--type-small);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
   }
 
-  .work-title {
+  .filter-btn:hover {
+    background: rgba(11, 11, 11, 0.14);
+  }
+
+  .filter-btn.is-active {
+    background: var(--ink);
+    color: #ffffff;
+  }
+
+  .index-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 8px;
+    margin-bottom: clamp(32px, 5vw, 56px);
+  }
+
+  .index-pill {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    min-height: 44px;
+    background: var(--bg-surface);
+    text-decoration: none;
+    transition:
+      background var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .index-pill[hidden] {
+    display: none;
+  }
+
+  .index-pill:hover {
+    background: var(--signal-soft);
+    color: var(--signal);
+  }
+
+  .index-title {
+    font-size: var(--type-small);
+    font-weight: 600;
+    color: inherit;
+  }
+
+  .index-year {
+    font-size: var(--type-small);
+    color: var(--mute);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- DOSSIER LIST (2-COLUMN SPLIT) ---------- */
+  .dossier-list {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(32px, 5vw, 56px);
+  }
+
+  .dossier-card {
+    background: var(--bg-surface);
+    padding: clamp(20px, 3.5vw, 40px);
+  }
+
+  .dossier-card[hidden] {
+    display: none;
+  }
+
+  .dossier-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr);
+    gap: clamp(24px, 4vw, 48px);
+    align-items: start;
+  }
+
+  .dossier-info {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .dossier-title {
     font-size: var(--type-heading);
     font-weight: 680;
     letter-spacing: -0.03em;
-    line-height: 1.1;
-    margin: 0 0 12px;
+    line-height: 1.08;
+    margin: 0 0 10px;
   }
 
-  .work-title-link {
+  .dossier-title-link {
     color: var(--ink);
     text-decoration: none;
     transition: color var(--dur-fast) var(--ease-out);
   }
 
-  .work-title-link:hover {
+  .dossier-title-link:hover {
     color: var(--signal);
   }
 
-  .work-meta {
+  .dossier-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     font-size: var(--type-small);
     color: var(--mute);
-    line-height: 1.4;
   }
 
-  .meta-tag {
+  .meta-type,
+  .meta-year {
     color: var(--ink);
     font-weight: 550;
   }
 
   .meta-sep {
-    color: var(--ruleStrong);
+    color: var(--faint);
   }
 
   .meta-role {
@@ -796,27 +945,111 @@ const ruSite = false;
     font-weight: 600;
   }
 
-  .work-top-action {
-    flex-shrink: 0;
-  }
-
-  .work-body {
+  .dossier-body {
     font-size: var(--type-body);
-    line-height: 1.6;
+    line-height: 1.58;
     margin: 0;
-    max-width: 72ch;
     color: var(--ink);
   }
 
-  /* ---------- CAROUSEL ---------- */
-  .work-carousel {
-    background: var(--bg-sunken);
+  /* ---------- MEDIA SWITCHER & CONTACT SHEET ---------- */
+  .media-switcher {
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    gap: 10px;
+    background: var(--bg-sunken);
+    padding: 12px;
   }
 
-  .carousel-viewport {
+  .switcher-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .switcher-tab {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding: 8px 12px;
+    background: var(--bg-surface);
+    color: var(--ink);
+    font-size: var(--type-small);
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition:
+      background var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .switcher-tab:hover {
+    background: var(--signal-soft);
+    color: var(--signal);
+  }
+
+  .switcher-tab.is-active {
+    background: var(--ink);
+    color: #ffffff;
+  }
+
+  .thumb-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+
+  .thumb-strip.is-dimmed {
+    opacity: 0.45;
+  }
+
+  .thumb-btn {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    padding: 0;
+    cursor: pointer;
+    overflow: hidden;
+    background: var(--bg-canvas);
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+    transition: outline-color var(--dur-fast) var(--ease-out);
+  }
+
+  .thumb-btn.is-active {
+    outline-color: var(--signal);
+  }
+
+  .thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .dossier-links {
+    margin-top: 4px;
+  }
+
+  .dossier-ext-btn {
+    font-size: var(--type-small);
+    padding: 12px 18px;
+    min-height: 44px;
+  }
+
+  /* ---------- UNIFIED 16:9 STAGE ---------- */
+  .dossier-stage {
+    position: sticky;
+    top: 84px;
+    background: var(--bg-sunken);
+  }
+
+  .stage-photos[hidden],
+  .stage-video[hidden] {
+    display: none;
+  }
+
+  .stage-viewport {
     position: relative;
     width: 100%;
     aspect-ratio: 16 / 9;
@@ -824,7 +1057,7 @@ const ruSite = false;
     overflow: hidden;
   }
 
-  .carousel-slide {
+  .stage-slide {
     position: absolute;
     inset: 0;
     opacity: 0;
@@ -833,56 +1066,51 @@ const ruSite = false;
     transition: opacity var(--dur-normal) var(--ease-out);
   }
 
-  .carousel-slide.is-active {
+  .stage-slide.is-active {
     opacity: 1;
     pointer-events: auto;
     z-index: 2;
   }
 
-  .carousel-image-link {
+  .stage-image-link {
     display: block;
     width: 100%;
     height: 100%;
     cursor: zoom-in;
   }
 
-  .carousel-img {
+  .stage-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform 380ms var(--ease-out);
   }
 
-  .carousel-image-link:hover .carousel-img {
-    transform: scale(1.02);
+  .stage-img.is-portrait {
+    object-fit: contain;
   }
 
-  .carousel-toolbar {
+  .stage-toolbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 16px;
-    background: var(--bg-surface);
-    gap: 16px;
+    padding: 10px 14px;
+    background: var(--bg-sunken);
+    gap: 12px;
     flex-wrap: wrap;
   }
 
-  .carousel-nav {
+  .stage-nav {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
   }
 
-  .carousel-btn {
-    background: var(--bg-sunken);
+  .stage-btn {
+    background: var(--bg-surface);
     color: var(--ink);
-    border: 0;
-    border-radius: 0;
     width: 44px;
     height: 44px;
-    min-width: 44px;
-    min-height: 44px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -894,51 +1122,47 @@ const ruSite = false;
       color var(--dur-fast) var(--ease-out);
   }
 
-  .carousel-btn:hover {
+  .stage-btn:hover {
     background: var(--signal);
     color: #ffffff;
   }
 
-  .carousel-counter {
+  .stage-counter {
     font-size: var(--type-small);
-    font-weight: 550;
+    font-weight: 600;
     color: var(--mute);
     font-variant-numeric: tabular-nums;
     min-width: 48px;
     text-align: center;
   }
 
-  .carousel-fullscreen-btn {
-    background: transparent;
+  .stage-ext-link {
+    background: var(--bg-surface);
     color: var(--ink);
-    border: 0;
-    border-radius: 0;
-    font-family: var(--font);
     font-size: var(--type-small);
     font-weight: 600;
-    padding: 10px 14px;
+    padding: 10px 16px;
     min-height: 44px;
-    cursor: pointer;
+    text-decoration: none;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    transition: color var(--dur-fast) var(--ease-out);
+    transition:
+      background var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
   }
 
-  .carousel-fullscreen-btn:hover {
-    color: var(--signal);
+  .stage-ext-link:hover {
+    background: var(--signal);
+    color: #ffffff;
   }
 
-  /* ---------- VIDEO BLOCK & FACADE ---------- */
-  .work-video-container {
-    margin-top: 4px;
-  }
-
+  /* ---------- VIDEO IN STAGE ---------- */
   .video-facade {
     position: relative;
     width: 100%;
     aspect-ratio: 16 / 9;
-    background: var(--bg-sunken);
+    background: var(--ink);
     overflow: hidden;
   }
 
@@ -946,14 +1170,8 @@ const ruSite = false;
     display: block;
     width: 100%;
     height: 100%;
-    border: 0;
-    border-radius: 0;
-    padding: 0;
-    margin: 0;
     position: relative;
     cursor: pointer;
-    background: transparent;
-    text-align: left;
   }
 
   .video-poster-img {
@@ -961,17 +1179,12 @@ const ruSite = false;
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform 380ms var(--ease-out);
-  }
-
-  .video-play-btn:hover .video-poster-img {
-    transform: scale(1.02);
   }
 
   .video-overlay {
     position: absolute;
     inset: 0;
-    background: rgba(11, 11, 11, 0.32);
+    background: rgba(11, 11, 11, 0.34);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -981,7 +1194,7 @@ const ruSite = false;
   }
 
   .video-play-btn:hover .video-overlay {
-    background: rgba(11, 11, 11, 0.48);
+    background: rgba(11, 11, 11, 0.52);
   }
 
   .play-icon-box {
@@ -992,22 +1205,17 @@ const ruSite = false;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition:
-      transform var(--dur-fast) var(--ease-out),
-      background var(--dur-fast) var(--ease-out);
+    transition: background var(--dur-fast) var(--ease-out);
   }
 
   .video-play-btn:hover .play-icon-box {
-    transform: scale(1.08);
     background: var(--signal);
   }
 
   .play-label {
     color: #ffffff;
     font-size: var(--type-small);
-    font-weight: 650;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-weight: 600;
   }
 
   .video-frame {
@@ -1027,7 +1235,7 @@ const ruSite = false;
 
   /* ---------- CTA SECTION ---------- */
   .cta-section {
-    padding-block: clamp(48px, 6vw, 96px);
+    padding-block: clamp(48px, 6vw, 88px);
     background: var(--bg-sunken);
   }
 
@@ -1036,7 +1244,7 @@ const ruSite = false;
     padding: clamp(28px, 5vw, 56px);
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-end;
     gap: 32px;
     flex-wrap: wrap;
   }
@@ -1062,12 +1270,13 @@ const ruSite = false;
   }
 
   .cta-email-box {
-    display: flex;
+    display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    gap: 12px 16px;
     background: var(--bg-sunken);
     padding: 12px 16px;
+    max-width: 100%;
   }
 
   .email-label {
@@ -1101,20 +1310,7 @@ const ruSite = false;
     align-items: center;
   }
 
-  .shum-credits {
-    margin-top: 32px;
-    padding-top: 24px;
-    border-top: 1px solid var(--rule);
-  }
-
-  .credits-text {
-    font-size: var(--type-small);
-    color: var(--mute);
-    line-height: 1.5;
-    margin: 0;
-  }
-
-  /* ---------- PHOTOSWIPE OVERLAY STYLES ---------- */
+  /* ---------- PHOTOSWIPE ---------- */
   :global(.pswp) {
     --pswp-bg: #0b0b0b;
   }
@@ -1142,86 +1338,63 @@ const ruSite = false;
     max-width: var(--maxw);
     margin-inline: auto;
     color: rgba(255, 255, 255, 0.88);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 24px;
   }
 
-  /* ---------- RESPONSIVE BREAKPOINTS ---------- */
+  :global(.pswp__shum-credit) {
+    color: rgba(255, 255, 255, 0.56);
+  }
+
+  /* ---------- RESPONSIVE ---------- */
   @media (max-width: 960px) {
-    .about-grid {
+    .hero-grid,
+    .practice-grid,
+    .dossier-grid {
       grid-template-columns: 1fr;
     }
 
-    .cta-card {
-      flex-direction: column;
-      align-items: stretch;
-    }
-
-    .cta-copy {
-      flex: 0 0 auto;
-      width: 100%;
-    }
-
-    .cta-actions {
-      width: 100%;
-    }
-
-    .cta-actions .btn {
-      flex: 1 1 auto;
-      justify-content: center;
+    .dossier-stage {
+      position: static;
+      order: -1;
     }
   }
 
   @media (max-width: 768px) {
-    .work-header {
-      flex-direction: column;
+    .fact-tile {
+      grid-template-columns: 1fr;
+      gap: 6px;
     }
 
-    .work-title-wrap {
-      flex: 0 0 auto;
-      width: 100%;
-    }
-
-    .work-top-action {
-      width: 100%;
-    }
-
-    .work-top-action .btn {
+    .hero-actions .btn,
+    .cta-actions .btn {
       width: 100%;
       justify-content: center;
     }
 
-    .carousel-toolbar {
-      flex-direction: column;
+    .cta-card {
       align-items: stretch;
-    }
-
-    .carousel-nav {
-      justify-content: space-between;
-    }
-
-    .carousel-fullscreen-btn {
-      justify-content: center;
-      background: var(--bg-sunken);
     }
 
     .cta-email-box {
+      display: flex;
+      width: 100%;
       flex-direction: column;
       align-items: stretch;
     }
 
-    .copy-email-btn {
+    .copy-email-btn,
+    .dossier-ext-btn {
       width: 100%;
       justify-content: center;
     }
   }
 
-  /* Reduced Motion */
   @media (prefers-reduced-motion: reduce) {
-    .carousel-slide,
-    .carousel-img,
-    .video-poster-img,
-    .play-icon-box {
+    .stage-slide {
       transition: none !important;
-      transform: none !important;
     }
   }
 </style>

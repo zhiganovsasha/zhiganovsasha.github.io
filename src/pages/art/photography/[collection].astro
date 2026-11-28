@@ -98,6 +98,48 @@ const standalonePhotos = collectionPhotos.filter(
       ]
         .filter(Boolean)
         .join(', ');
+      const previewPhoto = photos[0];
+      if (series.collapsedByDefault) {
+        return (
+          <section
+            class="section gallery-section series-section series-section--collapsed"
+            aria-labelledby={`series-${series.slug}-title`}
+          >
+            <div class="wrap">
+              <details class="series-accordion">
+                <summary class="series-accordion-summary">
+                  {previewPhoto && (
+                    <span class="series-accordion-thumb">
+                      <img
+                        src={previewPhoto.thumbSrc}
+                        width={previewPhoto.thumbWidth}
+                        height={previewPhoto.thumbHeight}
+                        alt=""
+                        loading="eager"
+                        decoding="async"
+                      />
+                    </span>
+                  )}
+                  <span class="series-accordion-info">
+                    <h2 id={`series-${series.slug}-title`}>{series.title}</h2>
+                    <span class="series-meta muted">{metaText}</span>
+                  </span>
+                </summary>
+                <div class="series-accordion-body">
+                  {series.description && (
+                    <p class="series-desc muted">{series.description}</p>
+                  )}
+                  <PhotoGallery
+                    photos={photos}
+                    galleryId={`series-${series.slug}-gallery`}
+                    includeJsonLd={true}
+                  />
+                </div>
+              </details>
+            </div>
+          </section>
+        );
+      }
       return (
         <section
           class="section gallery-section series-section"
@@ -246,5 +288,103 @@ const standalonePhotos = collectionPhotos.filter(
     margin: 0;
     font-size: var(--type-small);
     font-variant-numeric: tabular-nums;
+  }
+
+  .series-section--collapsed {
+    padding-top: clamp(28px, 4vw, 48px);
+    padding-bottom: 0;
+  }
+
+  .series-accordion {
+    background: var(--bg-surface);
+  }
+
+  .series-accordion-summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 24px;
+    align-items: center;
+    gap: 16px 20px;
+    min-height: 44px;
+    padding: 16px 20px;
+    cursor: pointer;
+    list-style: none;
+    transition: background var(--dur-fast) var(--ease-out);
+  }
+
+  .series-accordion-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .series-accordion-summary:hover {
+    background: var(--bg-sunken);
+  }
+
+  .series-accordion-summary::after {
+    content: '+';
+    font-family: var(--font-code);
+    font-size: var(--type-lead);
+    line-height: 1;
+    color: var(--signal);
+    justify-self: end;
+  }
+
+  .series-accordion[open] > .series-accordion-summary::after {
+    content: '−';
+  }
+
+  .series-accordion-thumb {
+    display: block;
+    width: 56px;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    background: var(--bg-sunken);
+    flex-shrink: 0;
+  }
+
+  .series-accordion-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .series-accordion-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .series-accordion-info h2 {
+    margin: 0;
+    font-size: var(--type-lead);
+    font-weight: 680;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+  }
+
+  .series-accordion-body {
+    padding: 8px 20px 24px;
+  }
+
+  .series-accordion-body .series-desc {
+    margin: 0 0 24px;
+    max-width: 60ch;
+  }
+
+  @media (max-width: 768px) {
+    .series-accordion-summary {
+      padding: 14px 16px;
+      gap: 12px 16px;
+    }
+
+    .series-accordion-thumb {
+      width: 48px;
+    }
+
+    .series-accordion-body {
+      padding: 4px 16px 20px;
+    }
   }
 </style>
