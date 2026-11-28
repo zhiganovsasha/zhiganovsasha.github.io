@@ -72,12 +72,33 @@ export const PHOTO_COLLECTIONS: PhotoCollectionMeta[] = [
   },
 ];
 
+export interface PhotoSeriesMeta {
+  slug: string;
+  collection: PhotoCollectionSlug;
+  title: string;
+  year?: string;
+  description?: string;
+}
+
+export const PHOTO_SERIES: PhotoSeriesMeta[] = [
+  {
+    slug: 'against-everyone',
+    collection: 'reportage',
+    title: 'Against Everyone',
+    year: '2019',
+    description:
+      "On March 10, 2019, a rally against the isolation of the Russian internet took place in Moscow. Arriving an hour and a half before it began, I noticed a man in a coat and a Pornhub T-shirt arguing with someone. My photographer's instinct told me something interesting might come out of it. I followed him for 40 minutes. In that time, we danced, fell, walked against the crowd, and never exchanged a single word. My subject left before the rally even started.",
+  },
+];
+
 const photos = defineCollection({
   loader: glob({ pattern: '*.json', base: './src/content/photos' }),
   schema: z.object({
-    code: z.string().regex(/^AZ-PH-\d{4}$/),
+    code: z.string().min(1),
     slug: z.string().regex(/^az-ph-\d{4}$/),
     order: z.number().int().positive(),
+    series: z.string().optional(),
+    seriesOrder: z.number().int().positive().optional(),
     alt: z.string().min(5),
     year: z.string().optional(),
     location: z.string().optional(),

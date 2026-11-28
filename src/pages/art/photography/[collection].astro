@@ -4,6 +4,7 @@ import Base from '../../../layouts/Base.astro';
 import PhotoGallery from '../../../components/PhotoGallery.astro';
 import {
   PHOTO_COLLECTIONS,
+  PHOTO_SERIES,
   type PhotoCollectionMeta,
 } from '../../../content.config';
 
@@ -26,6 +27,24 @@ const allPhotos = (await getCollection('photos'))
 
 const collectionPhotos = allPhotos.filter((p) =>
   p.collections.includes(collectionMeta.slug)
+);
+
+const collectionSeries = PHOTO_SERIES.filter(
+  (s) => s.collection === collectionMeta.slug
+);
+
+const seriesGroups = collectionSeries
+  .map((series) => ({
+    series,
+    photos: collectionPhotos
+      .filter((p) => p.series === series.slug)
+      .sort((a, b) => (a.seriesOrder ?? a.order) - (b.seriesOrder ?? b.order)),
+  }))
+  .filter((group) => group.photos.length > 0);
+
+const seriesSlugs = new Set(seriesGroups.map((g) => g.series.slug));
+const standalonePhotos = collectionPhotos.filter(
+  (p) => !p.series || !seriesSlugs.has(p.series)
 );
 ---
 
@@ -71,15 +90,69 @@ const collectionPhotos = allPhotos.filter((p) =>
     </div>
   </header>
 
-  <section class="section gallery-section" aria-label={`${collectionMeta.title} photographs`}>
-    <div class="wrap">
-      <PhotoGallery
-        photos={collectionPhotos}
-        galleryId={`collection-${collectionMeta.slug}-gallery`}
-        includeJsonLd={true}
-      />
-    </div>
-  </section>
+  {
+    seriesGroups.map(({ series, photos }) => {
+      const metaText = [
+        series.year,
+        `${photos.length} ${photos.length === 1 ? 'photograph' : 'photographs'}`,
+      ]
+        .filter(Boolean)
+        .join(', ');
+      return (
+        <section
+          class="section gallery-section series-section"
+          aria-labelledby={`series-${series.slug}-title`}
+        >
+          <div class="wrap">
+            <div class="section-head">
+              <div>
+                <h2 id={`series-${series.slug}-title`}>{series.title}</h2>
+                {series.description && (
+                  <p class="series-desc muted">{series.description}</p>
+                )}
+              </div>
+              <p class="series-meta muted">{metaText}</p>
+            </div>
+            <PhotoGallery
+              photos={photos}
+              galleryId={`series-${series.slug}-gallery`}
+              includeJsonLd={true}
+            />
+          </div>
+        </section>
+      );
+    })
+  }
+
+  {
+    standalonePhotos.length > 0 && (
+      <section
+        class="section gallery-section"
+        aria-label={
+          seriesGroups.length > 0
+            ? `Single frames in ${collectionMeta.title}`
+            : `${collectionMeta.title} photographs`
+        }
+      >
+        <div class="wrap">
+          {seriesGroups.length > 0 && (
+            <div class="section-head">
+              <h2>Single Frames</h2>
+              <p class="series-meta muted">
+                {standalonePhotos.length}{' '}
+                {standalonePhotos.length === 1 ? 'photograph' : 'photographs'}
+              </p>
+            </div>
+          )}
+          <PhotoGallery
+            photos={standalonePhotos}
+            galleryId={`collection-${collectionMeta.slug}-gallery`}
+            includeJsonLd={true}
+          />
+        </div>
+      </section>
+    )
+  }
 </Base>
 
 <style>
@@ -161,5 +234,17 @@ const collectionPhotos = allPhotos.filter((p) =>
   .col-count {
     font-variant-numeric: tabular-nums;
     opacity: 0.72;
+  }
+
+  .series-desc {
+    margin: 8px 0 0;
+    max-width: 58ch;
+    font-size: var(--type-body);
+  }
+
+  .series-meta {
+    margin: 0;
+    font-size: var(--type-small);
+    font-variant-numeric: tabular-nums;
   }
 </style>
