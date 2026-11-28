@@ -6,7 +6,7 @@ export const PHOTO_COLLECTION_SLUGS = [
   'portraits',
   'landscape',
   'architecture',
-  'events',
+  'reportage',
   'mobile',
   'film',
 ] as const;
@@ -26,49 +26,49 @@ export const PHOTO_COLLECTIONS: PhotoCollectionMeta[] = [
     title: 'Street',
     description:
       'Everyday urban geometry, fleeting encounters, and public space observed across cities and transit.',
-    coverCode: 'AZ-PH-0015',
+    coverCode: 'AZ-PH-0072',
   },
   {
     slug: 'portraits',
     title: 'Portraits',
     description:
       'Direct portraits of people in working environments, backstage rooms, and winter aprons.',
-    coverCode: 'AZ-PH-0003',
+    coverCode: 'AZ-PH-0035',
   },
   {
     slug: 'landscape',
     title: 'Landscape',
     description:
       'Wide atmospheric horizons, snowfields, industrial runways, and open terrain under changing light.',
-    coverCode: 'AZ-PH-0002',
+    coverCode: undefined,
   },
   {
     slug: 'architecture',
     title: 'Architecture',
     description:
       'Structural surfaces, engineered forms, aviation fuselages, and civic geometry.',
-    coverCode: 'AZ-PH-0001',
+    coverCode: 'AZ-PH-0023',
   },
   {
-    slug: 'events',
-    title: 'Events',
+    slug: 'reportage',
+    title: 'Reportage',
     description:
       'Live field documentation from press runs, cultural gatherings, and operational stages.',
-    coverCode: 'AZ-PH-0020',
+    coverCode: 'AZ-PH-0054',
   },
   {
     slug: 'mobile',
     title: 'Mobile',
     description:
       'Immediate pocket-camera observations captured on the move without setup.',
-    coverCode: 'AZ-PH-0005',
+    coverCode: 'AZ-PH-0034',
   },
   {
     slug: 'film',
     title: 'Film',
     description:
       'Monochrome and grain-driven frames focused on contrast, texture, and nocturnal light.',
-    coverCode: 'AZ-PH-0004',
+    coverCode: undefined,
   },
 ];
 
