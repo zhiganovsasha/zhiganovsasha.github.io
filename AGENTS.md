@@ -128,4 +128,4 @@ All interface work must strictly conform to its Instrumental Style, 5-step typog
 
 ## Project memory in MemPalace
 
-Standard mining rules — in the global `~/.agents/AGENTS.md` (MemPalace section). Wing for this project: `my-personal-website` (hub `http://127.0.0.1:8766/mcp`).
+Standard mining rules — in the global `~/.agents/AGENTS.md` (MemPalace section). Wing for this project: `my_personal_website` (hub `http://127.0.0.1:8766/mcp`).

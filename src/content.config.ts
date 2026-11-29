@@ -83,6 +83,11 @@ export interface PhotoSeriesMeta {
 
 export const PHOTO_SERIES: PhotoSeriesMeta[] = [
   {
+    slug: 'grandpa',
+    collection: 'portraits',
+    title: 'Grandpa',
+  },
+  {
     slug: 'against-everyone',
     collection: 'reportage',
     title: 'Against Everyone',
