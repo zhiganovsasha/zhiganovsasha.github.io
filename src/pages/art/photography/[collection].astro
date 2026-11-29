@@ -99,7 +99,8 @@ const standalonePhotos = collectionPhotos.filter(
         .filter(Boolean)
         .join(', ');
       const previewPhoto = photos[0];
-      if (series.collapsedByDefault) {
+      const isCollapsed = series.collapsedByDefault !== false;
+      if (isCollapsed) {
         return (
           <section
             class="section gallery-section series-section series-section--collapsed"
