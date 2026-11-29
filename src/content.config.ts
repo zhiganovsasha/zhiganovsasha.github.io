@@ -86,6 +86,7 @@ export const PHOTO_SERIES: PhotoSeriesMeta[] = [
     slug: 'grandpa',
     collection: 'portraits',
     title: 'Grandpa',
+    collapsedByDefault: true,
   },
   {
     slug: 'against-everyone',

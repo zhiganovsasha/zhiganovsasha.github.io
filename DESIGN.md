@@ -131,6 +131,18 @@ All interactive triggers strictly follow three canonical styles:
 - **Case Study Covers & Cards**: Project thumbnails and case study cards strictly use a `16:9` aspect ratio (`aspect-ratio: 16 / 9`) with `object-fit: cover` to preserve uniform visual rhythm.
 - **Mixed-Orientation Exhibition Stages**: Inside case study or project viewing stages (`16:9` container), landscape photos (`16:9`, `3:2`, `4:3`) use `object-fit: cover` to fill the frame without sidebars. Portrait photos (`height > width`) must NOT be cropped to `16:9` — apply `object-fit: contain` on `--bg-sunken` so the entire vertical frame remains visible. Thumbnail contact strips may stay uniform `16:9` (`object-fit: cover`).
 - **Fullscreen Photo Credits & Trigger**: Do not add a separate "Fullscreen gallery" button below an image when clicking the photo itself opens PhotoSwipe. Place photography credits inside the fullscreen PhotoSwipe caption bar rather than as a standalone credits footer on the page.
+- **Photo Series Standard (Photography Collections)**:
+  - In photography collection hubs (`/art/photography/[collection]`), grouped narrative works must strictly follow a unified collapsible accordion standard (`<details class="series-accordion">` with `collapsedByDefault: true`), as established in Reportage (*Against Everyone*) and Portraits (*Grandpa*).
+  - **Summary Row Anatomy** (`.series-accordion-summary`):
+    - **Miniature Thumbnail** (`.series-accordion-thumb`): Fixed aspect `2:3` miniature of the first photograph in the series (`56px` wide on desktop, `48px` on mobile, `object-fit: cover`, `object-position: center top`, background `--bg-sunken`).
+    - **Header & Meta** (`.series-accordion-info`): Series title in `h2` (`var(--type-lead)`, font-weight `680`), accompanied by secondary metadata (`.series-meta.muted`: optional year and photograph count with tabular numerals, e.g. `2019, 9 photographs` or `4 photographs`).
+    - **Monospace Indicator**: Monospace toggle glyphs `+` (collapsed) and `−` (expanded) styled with `var(--font-code)` and `var(--signal)`. Chevrons, disclosure arrows, and rounded icons are prohibited.
+    - **Surfaces**: Crisp white surface (`--bg-surface`) shifting to sunken neutral (`--bg-sunken`) on hover, preserving strict `border-radius: 0`.
+  - **Accordion Body Content** (`.series-accordion-body`):
+    - Optional editorial narrative/statement paragraph (`.series-desc`, max-width `60ch`, `var(--type-body)`, color `--mute`).
+    - Frameless justified photo grid (`PhotoGallery`) displaying the series photos in `seriesOrder`.
+  - **Standalone Photos Hierarchy**: Any non-series single frames in the same collection must always be grouped below all series accordions under a distinct `<h2>Single Frames</h2>` heading with an item counter, maintaining clear architectural separation between thematic series and standalone shots.
+  - **Sequential Identifiers**: Photos within a series use human-readable sequential identifiers formatted as `<Series Title> 01`, `<Series Title> 02`, etc. (e.g. `Against Everyone 01`, `Grandpa 01`), with matching `seriesOrder: 1, 2, ...`.
 - **NO Decorative AI Icons & Emojis**: Never place decorative icons, pictograms, or emojis before section headings, titles, or list items just to "make it look nice". Icons are permitted only as functional UI controls (e.g. download arrow, external link arrow `↗`, social media logos).
 
 ---
