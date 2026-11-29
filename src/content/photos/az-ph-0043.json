@@ -1,8 +1,10 @@
 {
-  "code": "AZ-PH-0043",
+  "code": "Grandpa 03",
   "slug": "az-ph-0043",
   "order": 43,
-  "alt": "Photograph AZ-PH-0043 by Alexander Zhiganov.",
+  "series": "grandpa",
+  "seriesOrder": 3,
+  "alt": "Grandpa, 03 by Alexander Zhiganov.",
   "collections": [
     "portraits"
   ],
