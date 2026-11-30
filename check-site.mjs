@@ -15,17 +15,17 @@ try {
 }
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 
-// Home: dialog via click
+// Home: dialog via click (Blog remains unavailable with dialog)
 await page.goto(base + '/');
-await page.click('[data-dialog="dialog-art"]');
-check('dialog opens on click', await page.locator('#dialog-art').isVisible());
+await page.click('[data-dialog="dialog-blog"]');
+check('dialog opens on click', await page.locator('#dialog-blog').isVisible());
 check(
   'URL unchanged after dialog',
   page.url() === base + '/',
   page.url()
 );
 await page.keyboard.press('Escape');
-check('dialog closes on Escape', !(await page.locator('#dialog-art').isVisible()));
+check('dialog closes on Escape', !(await page.locator('#dialog-blog').isVisible()));
 
 // Dialog via keyboard
 await page.focus('[data-dialog="dialog-blog"]');
@@ -33,6 +33,18 @@ await page.keyboard.press('Enter');
 check('dialog opens via keyboard', await page.locator('#dialog-blog').isVisible());
 await page.click('#dialog-blog [data-close]');
 check('dialog closes via Close button', !(await page.locator('#dialog-blog').isVisible()));
+
+// Art Projects is active on home and in header
+await page.click('a.dir-row[href="/art"]');
+check('home Art Projects card navigates to /art', page.url() === base + '/art', page.url());
+check(
+  'Art nav aria-current',
+  (await page.getAttribute('.main-nav a[href="/art"]', 'aria-current')) === 'page'
+);
+const artBrokenImgs = await page.evaluate(() =>
+  Array.from(document.querySelectorAll('img')).filter((i) => i.complete && i.naturalWidth === 0).length
+);
+check('/art has no broken images on load', artBrokenImgs === 0, String(artBrokenImgs));
 
 // CV dropdown
 await page.click('.cv-trigger');
@@ -87,8 +99,18 @@ const mob = await browser.newPage({
   hasTouch: true,
 });
 await mob.goto(base + '/');
-await mob.tap('[data-dialog="dialog-art"]');
-check('mobile tap opens dialog', await mob.locator('#dialog-art').isVisible());
+await mob.tap('[data-dialog="dialog-blog"]');
+check('mobile tap opens dialog', await mob.locator('#dialog-blog').isVisible());
+const mobOverflow = await mob.evaluate(
+  () => document.documentElement.scrollWidth <= document.documentElement.clientWidth
+);
+check('mobile home no horizontal overflow', mobOverflow);
+
+// 404 page renders site layout
+const resp404 = await page.goto(base + '/nonexistent-page-check');
+check('404 page returns 404', resp404?.status() === 404, String(resp404?.status()));
+const h1404 = await page.locator('h1').textContent();
+check('404 page renders custom heading', h1404?.trim() === '404', String(h1404));
 
 // Education is a full page now, not a home dialog
 await page.goto(base + '/education');

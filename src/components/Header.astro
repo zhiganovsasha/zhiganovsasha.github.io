@@ -18,6 +18,12 @@ const { current } = Astro.props;
         >AI Development</a
       >
       <a
+        href="/art"
+        data-text="Art"
+        aria-current={current === 'art' ? 'page' : undefined}
+        >Art</a
+      >
+      <a
         href="/education"
         data-text="Talks"
         aria-current={current === 'education' ? 'page' : undefined}
