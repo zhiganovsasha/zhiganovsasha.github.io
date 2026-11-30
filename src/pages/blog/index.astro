@@ -135,7 +135,7 @@ const allTopics = Array.from(new Set([...defaultTopics, ...posts.flatMap((p) => 
                       <span class="meta-sep" aria-hidden="true">/</span>
                       <span class="meta-time">{post.readTime}</span>
                       <a class="essay-action" href={post.href} aria-label={`Читать эссе: ${post.title}`}>
-                        Читать <span class="action-arrow" aria-hidden="true">→</span>
+                        Читать <span class="action-arrow" aria-hidden="true">↗</span>
                       </a>
                     </div>
                   </div>
@@ -453,7 +453,7 @@ const allTopics = Array.from(new Set([...defaultTopics, ...posts.flatMap((p) => 
   }
 
   .essay-card:hover .action-arrow {
-    transform: translateX(3px);
+    transform: translate(2px, -2px);
   }
 
   /* Note Card: Lightweight Compact Surface */

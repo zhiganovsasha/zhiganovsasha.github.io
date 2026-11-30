@@ -83,7 +83,7 @@
 
 ::-webkit-scrollbar-thumb {
   background: rgba(11, 11, 11, 0.2);
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 ::-webkit-scrollbar-thumb:hover {

@@ -124,18 +124,26 @@ const photoPreviewImages = Array.from(photoPreviewSet);
     </div>
   </section>
 
-  <div class="cursor-preview" id="cursor-preview" aria-hidden="true">
-    <img id="cursor-preview-img" src="" alt="" />
-  </div>
+  <div class="cursor-preview" id="cursor-preview" aria-hidden="true"></div>
 </Base>
 
 <script>
   (() => {
     const preview = document.getElementById('cursor-preview');
-    const previewImg = document.getElementById('cursor-preview-img') as HTMLImageElement | null;
     const rows = document.querySelectorAll<HTMLElement>('.js-cursor-row');
-    if (!preview || !previewImg || !rows.length) return;
+    if (!preview || !rows.length) return;
     if (window.matchMedia('(pointer: coarse)').matches) return;
+
+    let previewImg: HTMLImageElement | null = null;
+    const ensurePreviewImg = () => {
+      if (!previewImg) {
+        previewImg = document.createElement('img');
+        previewImg.id = 'cursor-preview-img';
+        previewImg.alt = '';
+        preview.appendChild(previewImg);
+      }
+      return previewImg;
+    };
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const preloaded = new Set<string>();
@@ -182,9 +190,9 @@ const photoPreviewImages = Array.from(photoPreviewSet);
     }
 
     function showNextFrame() {
-      if (!activeDeck.length || !previewImg) return;
+      if (!activeDeck.length) return;
       activeIndex = (activeIndex + 1) % activeDeck.length;
-      previewImg.src = activeDeck[activeIndex];
+      ensurePreviewImg().src = activeDeck[activeIndex];
     }
 
     rows.forEach((row) => {
@@ -202,7 +210,7 @@ const photoPreviewImages = Array.from(photoPreviewSet);
         activeIndex = 0;
         lastScrubX = e.clientX;
         lastScrubY = e.clientY;
-        previewImg.src = activeDeck[0];
+        ensurePreviewImg().src = activeDeck[0];
 
         const offsetW = 324;
         targetX = e.clientX + offsetW > window.innerWidth ? e.clientX - offsetW : e.clientX + 24;
@@ -348,7 +356,7 @@ const photoPreviewImages = Array.from(photoPreviewSet);
     opacity: 1;
   }
 
-  .cursor-preview img {
+  .cursor-preview :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;

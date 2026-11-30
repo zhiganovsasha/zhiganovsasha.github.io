@@ -1,5 +1,5 @@
 ---
-// Explore index: four directions, one active, three unavailable with dialogs.
+// Explore index: four directions, three active, Blog unavailable with a dialog.
 ---
 
 <section class="section explore" aria-labelledby="explore-title">
@@ -21,16 +21,15 @@
         </a>
       </li>
       <li>
-        <button
-          class="dir-row muted-row"
-          type="button"
-          data-dialog="dialog-art"
-          aria-haspopup="dialog"
-          aria-controls="dialog-art"
+        <a
+          class="dir-row active"
+          href="/art"
+          aria-label="Art Projects: Spatial installations, projection mapping, photography"
         >
           <span class="dir-name">Art Projects</span>
-          <span class="dir-hint">Not part of this release</span>
-        </button>
+          <span class="dir-meta">Spatial installations, projection mapping, photography</span>
+          <span class="dir-arrow" aria-hidden="true">↗</span>
+        </a>
       </li>
       <li>
         <a
@@ -59,37 +58,12 @@
   </div>
 </section>
 
-<dialog class="dir-dialog" id="dialog-art" aria-labelledby="dialog-art-title">
-  <div class="inner">
-    <h3 id="dialog-art-title">Art Projects</h3>
-    <p>
-      This direction is not part of the first release. The page is in progress
-      and will open in a later version. Meanwhile, AI Development is fully
-      available.
-    </p>
-    <div class="actions">
-      <a class="dialog-cta" href="/development"
-        >Explore AI Development <span aria-hidden="true">↗</span></a
-      >
-      <button
-        class="close"
-        type="button"
-        data-close
-        aria-label="Close Art Projects dialog"
-      >
-        Close
-      </button>
-    </div>
-  </div>
-</dialog>
-
 <dialog class="dir-dialog" id="dialog-blog" aria-labelledby="dialog-blog-title">
   <div class="inner">
     <h3 id="dialog-blog-title">Blog</h3>
     <p>
-      This direction is not part of the first release. The page is in progress
-      and will open in a later version. Meanwhile, AI Development is fully
-      available.
+      This direction is not part of the public English release yet. Meanwhile,
+      AI Development, Art Projects, and Education &amp; Speaking are available.
     </p>
     <div class="actions">
       <a class="dialog-cta" href="/development"
