@@ -96,7 +96,11 @@ agent working in this repository.
 ## Visual system and design rules
 
 The single source of truth for UI, UX, styling, design tokens, and prohibited patterns is [DESIGN.md](DESIGN.md).
-All interface work must strictly conform to its Instrumental Style, 5-step typographic scale, sharp 90-degree corners (`border-radius: 0`), and explicit prohibitions (no eyebrows/kickers/overlines, no resting shadows, no middle dot).
+All interface work must strictly conform to its Instrumental Style, 5-step typographic scale, sharp 90-degree corners (`border-radius: 0`), and explicit prohibitions (no eyebrows/kickers/overlines, no resting shadows, no middle dot, use `↗` instead of `→` on page/external navigation links and `←` on back links).
+
+- Apply `DESIGN.md` rules without silent exceptions across all pages and components — including `[data-ui]` interface mocks, scrollbars, and secondary/blog routes.
+- During audits or reviews, flag any undocumented `DESIGN.md` deviation for fixing rather than treating it as acceptable or cosmetic.
+- When the owner approves an intentional UX/content simplification or exception (such as `Talks` in the header vs `Education & Speaking` on the page), document the decision in `docs/PROJECT-SPEC.md` (or `DESIGN.md` for styling) immediately.
 
 ## Paths and text encoding
 
