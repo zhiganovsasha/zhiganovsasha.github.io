@@ -50,17 +50,15 @@ const featuredPhotos = allPhotos.filter((p) => p.featured);
               p.collections.includes(col.slug)
             );
             const cover =
-              matching.find((p) => p.code === col.coverCode) ||
-              matching[0] ||
-              allPhotos[0];
+              matching.find((p) => p.code === col.coverCode) || matching[0];
             return (
               <li class="collection-card">
                 <a
                   class="collection-link"
                   href={`/art/photography/${col.slug}`}
-                  aria-label={`${col.title} collection (${matching.length} photographs)`}
+                  aria-label={`${col.title} collection (${matching.length} ${matching.length === 1 ? 'photograph' : 'photographs'})`}
                 >
-                  {cover && (
+                  {cover ? (
                     <span class="collection-cover">
                       <img
                         src={cover.thumbSrc}
@@ -70,6 +68,13 @@ const featuredPhotos = allPhotos.filter((p) => p.featured);
                         loading="lazy"
                         decoding="async"
                       />
+                    </span>
+                  ) : (
+                    <span class="collection-cover collection-cover--empty" aria-hidden="true">
+                      <span class="collection-placeholder">
+                        <span class="collection-placeholder-title">Archive in progress</span>
+                        <span class="collection-placeholder-note">Updating soon</span>
+                      </span>
                     </span>
                   )}
                   <span class="collection-body">
@@ -218,6 +223,34 @@ const featuredPhotos = allPhotos.filter((p) => p.featured);
 
   .collection-card:hover .collection-cover img {
     transform: scale(1.03);
+  }
+
+  .collection-cover--empty {
+    display: flex;
+    align-items: flex-end;
+    padding: 20px 22px;
+    background: var(--bg-sunken);
+  }
+
+  .collection-placeholder {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-left: 12px;
+    border-left: 3px solid var(--signal);
+  }
+
+  .collection-placeholder-title {
+    font-size: var(--type-lead);
+    font-weight: 640;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+
+  .collection-placeholder-note {
+    font-size: var(--type-small);
+    color: var(--mute);
   }
 
   .collection-body {

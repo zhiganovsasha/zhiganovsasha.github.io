@@ -196,6 +196,24 @@ const standalonePhotos = collectionPhotos.filter(
       </section>
     )
   }
+
+  {
+    collectionPhotos.length === 0 && (
+      <section class="section empty-section" aria-label={`${collectionMeta.title} status`}>
+        <div class="wrap">
+          <div class="empty-callout">
+            <p class="empty-title">Archive in progress</p>
+            <p class="empty-desc">
+              This collection is being curated. Photographs will appear here soon.
+            </p>
+            <a class="btn ghost empty-back" href="/art/photography">
+              <span aria-hidden="true">←</span> Back to Photography
+            </a>
+          </div>
+        </div>
+      </section>
+    )
+  }
 </Base>
 
 <style>
@@ -387,5 +405,33 @@ const standalonePhotos = collectionPhotos.filter(
     .series-accordion-body {
       padding: 4px 16px 20px;
     }
+  }
+
+  .empty-callout {
+    background: var(--bg-surface);
+    padding: 28px 28px 32px;
+    border-left: 3px solid var(--signal);
+    max-width: 58ch;
+  }
+
+  .empty-title {
+    margin: 0;
+    font-size: var(--type-lead);
+    font-weight: 640;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .empty-desc {
+    margin: 10px 0 22px;
+    font-size: var(--type-body);
+    color: var(--mute);
+    line-height: 1.5;
+  }
+
+  .empty-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
   }
 </style>
