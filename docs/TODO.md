@@ -14,7 +14,7 @@
   - убрать упоминания `ComfyUI`;
   - обновить статус локации с `Open to Relocation to UAE` / `Relocating to the UAE` на `Based in Dubai, UAE`;
   - привести стек агентов (`OpenCode`, `OpenAI Codex`, `Google Antigravity` вместо `Claude Code`), заголовок (`Creative Technologist`) и разделители (без средних точек `·`) в соответствие со спецификацией сайта.
-- [ ] Заполнить пустые и малочисленные коллекции в `/art/photography` (`Landscape`: 0 фото, `Film`: 0 фото, `Street`: 1 фото) и убрать/скорректировать обложку-заглушку (`AZ-PH-0023`) для пустых коллекций на `/art/photography`.
+- [ ] Заполнить пустые и малочисленные коллекции в `/art/photography` (`Landscape`: 0 фото, `Film`: 0 фото, `Street`: 1 фото; пока для пустых коллекций поставлены типографические заглушки `Archive in progress`).
 - [ ] Заменить шаблонные `alt`-описания (`Photograph AZ-PH-XXXX by Alexander Zhiganov.`) у 86 из 99 фотографий в `src/content/photos/` на реальные описания кадров.
 - [ ] Решить судьбу раздела `/blog`: сейчас там опубликованы две статьи на русском (`projection-mapping`, `music-video-classification`), а карточка `Blog` на главной закрыта заглушкой — решить, переводить ли блог на английский / двуязычный режим и когда открывать его в навигации.
 - [ ] Добавить OpenGraph / Twitter Card мета-теги, `<link rel="canonical">`, индивидуальные `description` для страниц кейсов в `CaseStudy.astro`, а также `robots.txt` и `sitemap-index.xml`.
