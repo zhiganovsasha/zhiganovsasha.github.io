@@ -26,21 +26,21 @@ export const PHOTO_COLLECTIONS: PhotoCollectionMeta[] = [
     title: 'Street',
     description:
       'Everyday urban geometry, fleeting encounters, and public space observed across cities and transit.',
-    coverCode: 'AZ-PH-0072',
+    coverCode: 'AZ-PH-0120',
   },
   {
     slug: 'portraits',
     title: 'Portraits',
     description:
       'Direct portraits of people in working environments, backstage rooms, and winter aprons.',
-    coverCode: 'AZ-PH-0035',
+    coverCode: 'AZ-PH-0044',
   },
   {
     slug: 'landscape',
     title: 'Landscape',
     description:
       'Wide atmospheric horizons, snowfields, industrial runways, and open terrain under changing light.',
-    coverCode: undefined,
+    coverCode: 'AZ-PH-0094',
   },
   {
     slug: 'architecture',
@@ -61,7 +61,7 @@ export const PHOTO_COLLECTIONS: PhotoCollectionMeta[] = [
     title: 'Mobile',
     description:
       'Immediate pocket-camera observations captured on the move without setup.',
-    coverCode: 'AZ-PH-0034',
+    coverCode: 'AZ-PH-0108',
   },
   {
     slug: 'film',
