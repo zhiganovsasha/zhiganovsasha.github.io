@@ -456,12 +456,17 @@ GitHub-кнопку. Нельзя встраивать Gist или интерф�
 
 | Skill | Канонический источник |
 |---|---|
-| sasha | `https://github.com/mishanaer/deslop/blob/main/sasha/SKILL.md` |
-| ai-seo | `https://github.com/coreyhaines31/marketingskills/tree/main/skills/ai-seo` |
-| diagram-design | `https://github.com/cathrynlavery/diagram-design` |
+| agent-reach | `https://github.com/Panniantong/Agent-Reach` |
+| discernment-nudge | `https://github.com/anthropics/skills/tree/main/skills/discernment-nudge` |
+| grilling | `https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md` |
 | impeccable | `https://github.com/pbakaus/impeccable` |
 | ponytail | `https://github.com/DietrichGebert/ponytail` |
-| web-design-guidelines | `https://github.com/vercel-labs/web-interface-guidelines` |
+| sasha | `https://github.com/mishanaer/deslop/blob/main/sasha/SKILL.md` |
+| stop-slop | `https://github.com/hardikpandya/stop-slop` |
+| design-taste-frontend | `https://github.com/Leonxlnx/taste-skill` |
+| mempalace | `https://github.com/mempalace/mempalace` |
+| open-code-review-delegate | `https://github.com/alibaba/open-code-review` |
+| diagram-design | `https://github.com/cathrynlavery/diagram-design` |
 
 Нельзя использовать заголовок `Skills I built`. Нужно сохранять внешнее
 авторство и лицензии.
