@@ -75,7 +75,7 @@ Speaking, and Blog are visible directions but remain unavailable until later.
 - The first version has no language or theme switcher.
 - CV choices are AI Developer, Creative Director, and Educator & Speaker; only AI
   Developer is initially active.
-- Full project stacks belong inside case studies. `My AI toolkit` stays compact.
+- Full project stacks belong inside case studies.
 - Project claims, roles, results, clients, integrations, and production status
   must be supported by the approved specification and source repositories.
 - Client and third-party data must never appear in public demonstrations.

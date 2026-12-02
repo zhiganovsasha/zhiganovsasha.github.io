@@ -132,9 +132,9 @@
 работы. Она не является витриной selected work.
 
 Главная страница состоит только из hero-блока и индекса направлений. Цитата
-`A year ago, I had never written code...`, разделы `My AI toolkit` и
-`My favorite agent skills` относятся к направлению AI Development и
-размещаются на странице `/development`, а не на главной.
+`A year ago, I had never written code...` и раздел `My favorite agent skills`
+относятся к направлению AI Development и размещаются на странице `/development`,
+а не на главной.
 
 Основной вопрос:
 
@@ -257,8 +257,7 @@ AI Video Production остаётся разделом внутри `/development
 
 - цитата `A year ago, I had never written code. Today, I build and run my own
   production apps, bots, and AI agents.`;
-- раздел `My AI toolkit` (состав по разделу 15);
-- раздел `My favorite agent skills` (состав по разделу 16).
+- раздел `My favorite agent skills` (состав по разделу 15).
 
 ## 10. SHUM Telegram Assistant
 
@@ -412,7 +411,7 @@ AI Video Production остаётся разделом внутри `/development
 Раздел оформлен как листаемая галерея кейсов: два столбика (слева название и
 тексты кейса, справа встроенное видео), под столбиками по центру стрелки
 назад и вперёд для перелистывания кейсов. Стрелки галереи это интерфейсная
-навигация внутри страницы, правило `↗` из раздела 18 на них не распространяется.
+навигация внутри страницы, правило `↗` из раздела 17 на них не распространяется.
 
 Видео:
 
@@ -442,58 +441,7 @@ Diffusion, 3250 кадров, 130 секунд, шесть компьютеро�
 рендеринга, Premiere и Ableton. Использование AI Александром начинается с 2022
 года.
 
-## 15. My AI toolkit
-
-Название общего блока:
-
-`My AI toolkit`
-
-### Models & inference
-
-- DeepSeek V4 Flash
-- DeepSeek V4 Pro
-- Gemma 4 12B
-- Qwen3 Embedding 8B
-
-### Creative AI
-
-- Stable Diffusion
-- Midjourney
-- Runway
-- Higgsfield
-- Seedance
-
-### Speech & documents
-
-- Yandex SpeechKit
-- Whisper
-- Tesseract
-- Docling
-- OCRmyPDF
-
-### Infrastructure
-
-- OpenRouter
-- Replicate
-- Ollama
-- ChromaDB
-- MCP
-
-### AI Agents
-
-- OpenAI Codex
-- Google Antigravity
-- OpenCode
-
-Не упоминать:
-
-- Конфиденциальные AI-провайдеры и названия их моделей
-- ComfyUI
-
-Общий toolkit должен быть компактным. Полные стеки раскрываются внутри
-проектных кейсов.
-
-## 16. My favorite agent skills
+## 15. My favorite agent skills
 
 Точный заголовок:
 
@@ -508,21 +456,26 @@ GitHub-кнопку. Нельзя встраивать Gist или интерф�
 
 | Skill | Канонический источник |
 |---|---|
-| sasha | `https://github.com/mishanaer/deslop/blob/main/sasha/SKILL.md` |
-| ai-seo | `https://github.com/coreyhaines31/marketingskills/tree/main/skills/ai-seo` |
-| diagram-design | `https://github.com/cathrynlavery/diagram-design` |
+| agent-reach | `https://github.com/Panniantong/Agent-Reach` |
+| discernment-nudge | `https://github.com/anthropics/skills/tree/main/skills/discernment-nudge` |
+| grilling | `https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md` |
 | impeccable | `https://github.com/pbakaus/impeccable` |
 | ponytail | `https://github.com/DietrichGebert/ponytail` |
-| web-design-guidelines | `https://github.com/vercel-labs/web-interface-guidelines` |
+| sasha | `https://github.com/mishanaer/deslop/blob/main/sasha/SKILL.md` |
+| stop-slop | `https://github.com/hardikpandya/stop-slop` |
+| design-taste-frontend | `https://github.com/Leonxlnx/taste-skill` |
+| mempalace | `https://github.com/mempalace/mempalace` |
+| open-code-review-delegate | `https://github.com/alibaba/open-code-review` |
+| diagram-design | `https://github.com/cathrynlavery/diagram-design` |
 
 Нельзя использовать заголовок `Skills I built`. Нужно сохранять внешнее
 авторство и лицензии.
 
-## 17. Фотография (Art)
+## 16. Фотография (Art)
 
 Решения утверждены владельцем 11 ноября 2026 года по результатам интервью о
 фотогалерее. Реализация начинается только после отдельного прямого указания
-владельца (раздел 20).
+владельца (раздел 19).
 
 ### Роль и место
 
@@ -601,7 +554,7 @@ GitHub-кнопку. Нельзя встраивать Gist или интерф�
 - Email во всех местах, включая действие у снимка, остаётся копируемым текстом
   без `mailto:`.
 
-## 18. Дизайн и контент
+## 17. Дизайн и контент
 
 Визуальное направление сайта утверждено владельцем 27 октября 2026 года
 (Инструментальный стиль).
@@ -632,7 +585,7 @@ GitHub-кнопку. Нельзя встраивать Gist или интерф�
 собственных материалов не является препятствием, но данные клиентов и третьих
 лиц нельзя показывать без отдельного разрешения.
 
-## 19. Языковые и визуальные ограничения
+## 18. Языковые и визуальные ограничения
 
 - Во всём проекте запрещён символ средней точки как разделитель.
 - Для разделения использовать запятые, двоеточия, слеши, тире или отдельные
@@ -653,7 +606,7 @@ GitHub-кнопку. Нельзя встраивать Gist или интерф�
 - Отличать работающие production-системы от локальных и экспериментальных.
 - Не превращать позиционирование в предложение фриланс-услуг.
 
-## 20. Границы разрешений
+## 19. Границы разрешений
 
 Для каждого этапа требуется отдельное прямое указание владельца:
 

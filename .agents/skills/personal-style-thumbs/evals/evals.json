@@ -14,13 +14,6 @@
       "expected_output": "Two wide paper-relief scenes with a clear transformation metaphor, controlled detail, safe crop space, and crimson close to #960018.",
       "files": [],
       "expectations": []
-    },
-    {
-      "id": 3,
-      "prompt": "Create two 16:9 candidates for a large personal-site feature block rendered about 1200 CSS pixels wide. The subject is My AI toolkit as a real working studio bench rather than a software dashboard. The scene may be richer than a thumbnail but must remain calm, tactile, and clearly hierarchical. Do not connect it to the website. Save both candidates and wait for my choice.",
-      "expected_output": "Two large-format paper-relief scenes with a stronger narrative, restrained background, coherent physical construction, and no AI-slop motifs.",
-      "files": [],
-      "expectations": []
     }
   ]
 }
