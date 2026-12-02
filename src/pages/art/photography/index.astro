@@ -1,14 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
-import PhotoGallery from '../../../components/PhotoGallery.astro';
 import { PHOTO_COLLECTIONS } from '../../../content.config';
 
 const allPhotos = (await getCollection('photos'))
   .map((entry) => entry.data)
   .sort((a, b) => a.order - b.order);
-
-const featuredPhotos = allPhotos.filter((p) => p.featured);
 ---
 
 <Base
@@ -96,24 +93,6 @@ const featuredPhotos = allPhotos.filter((p) => p.featured);
           })
         }
       </ul>
-    </div>
-  </section>
-
-  <section class="section selected-section" aria-labelledby="selected-title">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="selected-title">Selected Photographs</h2>
-        <p class="selected-note muted">
-          Click any frame to open fullscreen zoom, copy its catalog identifier,
-          or ask about a print or license.
-        </p>
-      </div>
-
-      <PhotoGallery
-        photos={featuredPhotos}
-        galleryId="selected-photography-gallery"
-        includeJsonLd={true}
-      />
     </div>
   </section>
 </Base>
@@ -302,12 +281,5 @@ const featuredPhotos = allPhotos.filter((p) => p.featured);
     color: var(--mute);
     font-variant-numeric: tabular-nums;
     padding-top: 8px;
-  }
-
-  .selected-note {
-    margin: 0;
-    max-width: 48ch;
-    font-size: var(--type-small);
-    line-height: 1.45;
   }
 </style>
