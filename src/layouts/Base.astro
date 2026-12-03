@@ -31,6 +31,15 @@ const {
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
+    {lang === 'ru' && (
+      <link
+        rel="preload"
+        href="/fonts/MedeoSansVariable.woff2"
+        as="font"
+        type="font/woff2"
+        crossorigin="anonymous"
+      />
+    )}
     <title>{title}</title>
     <script is:inline>
       (function() {
