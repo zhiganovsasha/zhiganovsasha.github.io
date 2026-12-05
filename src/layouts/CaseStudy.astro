@@ -18,6 +18,10 @@ const { title, role, pageTitle, rainbowTitle = true, clientLogo, clientName, cli
 
 <Base title={pageTitle} current="development">
   <article class="case">
+    <div class="reading-progress" aria-hidden="true">
+      <span class="reading-progress-bar"></span>
+    </div>
+
     <header class="case-head">
       <div class="wrap">
         <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -62,7 +66,55 @@ const { title, role, pageTitle, rainbowTitle = true, clientLogo, clientName, cli
   </article>
 </Base>
 
+<script>
+  const progressBar = document.querySelector('.reading-progress-bar');
+  const article = document.querySelector('.case');
+  if (progressBar && article) {
+    let ticking = false;
+
+    const updateProgress = () => {
+      const rect = article.getBoundingClientRect();
+      const scrollable = rect.height - window.innerHeight;
+      const scrolled = Math.min(Math.max(-rect.top, 0), Math.max(scrollable, 0));
+      const progress = scrollable > 0 ? scrolled / scrollable : 0;
+      progressBar.style.transform = 'scaleX(' + progress + ')';
+      ticking = false;
+    };
+
+    const requestUpdate = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateProgress);
+      }
+    };
+
+    updateProgress();
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate);
+  }
+</script>
+
 <style>
+  .reading-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 3px;
+    z-index: 80;
+    background: var(--rule);
+    pointer-events: none;
+  }
+
+  .reading-progress-bar {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: var(--grad-spectrum); /* taste-skill-ignore: approved brand rainbow (DESIGN.md §7) */
+    background-size: 300% 100%;
+    animation: rainbow-shimmer 14s ease-in-out infinite;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+
   .case-head {
     padding-block: clamp(40px, 6vw, 88px) clamp(32px, 4vw, 56px);
     background: var(--bg-surface);

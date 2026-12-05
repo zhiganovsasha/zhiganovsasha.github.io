@@ -158,6 +158,7 @@ Rainbow spectrum gradients are a distinctive signature element of the site, but 
 2. **Case Study Titles**: Case studies in `/development/*` with `rainbowTitle: true`.
 3. **Art Section Headings**: All `h1` headings across the `/art/*` section (including the Art hub `/art`, Photography catalog `/art/photography`, individual photo collections `/art/photography/*`, and Licensing `/art/photography/licensing`) must feature the signature rainbow gradient (`var(--grad-spectrum)`).
 4. **Header Brand & Navigation Hover**: Dual-layer cross-fade on brand name and navigation items upon pointer hover.
+5. **Reading Progress Bar**: The fixed scroll-progress bar at the top of blog article pages (`/blog/*`) and development case study pages (`/development/*`) is filled with `var(--grad-spectrum)` and animated with the existing `rainbow-shimmer` keyframes. The randomizer script gives each page load a different palette.
 
 ### Prohibited Placements
 - Never apply rainbow gradients or rainbow borders to project cards, direction cards, or backgrounds in "What Would You Like to Explore?". Keep cards crisp, clean white surfaces.
