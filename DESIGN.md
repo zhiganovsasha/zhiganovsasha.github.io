@@ -187,3 +187,21 @@ Coding agents must actively avoid the following generic AI tropes:
 6. **Arrow Direction & Placement**:
    - External/page navigation arrows must point north-east: use `↗` (U+2197), not `→`. Back links use left arrow `←`.
    - Do not append `↗` to project/section headings (`h2`, `h3`) even when the heading is a link — keep `↗` for explicit action buttons and standalone link rows.
+
+---
+
+## 9. Blog Article Header Standard
+
+Owner decision approved 2026-12-05 after local review of header variants. Applies to blog article pages (`/blog/*`) only; other sections are unaffected.
+
+### Header Composition
+- **Title**: `h1` set on the `--type-heading` step (`clamp(32px, 3.6vw, 48px)`), font-weight 680, `letter-spacing: -0.02em`, `line-height: 1.18`, `max-width: 26ch`, balanced wrapping. The `--type-display` step is not used for blog article titles.
+- **Meta**: one quiet small-type line (author, format, date, reading time) with `/` separators; the copy-link control is a text-style button (`color: var(--mute)`, no fill), not the grey ghost button.
+- **Hero padding**: `clamp(40px, 6vw, 72px) clamp(32px, 4vw, 48px)`.
+
+### Living Equalizer Strip (Blog-Only Motion Exception)
+- On blog articles whose subject is sound or music, a continuously animated equalizer strip (`.eq-live`, ~24px tall, bar width 4px, gap 4px) may sit directly under the `h1`.
+- Bars: neutral `rgba(11, 11, 11, 0.15)` with every 7th bar in muted crimson `rgba(150, 0, 24, 0.35)`; heights, durations, and delays are randomized per bar via JS on page load; the animation loops indefinitely (`alternate`).
+- It is decorative (aria-hidden), never conveys information, and must not appear on non-blog pages.
+- Under `prefers-reduced-motion: reduce` the strip renders statically (no animation, settled heights).
+- Intensity must stay low: the strip reads as a quiet signature of the page, not a focal element.

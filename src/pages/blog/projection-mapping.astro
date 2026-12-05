@@ -22,7 +22,7 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
         </a>
 
         <div class="hero-grid">
-          <h1 class="display essay-headline">
+          <h1 class="essay-headline">
             Проекционный мэппинг: от иллюзий Диснейленда до фасадов и продакшен-ошибок
           </h1>
 
@@ -455,7 +455,7 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
 
   .essay-hero {
     background: var(--bg-surface);
-    padding-block: clamp(40px, 7vw, 88px) clamp(36px, 5vw, 64px);
+    padding-block: clamp(40px, 6vw, 72px) clamp(32px, 4vw, 48px);
   }
 
   .back-link {
@@ -483,8 +483,11 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
   .essay-headline {
     grid-column: 1;
     margin: 0;
-    letter-spacing: -0.025em;
-    line-height: 1.04;
+    max-width: 26ch;
+    font-size: var(--type-heading);
+    font-weight: 680;
+    letter-spacing: -0.02em;
+    line-height: 1.18;
     text-wrap: balance;
   }
 
@@ -526,24 +529,23 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
     align-items: center;
     gap: 8px;
     min-height: 44px;
-    padding: 10px 16px;
+    padding: 0 2px;
     font-family: inherit;
     font-size: var(--type-small);
-    color: var(--ink);
-    background: var(--bg-sunken);
+    color: var(--mute);
+    background: none;
     border: none;
     border-radius: 0;
     cursor: pointer;
     touch-action: manipulation;
-    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    transition: color var(--dur-fast) var(--ease-out);
   }
 
   .copy-link-btn:hover {
-    background: var(--bg-canvas);
+    color: var(--signal);
   }
 
   .copy-link-btn.is-copied {
-    background: var(--signal-subtle);
     color: var(--signal);
   }
 
