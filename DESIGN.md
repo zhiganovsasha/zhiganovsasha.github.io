@@ -20,6 +20,7 @@ tokens:
     info: "#1a5f86"
   typography:
     fontSans: "'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif"
+    fontSansRu: "'Medeo Sans', 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif"
     fontMono: "'IBM Plex Mono', monospace"
     scale:
       typeSmall: "clamp(13px, 0.8rem + 0.1vw, 14px)"
@@ -90,6 +91,7 @@ All typography across the site strictly adheres to exactly five canonical fluid 
 
 ### Typographic Rules & Font Families
 - **Inter Variable**: Applied for all editorial text, headings, interface buttons, tables, and captions.
+- **Medeo Sans (Russian pages)**: Every page rendered with `lang="ru"` (currently the blog hub and Russian blog posts; later the full Russian version of the site) is set in Medeo Sans via `html[lang='ru'] { --font: var(--font-ru) }` in `global.css`. Medeo Sans is a variable font (wght 100–900, opsz 14–32, regular and italic), self-hosted in `public/fonts/` under SIL OFL 1.1 (license kept at `public/fonts/OFL.txt`, source: plecido.com/font/ru). Inter Variable remains the fallback and stays the text font on English pages. The Sans file is preloaded only on `lang="ru"` pages in `Base.astro`. Owner decision approved 2026-12-03 after local review; this rule covers all current and future Russian-language pages.
 - **IBM Plex Mono**: Exclusively reserved for real computer code, terminal commands, file paths, variables, and technical identifiers. Never use mono for regular UI labels or badges.
 - **No Arbitrary Font Sizes**: Do not declare ad-hoc pixel font sizes (e.g. `12px`, `15px`, `22px`, `28px`). Always reference the 5 fluid CSS variables.
 - **Optical Glyph Scaling Exception**: Relative font sizes in `em` (e.g. `font-size: 0.85em`) are permitted solely for optical compensation of inline icons or arrows (`↗`) within a link block to maintain visual balance with adjacent text.

@@ -2,6 +2,24 @@
 @import '@fontsource/ibm-plex-mono/500.css';
 @import '@fontsource-variable/inter';
 
+/* Medeo Sans: Cyrillic text font for Russian pages (html[lang='ru']).
+   Self-hosted from plecido.com/font/ru, SIL OFL 1.1 (license: /fonts/OFL.txt). */
+@font-face {
+  font-family: 'Medeo Sans';
+  src: url('/fonts/MedeoSansVariable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Medeo Sans';
+  src: url('/fonts/MedeoSansVariable-Italic.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
   /* Surface & Tonal Elevation (Instrumental Style) */
@@ -50,6 +68,8 @@
   --maxw: 1360px;
   --font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Arial,
     sans-serif;
+  --font-ru: 'Medeo Sans', 'Inter Variable', 'Inter', system-ui, -apple-system,
+    'Segoe UI', Arial, sans-serif;
   --font-code: 'IBM Plex Mono', monospace;
   --type-small: clamp(13px, 0.8rem + 0.1vw, 14px);
   --type-body: clamp(17px, 1.02rem + 0.15vw, 18px);
@@ -92,6 +112,12 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+/* Russian pages (html[lang='ru']) are set in Medeo Sans — owner decision
+   2026-12-03, documented in DESIGN.md. English pages keep Inter Variable. */
+html[lang='ru'] {
+  --font: var(--font-ru);
 }
 
 @media (pointer: fine) {

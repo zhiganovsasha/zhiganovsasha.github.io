@@ -40,7 +40,7 @@ export const PHOTO_COLLECTIONS: PhotoCollectionMeta[] = [
     title: 'Landscape',
     description:
       'Wide atmospheric horizons, snowfields, industrial runways, and open terrain under changing light.',
-    coverCode: 'AZ-PH-0094',
+    coverCode: 'AZ-PH-0144',
   },
   {
     slug: 'architecture',
