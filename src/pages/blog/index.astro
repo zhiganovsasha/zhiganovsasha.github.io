@@ -44,7 +44,9 @@ const posts: BlogPost[] = [
   },
 ];
 
-const allTopics = Array.from(new Set([...defaultTopics, ...posts.flatMap((p) => p.topics)]));
+const allTopics = Array.from(
+  new Set([...defaultTopics, ...posts.flatMap((p) => p.topics)])
+).filter((topic) => posts.some((p) => p.topics.includes(topic)));
 ---
 
 <Base
@@ -55,21 +57,13 @@ const allTopics = Array.from(new Set([...defaultTopics, ...posts.flatMap((p) => 
 >
   <header class="blog-head">
     <div class="wrap">
-      <h1 class="display blog-title">Блог</h1>
+      <h1 class="display blog-title" id="blog-title">Блог</h1>
       <p class="lede blog-lede">
         Эссе о креативных технологиях, мультимедиа-продакшене и рабочие заметки из практики создания физических и цифровых продуктов.
       </p>
 
-      <div class="stream-filters" role="tablist" aria-label="Фильтр публикаций по темам">
-        <button
-          type="button"
-          class="filter-tab is-active"
-          role="tab"
-          id="tab-all"
-          aria-selected="true"
-          aria-controls="stream-panel"
-          data-filter="all"
-        >
+      <div class="stream-filters" role="group" aria-label="Фильтр публикаций по темам">
+        <button type="button" class="filter-tab is-active" aria-pressed="true" data-filter="all">
           Все темы <span class="tab-count">{posts.length}</span>
         </button>
         {
@@ -80,10 +74,7 @@ const allTopics = Array.from(new Set([...defaultTopics, ...posts.flatMap((p) => 
               <button
                 type="button"
                 class="filter-tab"
-                role="tab"
-                id={`tab-${filterKey}`}
-                aria-selected="false"
-                aria-controls="stream-panel"
+                aria-pressed="false"
                 data-filter={filterKey}
               >
                 {topic} <span class="tab-count">{count}</span>
@@ -92,82 +83,67 @@ const allTopics = Array.from(new Set([...defaultTopics, ...posts.flatMap((p) => 
           })
         }
       </div>
+      <p class="sr-only" id="filter-status" role="status" aria-live="polite"></p>
     </div>
   </header>
 
-  <section class="blog-stream section" id="stream-panel" role="tabpanel" aria-labelledby="tab-all">
+  <section class="blog-stream" id="stream-panel" aria-labelledby="blog-title">
     <div class="wrap">
       <ul class="posts-list" role="list">
         {
           posts.map((post) => (
             <li
-              class="post-item"
+              class={`post-item post-item--${post.type}`}
               data-topics={post.topics.map((t) => t.toLowerCase()).join(',')}
               data-type={post.type}
             >
-              {post.type === 'essay' ? (
-                <article class="essay-card">
-                  {post.image && (
-                    <a class="essay-media" href={post.href} tabindex="-1" aria-hidden="true">
-                      <Image
-                        class="essay-img"
-                        src={post.image}
-                        alt="Проекционный мэппинг на архитектурном фасаде"
-                        widths={[480, 800, 1200, 1600]}
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1200px"
-                        loading="eager"
-                      />
-                    </a>
-                  )}
-                  <div class="essay-body">
-                    <h2 class="essay-title">
-                      <a class="essay-link" href={post.href}>
-                        {post.title}
-                      </a>
-                    </h2>
-                    <p class="essay-excerpt">{post.excerpt}</p>
-                    <div class="post-meta">
-                      <span class="meta-topic">{post.topics.join(', ')}</span>
-                      <span class="meta-sep" aria-hidden="true">/</span>
-                      <span class="meta-format">{post.typeName}</span>
-                      <span class="meta-sep" aria-hidden="true">/</span>
-                      <time class="meta-date" datetime="2026-11">{post.date}</time>
-                      <span class="meta-sep" aria-hidden="true">/</span>
-                      <span class="meta-time">{post.readTime}</span>
-                      <a class="essay-action" href={post.href} aria-label={`Читать эссе: ${post.title}`}>
-                        Читать <span class="action-arrow" aria-hidden="true">↗</span>
-                      </a>
-                    </div>
+              <article class="post-record">
+                {post.image && (
+                  <a class="post-media" href={post.href} tabindex="-1" aria-hidden="true">
+                    <Image
+                      class="post-cover"
+                      src={post.image}
+                      alt="Проекционный мэппинг на архитектурном фасаде"
+                      widths={[480, 800, 1200, 1600]}
+                      sizes="(max-width: 900px) 100vw, (max-width: 1360px) 62vw, 840px"
+                      loading="eager"
+                    />
+                  </a>
+                )}
+
+                <div class="post-text">
+                  <h2 class:list={['post-title', post.type === 'essay' ? 'post-title--essay' : 'post-title--note']}>
+                    <a class="post-link" href={post.href}>{post.title}</a>
+                  </h2>
+                  <p class="post-excerpt">{post.excerpt}</p>
+                </div>
+
+                <div class="post-rail">
+                  <div class="post-meta">
+                    <span class="meta-topic">{post.topics.join(', ')}</span>
+                    <span class="meta-sep" aria-hidden="true">/</span>
+                    <span class="meta-format">{post.typeName}</span>
+                    <span class="meta-sep" aria-hidden="true">/</span>
+                    <time class="meta-date" datetime="2026-11">{post.date}</time>
+                    <span class="meta-sep" aria-hidden="true">/</span>
+                    <span class="meta-time">{post.readTime}</span>
                   </div>
-                </article>
-              ) : (
-                <article class="note-card">
-                  <div class="note-body">
-                    <h2 class="note-title">
-                      <a class="note-link" href={post.href}>
-                        {post.title}
-                        <span class="note-arrow" aria-hidden="true">↗</span>
-                      </a>
-                    </h2>
-                    <p class="note-excerpt">{post.excerpt}</p>
-                    <div class="post-meta">
-                      <span class="meta-topic">{post.topics.join(', ')}</span>
-                      <span class="meta-sep" aria-hidden="true">/</span>
-                      <span class="meta-format">{post.typeName}</span>
-                      <span class="meta-sep" aria-hidden="true">/</span>
-                      <time class="meta-date" datetime="2026-11">{post.date}</time>
-                      <span class="meta-sep" aria-hidden="true">/</span>
-                      <span class="meta-time">{post.readTime}</span>
-                    </div>
-                  </div>
-                </article>
-              )}
+
+                  <a
+                    class="post-action"
+                    href={post.href}
+                    aria-label={`Читать: ${post.title}`}
+                  >
+                    Читать <span class="action-arrow" aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </article>
             </li>
           ))
         }
       </ul>
 
-      <p class="posts-empty" id="posts-empty" hidden>
+      <p class="posts-empty" id="posts-empty" role="status" hidden>
         В этой теме пока нет публикаций.
       </p>
     </div>
@@ -178,12 +154,13 @@ const allTopics = Array.from(new Set([...defaultTopics, ...posts.flatMap((p) => 
       const tabs = Array.from(document.querySelectorAll('.filter-tab'));
       const items = Array.from(document.querySelectorAll('.post-item'));
       const emptyNotice = document.getElementById('posts-empty');
+      const status = document.getElementById('filter-status');
 
       function activate(filter, activeTab, updateUrl = true) {
         tabs.forEach((t) => {
           const isTarget = t === activeTab;
           t.classList.toggle('is-active', isTarget);
-          t.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+          t.setAttribute('aria-pressed', isTarget ? 'true' : 'false');
         });
 
         const targetFilter = (filter || 'all').toLowerCase();
@@ -195,7 +172,7 @@ const allTopics = Array.from(new Set([...defaultTopics, ...posts.flatMap((p) => 
             .map((s) => s.trim().toLowerCase())
             .filter(Boolean);
           const shouldShow = targetFilter === 'all' || itemTopics.includes(targetFilter);
-          item.style.display = shouldShow ? '' : 'none';
+          item.hidden = !shouldShow;
           if (shouldShow) {
             visibleCount++;
           }
@@ -203,6 +180,10 @@ const allTopics = Array.from(new Set([...defaultTopics, ...posts.flatMap((p) => 
 
         if (emptyNotice) {
           emptyNotice.hidden = visibleCount > 0;
+        }
+
+        if (status) {
+          status.textContent = 'Показано материалов: ' + visibleCount;
         }
 
         if (updateUrl && window.history && window.history.replaceState) {
@@ -234,19 +215,6 @@ const allTopics = Array.from(new Set([...defaultTopics, ...posts.flatMap((p) => 
           const filter = tab.getAttribute('data-filter') || 'all';
           activate(filter, tab, true);
         });
-
-        tab.addEventListener('keydown', (e) => {
-          const idx = tabs.indexOf(tab);
-          if (e.key === 'ArrowRight') {
-            const next = tabs[(idx + 1) % tabs.length];
-            next.focus();
-            next.click();
-          } else if (e.key === 'ArrowLeft') {
-            const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
-            prev.focus();
-            prev.click();
-          }
-        });
       });
     })();
   </script>
@@ -254,74 +222,80 @@ const allTopics = Array.from(new Set([...defaultTopics, ...posts.flatMap((p) => 
 
 <style>
   .blog-head {
-    padding-block: clamp(48px, 8vw, 96px) clamp(32px, 5vw, 56px);
+    padding-block: clamp(48px, 8vw, 112px) clamp(24px, 4vw, 40px);
     background: var(--bg-surface);
   }
 
   .blog-title {
-    margin-bottom: 16px;
+    margin-bottom: 20px;
     letter-spacing: -0.03em;
     text-wrap: balance;
   }
 
   .blog-lede {
-    max-width: 68ch;
+    max-width: 62ch;
     color: var(--mute);
-    margin-bottom: 36px;
     text-wrap: pretty;
   }
 
   .stream-filters {
-    display: inline-flex;
-    align-items: center;
-    background: var(--bg-sunken);
-    padding: 4px;
-    gap: 4px;
+    display: flex;
     flex-wrap: wrap;
-    max-width: 100%;
+    gap: 2px 6px;
+    margin-top: clamp(28px, 4vw, 44px);
   }
 
   .filter-tab {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 8px 16px;
+    min-height: 44px;
+    padding: 10px 14px;
     font-family: inherit;
     font-size: var(--type-small);
     font-weight: 500;
     color: var(--mute);
     background: transparent;
     border: none;
-    cursor: pointer;
     border-radius: 0;
+    cursor: pointer;
     touch-action: manipulation;
     transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
   }
 
+  .filter-tab:first-child {
+    padding-left: 0;
+  }
+
   .filter-tab:hover {
     color: var(--ink);
+    background: var(--bg-sunken);
+  }
+
+  .filter-tab:first-child:hover {
+    background: transparent;
   }
 
   .filter-tab.is-active {
     color: var(--ink);
-    background: var(--bg-surface);
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 8px;
   }
 
   .tab-count {
     font-size: var(--type-small);
     font-variant-numeric: tabular-nums;
-    padding-inline: 6px;
-    background: var(--bg-canvas);
-    color: var(--mute);
+    color: var(--faint);
   }
 
   .filter-tab.is-active .tab-count {
-    background: var(--signal-subtle);
     color: var(--signal);
   }
 
   .blog-stream {
-    padding-block: clamp(40px, 6vw, 72px) clamp(56px, 8vw, 100px);
+    padding-block: clamp(40px, 6vw, 72px) clamp(64px, 9vw, 120px);
     background: var(--bg-canvas);
   }
 
@@ -331,32 +305,36 @@ const allTopics = Array.from(new Set([...defaultTopics, ...posts.flatMap((p) => 
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 32px;
-    max-width: 1040px;
+    gap: clamp(56px, 8vw, 104px);
   }
 
   .post-item {
     display: block;
   }
 
-  /* Essay Card: Elevated Full-Weight Surface */
-  .essay-card {
-    background: var(--bg-surface);
-    transition: background-color var(--dur-normal) var(--ease-out);
+  .post-item[hidden] {
+    display: none;
   }
 
-  .essay-card:hover {
-    background: #ffffff;
+  /* Editorial record: image and text on the left, metadata rail on the right */
+  .post-record {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(24px, 3vw, 48px);
+    row-gap: clamp(20px, 2.5vw, 32px);
+    align-items: start;
   }
 
-  .essay-media {
+  .post-media {
     display: block;
-    aspect-ratio: 21 / 9;
+    grid-column: 1 / 9;
+    grid-row: 1;
+    aspect-ratio: 16 / 9;
     overflow: hidden;
     background: var(--bg-sunken);
   }
 
-  .essay-img {
+  .post-cover {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -364,38 +342,64 @@ const allTopics = Array.from(new Set([...defaultTopics, ...posts.flatMap((p) => 
     transition: transform 400ms var(--ease-out);
   }
 
-  .essay-card:hover .essay-img {
+  .post-media:hover .post-cover {
     transform: scale(1.015);
   }
 
-  .essay-body {
-    padding: clamp(28px, 4vw, 44px);
+  .post-text {
+    grid-column: 1 / 9;
+    grid-row: 2;
   }
 
-  .essay-title {
-    font-size: var(--type-heading);
-    line-height: 1.2;
+  .post-item--note .post-text {
+    grid-row: 1;
+  }
+
+  .post-rail {
+    grid-column: 9 / 13;
+    grid-row: 1 / span 2;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+    padding-top: 6px;
+  }
+
+  .post-title {
     margin: 0 0 16px;
-    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
-  .essay-link {
+  .post-title--essay {
+    font-size: var(--type-heading);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+  }
+
+  .post-title--note {
+    font-size: var(--type-lead);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  .post-link {
     color: var(--ink);
     text-decoration: none;
     touch-action: manipulation;
+    transition: color var(--dur-fast) var(--ease-out);
   }
 
-  .essay-link:hover {
+  .post-link:hover {
     color: var(--signal);
   }
 
-  .essay-excerpt {
+  .post-excerpt {
     font-size: var(--type-body);
-    line-height: 1.55;
+    line-height: 1.6;
     color: var(--ink);
-    margin: 0 0 24px;
-    max-width: 72ch;
+    margin: 0;
+    max-width: 62ch;
     text-wrap: pretty;
   }
 
@@ -413,8 +417,33 @@ const allTopics = Array.from(new Set([...defaultTopics, ...posts.flatMap((p) => 
     color: var(--signal);
   }
 
-  .meta-format {
-    color: var(--mute);
+  .meta-sep {
+    color: var(--rule-strong);
+  }
+
+  .post-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-size: var(--type-small);
+    font-weight: 500;
+    color: var(--signal);
+    text-decoration: none;
+    touch-action: manipulation;
+  }
+
+  .post-action:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .action-arrow {
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .post-action:hover .action-arrow {
+    transform: translate(2px, -2px);
   }
 
   .posts-empty {
@@ -428,105 +457,59 @@ const allTopics = Array.from(new Set([...defaultTopics, ...posts.flatMap((p) => 
     text-wrap: pretty;
   }
 
-  .meta-sep {
-    color: var(--rule-strong);
+  @media (min-width: 901px) {
+    .post-meta {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .post-rail .meta-sep {
+      display: none;
+    }
   }
 
-  .essay-action {
-    margin-left: auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: var(--type-small);
-    font-weight: 500;
-    color: var(--signal);
-    text-decoration: none;
-    touch-action: manipulation;
-  }
+  @media (max-width: 900px) {
+    .post-record {
+      grid-template-columns: 1fr;
+    }
 
-  .essay-action:hover {
-    text-decoration: underline;
-  }
+    .post-media,
+    .post-text,
+    .post-rail,
+    .post-item--note .post-text,
+    .post-item--note .post-rail {
+      grid-column: 1;
+      grid-row: auto;
+    }
 
-  .action-arrow {
-    transition: transform var(--dur-fast) var(--ease-out);
-  }
-
-  .essay-card:hover .action-arrow {
-    transform: translate(2px, -2px);
-  }
-
-  /* Note Card: Lightweight Compact Surface */
-  .note-card {
-    background: var(--bg-surface);
-    transition: background-color var(--dur-normal) var(--ease-out);
-  }
-
-  .note-body {
-    padding: clamp(24px, 3.5vw, 36px);
-  }
-
-  .note-title {
-    font-size: var(--type-lead);
-    line-height: 1.25;
-    margin: 0 0 12px;
-    text-wrap: balance;
-  }
-
-  .note-link {
-    color: var(--ink);
-    text-decoration: none;
-    display: inline-flex;
-    align-items: baseline;
-    gap: 6px;
-    touch-action: manipulation;
-  }
-
-  .note-arrow {
-    color: var(--mute);
-    font-size: 0.85em;
-    transition: transform var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
-  }
-
-  .note-card:hover .note-link {
-    color: var(--signal);
-  }
-
-  .note-card:hover .note-arrow {
-    color: var(--signal);
-    transform: translate(2px, -2px);
-  }
-
-  .note-excerpt {
-    font-size: var(--type-body);
-    line-height: 1.5;
-    color: var(--ink);
-    margin: 0 0 20px;
-    max-width: 72ch;
-    text-wrap: pretty;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .filter-tab,
-    .essay-card,
-    .essay-img,
-    .action-arrow,
-    .note-card,
-    .note-arrow {
-      transition: none !important;
-      transform: none !important;
+    .post-rail {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 24px;
+      padding-top: 0;
     }
   }
 
   @media (max-width: 640px) {
-    .essay-action {
-      width: 100%;
-      margin-left: 0;
-      margin-top: 12px;
+    .post-meta {
+      gap: 6px 14px;
     }
 
-    .essay-media {
-      aspect-ratio: 16 / 9;
+    .post-rail .meta-sep {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .filter-tab,
+    .post-cover,
+    .post-link,
+    .action-arrow {
+      transition: none !important;
+      transform: none !important;
     }
   }
 </style>
