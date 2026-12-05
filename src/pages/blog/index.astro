@@ -28,7 +28,7 @@ const posts: BlogPost[] = [
     typeName: 'Эссе',
     topics: ['Art'],
     date: 'Ноябрь 2026',
-    readTime: '12 минут чтения',
+    readTime: '12 минут',
     image: projectionCover,
   },
   {
@@ -40,7 +40,7 @@ const posts: BlogPost[] = [
     typeName: 'Заметка',
     topics: ['Art', 'Personal'],
     date: 'Ноябрь 2026',
-    readTime: '3 минуты чтения',
+    readTime: '3 минуты',
   },
 ];
 
@@ -62,7 +62,7 @@ const allTopics = Array.from(
         Эссе о креативных технологиях, мультимедиа-продакшене и рабочие заметки из практики создания физических и цифровых продуктов.
       </p>
 
-      <div class="stream-filters" role="group" aria-label="Фильтр публикаций по темам">
+      <div class="ledger-filters" role="group" aria-label="Фильтр публикаций по темам">
         <button type="button" class="filter-tab is-active" aria-pressed="true" data-filter="all">
           Все темы <span class="tab-count">{posts.length}</span>
         </button>
@@ -87,92 +87,119 @@ const allTopics = Array.from(
     </div>
   </header>
 
-  <section class="blog-stream" id="stream-panel" aria-labelledby="blog-title">
+  <section class="blog-ledger" aria-labelledby="blog-title">
     <div class="wrap">
-      <ul class="posts-list" role="list">
-        {
-          posts.map((post) => (
-            <li
-              class={`post-item post-item--${post.type}`}
-              data-topics={post.topics.map((t) => t.toLowerCase()).join(',')}
-              data-type={post.type}
-            >
-              <article class="post-record">
-                {post.image && (
-                  <a class="post-media" href={post.href} tabindex="-1" aria-hidden="true">
+      <div class="ledger-layout">
+        <div class="ledger-table">
+          {
+            posts.map((post) => (
+              <a
+                class="ledger-row"
+                href={post.href}
+                data-topics={post.topics.map((t) => t.toLowerCase()).join(',')}
+                data-key={post.href}
+                aria-label={`Читать: ${post.title}`}
+              >
+                <time class="cell-date" datetime="2026-11">{post.date}</time>
+                <span class="cell-format">{post.typeName}</span>
+                <span class="cell-main">
+                  <h2 class="row-title">{post.title}</h2>
+                  <span class="row-topics">{post.topics.join(', ')}</span>
+                </span>
+                <span class="cell-time">{post.readTime}</span>
+              </a>
+            ))
+          }
+
+          <p class="ledger-empty" id="ledger-empty" role="status" hidden>
+            В этой теме пока нет публикаций.
+          </p>
+        </div>
+
+        <aside class="ledger-preview" aria-label="Предпросмотр записи" aria-hidden="true">
+          {
+            posts.map((post, index) => (
+              <div class="preview-panel" data-key={post.href} hidden={index !== 0}>
+                {post.image ? (
+                  <div class="preview-media">
                     <Image
-                      class="post-cover"
+                      class="preview-cover"
                       src={post.image}
-                      alt="Проекционный мэппинг на архитектурном фасаде"
-                      widths={[480, 800, 1200, 1600]}
-                      sizes="(max-width: 900px) 100vw, (max-width: 1360px) 62vw, 840px"
-                      loading="eager"
+                      alt=""
+                      widths={[480, 800]}
+                      sizes="(min-width: 901px) 34vw, 100vw"
+                      loading={index === 0 ? 'eager' : 'lazy'}
                     />
-                  </a>
-                )}
-
-                <div class="post-text">
-                  <h2 class:list={['post-title', post.type === 'essay' ? 'post-title--essay' : 'post-title--note']}>
-                    <a class="post-link" href={post.href}>{post.title}</a>
-                  </h2>
-                  <p class="post-excerpt">{post.excerpt}</p>
-                </div>
-
-                <div class="post-rail">
-                  <div class="post-meta">
-                    <span class="meta-topic">{post.topics.join(', ')}</span>
-                    <span class="meta-sep" aria-hidden="true">/</span>
-                    <span class="meta-format">{post.typeName}</span>
-                    <span class="meta-sep" aria-hidden="true">/</span>
-                    <time class="meta-date" datetime="2026-11">{post.date}</time>
-                    <span class="meta-sep" aria-hidden="true">/</span>
-                    <span class="meta-time">{post.readTime}</span>
                   </div>
-
-                  <a
-                    class="post-action"
-                    href={post.href}
-                    aria-label={`Читать: ${post.title}`}
-                  >
-                    Читать <span class="action-arrow" aria-hidden="true">↗</span>
-                  </a>
+                ) : (
+                  <div class="preview-note">{post.title}</div>
+                )}
+                <div class="preview-text">
+                  <p class="preview-title">{post.title}</p>
+                  <p class="preview-meta">
+                    {post.typeName} / {post.topics.join(', ')} / {post.date} / {post.readTime}
+                  </p>
+                  <p class="preview-excerpt">{post.excerpt}</p>
                 </div>
-              </article>
-            </li>
-          ))
-        }
-      </ul>
-
-      <p class="posts-empty" id="posts-empty" role="status" hidden>
-        В этой теме пока нет публикаций.
-      </p>
+              </div>
+            ))
+          }
+        </aside>
+      </div>
     </div>
   </section>
 
   <script is:inline>
     (function () {
-      const tabs = Array.from(document.querySelectorAll('.filter-tab'));
-      const items = Array.from(document.querySelectorAll('.post-item'));
-      const emptyNotice = document.getElementById('posts-empty');
-      const status = document.getElementById('filter-status');
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('.filter-tab'));
+      var rows = Array.prototype.slice.call(document.querySelectorAll('.ledger-row'));
+      var panels = Array.prototype.slice.call(document.querySelectorAll('.preview-panel'));
+      var emptyNotice = document.getElementById('ledger-empty');
+      var status = document.getElementById('filter-status');
+      var activeRow = null;
 
-      function activate(filter, activeTab, updateUrl = true) {
-        tabs.forEach((t) => {
-          const isTarget = t === activeTab;
+      function showPreview(row) {
+        var key = row ? row.getAttribute('data-key') : null;
+        panels.forEach(function (panel) {
+          panel.hidden = panel.getAttribute('data-key') !== key;
+        });
+      }
+
+      function firstVisibleRow() {
+        for (var i = 0; i < rows.length; i++) {
+          if (!rows[i].hidden) return rows[i];
+        }
+        return null;
+      }
+
+      rows.forEach(function (row) {
+        row.addEventListener('mouseenter', function () {
+          activeRow = row;
+          showPreview(row);
+        });
+        row.addEventListener('focus', function () {
+          activeRow = row;
+          showPreview(row);
+        });
+      });
+
+      function activate(filter, activeTab, updateUrl) {
+        tabs.forEach(function (t) {
+          var isTarget = t === activeTab;
           t.classList.toggle('is-active', isTarget);
           t.setAttribute('aria-pressed', isTarget ? 'true' : 'false');
         });
 
-        const targetFilter = (filter || 'all').toLowerCase();
-        let visibleCount = 0;
+        var targetFilter = (filter || 'all').toLowerCase();
+        var visibleCount = 0;
 
-        items.forEach((item) => {
-          const itemTopics = (item.getAttribute('data-topics') || '')
+        rows.forEach(function (row) {
+          var itemTopics = (row.getAttribute('data-topics') || '')
             .split(',')
-            .map((s) => s.trim().toLowerCase())
+            .map(function (s) { return s.trim().toLowerCase(); })
             .filter(Boolean);
-          const shouldShow = targetFilter === 'all' || itemTopics.includes(targetFilter);
-          item.hidden = !shouldShow;
+          var shouldShow = targetFilter === 'all' || itemTopics.indexOf(targetFilter) !== -1;
+          row.hidden = !shouldShow;
           if (shouldShow) {
             visibleCount++;
           }
@@ -186,33 +213,46 @@ const allTopics = Array.from(
           status.textContent = 'Показано материалов: ' + visibleCount;
         }
 
+        if (activeRow && activeRow.hidden) {
+          activeRow = firstVisibleRow();
+        }
+        if (!activeRow) {
+          activeRow = firstVisibleRow();
+        }
+        showPreview(activeRow);
+
         if (updateUrl && window.history && window.history.replaceState) {
-          const url = new URL(window.location.href);
+          var url = new URL(window.location.href);
           if (targetFilter === 'all') {
             url.searchParams.delete('topic');
           } else {
             url.searchParams.set('topic', targetFilter);
           }
-          url.searchParams.delete('format');
           window.history.replaceState({}, '', url.toString());
         }
       }
 
       // Check initial query parameter
-      const params = new URLSearchParams(window.location.search);
-      const initialTopic = params.get('topic');
+      var params = new URLSearchParams(window.location.search);
+      var initialTopic = params.get('topic');
       if (initialTopic) {
-        const matchingTab = tabs.find(
-          (t) => (t.getAttribute('data-filter') || '').toLowerCase() === initialTopic.toLowerCase()
-        );
+        var matchingTab = tabs.filter(function (t) {
+          return (t.getAttribute('data-filter') || '').toLowerCase() === initialTopic.toLowerCase();
+        })[0];
         if (matchingTab) {
           activate(matchingTab.getAttribute('data-filter'), matchingTab, false);
+        } else {
+          activeRow = firstVisibleRow();
+          showPreview(activeRow);
         }
+      } else {
+        activeRow = firstVisibleRow();
+        showPreview(activeRow);
       }
 
-      tabs.forEach((tab) => {
-        tab.addEventListener('click', () => {
-          const filter = tab.getAttribute('data-filter') || 'all';
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var filter = tab.getAttribute('data-filter') || 'all';
           activate(filter, tab, true);
         });
       });
@@ -238,7 +278,7 @@ const allTopics = Array.from(
     text-wrap: pretty;
   }
 
-  .stream-filters {
+  .ledger-filters {
     display: flex;
     flex-wrap: wrap;
     gap: 2px 6px;
@@ -294,222 +334,200 @@ const allTopics = Array.from(
     color: var(--signal);
   }
 
-  .blog-stream {
-    padding-block: clamp(40px, 6vw, 72px) clamp(64px, 9vw, 120px);
+  .blog-ledger {
+    padding-block: clamp(24px, 3vw, 40px) clamp(64px, 9vw, 120px);
     background: var(--bg-canvas);
   }
 
-  .posts-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-    gap: clamp(56px, 8vw, 104px);
-  }
-
-  .post-item {
-    display: block;
-  }
-
-  .post-item[hidden] {
-    display: none;
-  }
-
-  /* Editorial record: image and text on the left, metadata rail on the right */
-  .post-record {
+  .ledger-layout {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: clamp(24px, 3vw, 48px);
-    row-gap: clamp(20px, 2.5vw, 32px);
     align-items: start;
   }
 
-  .post-media {
-    display: block;
+  .ledger-table {
     grid-column: 1 / 9;
-    grid-row: 1;
-    aspect-ratio: 16 / 9;
-    overflow: hidden;
-    background: var(--bg-sunken);
+    background: var(--bg-surface);
   }
 
-  .post-cover {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 400ms var(--ease-out);
+  /* The ledger is an actual data table of records: date, format, title, topics, reading time. */
+  .ledger-row {
+    display: grid;
+    grid-template-columns: 104px 96px minmax(0, 1fr) 88px;
+    column-gap: 16px;
+    align-items: baseline;
+    padding: clamp(20px, 2.5vw, 32px) clamp(20px, 2.5vw, 40px);
+    text-decoration: none;
+    border-top: 1px solid var(--rule);
+    transition: background-color var(--dur-fast) var(--ease-out);
   }
 
-  .post-media:hover .post-cover {
-    transform: scale(1.015);
+  .ledger-row:first-child {
+    border-top: 0;
   }
 
-  .post-text {
-    grid-column: 1 / 9;
-    grid-row: 2;
+  .ledger-row:hover {
+    background: var(--signal-subtle);
   }
 
-  .post-item--note .post-text {
-    grid-row: 1;
+  .ledger-row[hidden] {
+    display: none;
   }
 
-  .post-rail {
-    grid-column: 9 / 13;
-    grid-row: 1 / span 2;
-    align-self: start;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 24px;
-    padding-top: 6px;
+  .cell-date,
+  .cell-format,
+  .cell-time {
+    font-size: var(--type-small);
+    color: var(--mute);
+    font-variant-numeric: tabular-nums;
   }
 
-  .post-title {
-    margin: 0 0 16px;
+  .cell-main {
+    min-width: 0;
+  }
+
+  .row-title {
+    margin: 0 0 6px;
+    font-size: var(--type-lead);
+    font-weight: 640;
+    letter-spacing: -0.01em;
+    line-height: 1.28;
+    color: var(--ink);
     text-wrap: balance;
   }
 
-  .post-title--essay {
-    font-size: var(--type-heading);
-    line-height: 1.12;
-    letter-spacing: -0.025em;
-  }
-
-  .post-title--note {
-    font-size: var(--type-lead);
-    line-height: 1.25;
-    letter-spacing: -0.01em;
-  }
-
-  .post-link {
-    color: var(--ink);
-    text-decoration: none;
-    touch-action: manipulation;
-    transition: color var(--dur-fast) var(--ease-out);
-  }
-
-  .post-link:hover {
+  .ledger-row:hover .row-title {
     color: var(--signal);
   }
 
-  .post-excerpt {
-    font-size: var(--type-body);
-    line-height: 1.6;
-    color: var(--ink);
-    margin: 0;
-    max-width: 62ch;
-    text-wrap: pretty;
-  }
-
-  .post-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 12px;
+  .row-topics {
     font-size: var(--type-small);
-    color: var(--mute);
+    color: var(--faint);
   }
 
-  .meta-topic {
-    font-weight: 500;
-    color: var(--signal);
+  .cell-time {
+    text-align: right;
   }
 
-  .meta-sep {
-    color: var(--rule-strong);
-  }
-
-  .post-action {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 44px;
-    font-size: var(--type-small);
-    font-weight: 500;
-    color: var(--signal);
-    text-decoration: none;
-    touch-action: manipulation;
-  }
-
-  .post-action:hover {
-    text-decoration: underline;
-    text-underline-offset: 4px;
-  }
-
-  .action-arrow {
-    transition: transform var(--dur-fast) var(--ease-out);
-  }
-
-  .post-action:hover .action-arrow {
-    transform: translate(2px, -2px);
-  }
-
-  .posts-empty {
-    padding: clamp(32px, 5vw, 48px);
+  .ledger-empty {
+    padding: clamp(32px, 5vw, 48px) clamp(20px, 2.5vw, 40px);
     background: var(--bg-surface);
     color: var(--mute);
     font-size: var(--type-body);
     line-height: 1.5;
     margin: 0;
-    max-width: 1040px;
     text-wrap: pretty;
   }
 
-  @media (min-width: 901px) {
-    .post-meta {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 6px;
-    }
+  .ledger-preview {
+    grid-column: 9 / 13;
+    position: sticky;
+    top: calc(var(--header-height, 64px) + 24px);
+  }
 
-    .post-rail .meta-sep {
-      display: none;
-    }
+  .preview-panel {
+    background: var(--bg-surface);
+  }
+
+  .preview-panel[hidden] {
+    display: none;
+  }
+
+  .preview-media {
+    aspect-ratio: 16 / 9;
+    background: var(--bg-sunken);
+    overflow: hidden;
+  }
+
+  .preview-cover {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .preview-note {
+    aspect-ratio: 16 / 9;
+    display: flex;
+    align-items: flex-end;
+    padding: clamp(20px, 2.5vw, 28px);
+    background: var(--bg-sunken);
+    font-size: var(--type-heading);
+    font-weight: 680;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  .preview-text {
+    padding: clamp(20px, 2.5vw, 28px) clamp(20px, 2.5vw, 28px) clamp(24px, 3vw, 32px);
+  }
+
+  .preview-title {
+    margin: 0 0 10px;
+    font-size: var(--type-lead);
+    font-weight: 680;
+    letter-spacing: -0.01em;
+    line-height: 1.24;
+    text-wrap: balance;
+  }
+
+  .preview-meta {
+    margin: 0 0 16px;
+    font-size: var(--type-small);
+    color: var(--mute);
+  }
+
+  .preview-excerpt {
+    margin: 0;
+    font-size: var(--type-body);
+    line-height: 1.6;
+    color: var(--mute);
+    text-wrap: pretty;
   }
 
   @media (max-width: 900px) {
-    .post-record {
-      grid-template-columns: 1fr;
+    .ledger-layout {
+      display: block;
     }
 
-    .post-media,
-    .post-text,
-    .post-rail,
-    .post-item--note .post-text,
-    .post-item--note .post-rail {
-      grid-column: 1;
-      grid-row: auto;
-    }
-
-    .post-rail {
-      flex-direction: row;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px 24px;
-      padding-top: 0;
-    }
-  }
-
-  @media (max-width: 640px) {
-    .post-meta {
-      gap: 6px 14px;
-    }
-
-    .post-rail .meta-sep {
+    .ledger-preview {
       display: none;
+    }
+
+    .ledger-row {
+      grid-template-columns: auto 1fr;
+      grid-template-areas:
+        'when kind'
+        'main main'
+        'time time';
+      row-gap: 10px;
+    }
+
+    .cell-date {
+      grid-area: when;
+    }
+
+    .cell-format {
+      grid-area: kind;
+    }
+
+    .cell-main {
+      grid-area: main;
+    }
+
+    .cell-time {
+      grid-area: time;
+      text-align: left;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .filter-tab,
-    .post-cover,
-    .post-link,
-    .action-arrow {
+    .ledger-row {
       transition: none !important;
-      transform: none !important;
     }
   }
 </style>

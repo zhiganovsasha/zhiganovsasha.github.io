@@ -205,3 +205,29 @@ Owner decision approved 2026-12-05 after local review of header variants. Applie
 - It is decorative (aria-hidden), never conveys information, and must not appear on non-blog pages.
 - Under `prefers-reduced-motion: reduce` the strip renders statically (no animation, settled heights).
 - Intensity must stay low: the strip reads as a quiet signature of the page, not a focal element.
+---
+
+## 10. Blog Hub Ledger Standard
+
+Owner decision approved 2026-12-05 after local review of three variants
+(`scratch/blog-hub-variants.html`). Applies to the blog hub page (`/blog`)
+only; other sections are unaffected.
+
+### Composition
+- The hub is a **ledger** (registry of records), not a magazine stream: posts
+  are rendered as dense rows without resting images.
+- **Row anatomy** (`.ledger-row`, the whole row is one link): date
+  (`time`, tabular numerals), format (Эссе/Заметка), title (`h2`,
+  `--type-lead`, weight 640), topics, reading time. One `1px` hairline
+  (`--rule`) between rows is permitted because the ledger is an actual data
+  table (exception to the no-hairline rule).
+- **Preview rail** (desktop only, `>= 901px`): a sticky panel
+  (`grid-column: 9 / 13`, `top: calc(var(--header-height, 64px) + 24px)`)
+  that swaps on row hover/focus. Posts with a cover show the `16:9` image;
+  posts without one show a typographic block (title set on `--type-heading`,
+  weight 680, on `--bg-sunken`). The rail duplicates row content and is
+  `aria-hidden`. On mobile (`<= 900px`) it is hidden; rows collapse to a
+  stacked grid (date + format on one line, then title, then reading time).
+- **Filters**: topic tabs as on the previous design (text style, crimson
+  underline for active, counts, `?topic=` URL param, aria-live status).
+- **Hover**: row background shifts to `--signal-subtle`, title to `--signal`.
