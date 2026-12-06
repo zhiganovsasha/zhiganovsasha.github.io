@@ -1,6 +1,6 @@
 ---
 name: "Alexander Zhiganov Personal Website"
-version: "1.1.0"
+version: "1.2.0"
 tokens:
   colors:
     canvas: "#f6f6f7"
@@ -28,6 +28,7 @@ tokens:
       typeLead: "clamp(20px, 1.1rem + 0.55vw, 24px)"
       typeHeading: "clamp(32px, 3.6vw, 48px)"
       typeDisplay: "clamp(36px, 7.4vw, 108px)"
+      typeStatement: "clamp(36px, 5.6vw, 86px)"
   spacing:
     spaceXs: "4px"
     spaceSm: "8px"
@@ -63,6 +64,7 @@ Elevation is achieved purely through tone steps, spatial padding, and scale — 
 - **`--bg-canvas` (`#f6f6f7`)**: The foundational page background.
 - **`--bg-surface` (`#ffffff`)**: Elevated surfaces (catalog cards, content containers, modals).
 - **`--bg-sunken` (`#ececee`)**: Sunken fields, code blocks, quote containers, tool wells, and ghost button fills.
+- **`--ink` (`#0b0b0b`)**: Two dark surfaces only, each a deliberate full stop: the site footer, and the statement band on `/development`. A dark surface in the middle of a content page is a one-off device, not a general section style.
 
 ### Rules of Flat Surfaces
 - **No drop shadows in resting state**: Box shadows are strictly reserved for genuine floating overlays (the CV dropdown menu, system dialog modals, and the PhotoSwipe fullscreen bar).
@@ -76,24 +78,27 @@ Elevation is achieved purely through tone steps, spatial padding, and scale — 
 - **Primary Accent (`--signal: #960018`)**: Deep crimson. Used for key callouts, active indicators, focus rings, and selection highlights. No other shades of red are permitted.
 - **Subtle Signal (`--signal-subtle: rgba(150, 0, 24, 0.08)`)**: Used for soft highlights and interactive table row hover states.
 - **Pull Quotes & Callouts**: Blockquotes, sunken editorial callouts, and key takeaway boxes use an authoritative accent bar on the left: `border-left: 3px solid var(--signal)` with a background of `var(--bg-sunken)` or transparent.
+- **Statement Band Text**: Type on the `--ink` statement band is `--bg-canvas` (`#f6f6f7`), never pure `#ffffff`: the canvas tone reads as the same paper, inverted. Contrast is about 18:1.
 
 ---
 
-## 3. Typographic System: Strict 5-Step Canonical Scale
+## 3. Typographic System: Canonical Fluid Scale
 
-All typography across the site strictly adheres to exactly five canonical fluid steps defined in `src/styles/global.css`:
+All typography across the site strictly adheres to the canonical fluid steps defined in `src/styles/global.css`. Each step is a named role, not a size: never invent a new one.
 
 1. **`--type-small` (`clamp(13px, 0.8rem + 0.1vw, 14px)`)**: Metadata, figure captions, tags, status chips, table headers, small utility buttons.
 2. **`--type-body` (`clamp(17px, 1.02rem + 0.15vw, 18px)`)**: Main running body paragraphs, bullet lists, case study prose, card descriptions. (Intermediate 15px/16px body copy is prohibited).
 3. **`--type-lead` (`clamp(20px, 1.1rem + 0.55vw, 24px)`)**: Lede introductions, pull statements, card titles (`h3`), dialog titles.
 4. **`--type-heading` (`clamp(32px, 3.6vw, 48px)`)**: Section headings (`h2`), catalog direction titles, key metric numbers.
 5. **`--type-display` (`clamp(36px, 7.4vw, 108px)`)**: Hero title (`h1`), case study hero titles (`.display`).
+6. **`--type-statement` (`clamp(36px, 5.6vw, 86px)`)**: One use only, the statement band on `/development`. Sits below the hero title and above section headings; it exists so a full-sentence statement can be set as a monument without borrowing the `h1` size.
 
 ### Typographic Rules & Font Families
 - **Inter Variable**: Applied for all editorial text, headings, interface buttons, tables, and captions.
 - **Medeo Sans (Russian pages)**: Every page rendered with `lang="ru"` (currently the blog hub and Russian blog posts; later the full Russian version of the site) is set in Medeo Sans via `html[lang='ru'] { --font: var(--font-ru) }` in `global.css`. Medeo Sans is a variable font (wght 100–900, opsz 14–32, regular and italic), self-hosted in `public/fonts/` under SIL OFL 1.1 (license kept at `public/fonts/OFL.txt`, source: plecido.com/font/ru). Inter Variable remains the fallback and stays the text font on English pages. The Sans file is preloaded only on `lang="ru"` pages in `Base.astro`. Owner decision approved 2026-12-03 after local review; this rule covers all current and future Russian-language pages.
 - **IBM Plex Mono**: Exclusively reserved for real computer code, terminal commands, file paths, variables, and technical identifiers. Never use mono for regular UI labels or badges.
-- **No Arbitrary Font Sizes**: Do not declare ad-hoc pixel font sizes (e.g. `12px`, `15px`, `22px`, `28px`). Always reference the 5 fluid CSS variables.
+- **No Arbitrary Font Sizes**: Do not declare ad-hoc pixel font sizes (e.g. `12px`, `15px`, `22px`, `28px`). Always reference the named fluid CSS variables. A new role gets a named token in `global.css` and an entry in this list; it never appears as an inline `clamp()` in a page or component.
+- **Statement Band (owner decision, 2026-12-06)**: On `/development` the line "A year ago, I had never written code. Today, I build and run my own production apps, bots, and AI agents." is the only place where a full-width `--ink` band, `--type-statement`, and extra vertical padding (`clamp(72px, 10vw, 140px)`) appear together. The band is what turns the sentence into the page's turning point before the skills list. It is not a reusable "dark section" component and does not extend to other pages without a new owner decision.
 - **Optical Glyph Scaling Exception**: Relative font sizes in `em` (e.g. `font-size: 0.85em`) are permitted solely for optical compensation of inline icons or arrows (`↗`) within a link block to maintain visual balance with adjacent text.
 
 ---
