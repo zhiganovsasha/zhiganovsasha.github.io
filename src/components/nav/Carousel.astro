@@ -1,0 +1,238 @@
+---
+// Canonical Carousel component (DESIGN.md §11): one carousel pattern —
+// arrow buttons in 44px cells, a "1 / N" counter in tabular numerals,
+// keyboard arrows, swipe, and an aria-live status. Slides are page content
+// inside the default slot, each marked with `data-slide`. The region emits
+// "carousel:change" { index } and accepts "carousel:set" { index } events
+// (0-based), plus a data-carousel-value attribute for page-side sync.
+// With fade={true} slides crossfade: the component toggles `is-active`,
+// aria-hidden and inert instead of the hidden attribute, so the page can
+// style the transition. Iframes inside a slide that stops being shown are
+// reset, which stops playback.
+interface Props {
+  /** accessible name of the carousel region */
+  label: string;
+  /** total number of slides, renders the initial counter text */
+  total?: number;
+  /** 0-based index of the initially shown slide */
+  index?: number;
+  /** crossfade mode for slides that stay in the DOM */
+  fade?: boolean;
+  /** status template; {n} and {total} are replaced; a slide aria-label wins */
+  status?: string;
+  /** id for the region element */
+  id?: string;
+  class?: string;
+}
+
+const {
+  label,
+  total = 0,
+  index = 0,
+  fade = false,
+  status = 'Slide {n} of {total}',
+  id = 'carousel',
+  class: extra,
+} = Astro.props;
+
+const statusText = status.replace('{n}', String(index + 1)).replace('{total}', String(total));
+---
+<div
+  class:list={['carousel', extra]}
+  id={id}
+  role="region"
+  aria-roledescription="carousel"
+  aria-label={label}
+  tabindex="0"
+  data-carousel
+  data-carousel-fade={fade ? 'true' : undefined}
+  data-carousel-value={String(index)}
+>
+  <slot />
+  <div class="car-nav">
+    <button
+      class="car-arrow"
+      type="button"
+      data-prev
+      aria-label="Previous slide"
+      disabled={index === 0 ? true : undefined}
+    >←</button>
+    <span class="car-counter" data-counter>{total ? `${index + 1} / ${total}` : ''}</span>
+    <button
+      class="car-arrow"
+      type="button"
+      data-next
+      aria-label="Next slide"
+      disabled={total > 0 && index === total - 1 ? true : undefined}
+    >→</button>
+    <slot name="nav-extra" />
+  </div>
+  <div class="sr-only" aria-live="polite" data-status>{statusText}</div>
+</div>
+
+<script>
+  // Single shared script: initializes every [data-carousel] region.
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((carousel) => {
+    if (carousel.dataset.carouselBound === 'true') return;
+    carousel.dataset.carouselBound = 'true';
+
+    const fade = carousel.dataset.carouselFade === 'true';
+    const slides = Array.from(carousel.querySelectorAll<HTMLElement>('[data-slide]'));
+    const prev = carousel.querySelector<HTMLButtonElement>('[data-prev]');
+    const next = carousel.querySelector<HTMLButtonElement>('[data-next]');
+    const counter = carousel.querySelector<HTMLElement>('[data-counter]');
+    const statusEl = carousel.querySelector<HTMLElement>('[data-status]');
+    if (slides.length === 0) return;
+
+    const template = statusEl?.textContent || 'Slide {n} of {total}';
+    let current = Math.min(Math.max(Number(carousel.dataset.carouselValue) || 0, 0), slides.length - 1);
+
+    const stopMedia = (slide: Element) => {
+      slide.querySelectorAll('iframe').forEach((frame) => {
+        frame.src = frame.src;
+      });
+    };
+
+    const show = (index: number) => {
+      const i = Math.min(Math.max(index, 0), slides.length - 1);
+      slides.forEach((slide, k) => {
+        const active = k === i;
+        const wasActive = fade ? slide.classList.contains('is-active') : !slide.hidden;
+        if (!active && wasActive) stopMedia(slide);
+        if (fade) {
+          slide.classList.toggle('is-active', active);
+          slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+          if (active) slide.removeAttribute('inert');
+          else slide.setAttribute('inert', '');
+        } else {
+          slide.hidden = !active;
+          slide.classList.toggle('is-active', active);
+        }
+      });
+      current = i;
+      carousel.dataset.carouselValue = String(i);
+      if (prev) prev.disabled = i === 0;
+      if (next) next.disabled = i === slides.length - 1;
+      if (counter) counter.textContent = `${i + 1} / ${slides.length}`;
+      if (statusEl) {
+        const slideLabel = slides[i].getAttribute('aria-label');
+        statusEl.textContent =
+          slideLabel ||
+          template.replace('{n}', String(i + 1)).replace('{total}', String(slides.length));
+      }
+      carousel.dispatchEvent(new CustomEvent('carousel:change', { detail: { index: i } }));
+    };
+
+    prev?.addEventListener('click', () => show(current - 1));
+    next?.addEventListener('click', () => show(current + 1));
+
+    carousel.addEventListener('keydown', (e) => {
+      const evt = e as KeyboardEvent;
+      const target = evt.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (evt.key === 'ArrowLeft') {
+        evt.preventDefault();
+        show(current - 1);
+      } else if (evt.key === 'ArrowRight') {
+        evt.preventDefault();
+        show(current + 1);
+      }
+    });
+
+    let touchX = 0;
+    let touchY = 0;
+    carousel.addEventListener(
+      'touchstart',
+      (e) => {
+        const touch = (e as TouchEvent).changedTouches[0];
+        touchX = touch.screenX;
+        touchY = touch.screenY;
+      },
+      { passive: true }
+    );
+    carousel.addEventListener(
+      'touchend',
+      (e) => {
+        const touch = (e as TouchEvent).changedTouches[0];
+        const diffX = touch.screenX - touchX;
+        const diffY = touch.screenY - touchY;
+        if (Math.abs(diffX) >= 40 && Math.abs(diffX) > Math.abs(diffY)) {
+          show(diffX < 0 ? current + 1 : current - 1);
+        }
+      },
+      { passive: true }
+    );
+
+    carousel.addEventListener('carousel:set', (e) => {
+      const detail = (e as CustomEvent).detail || {};
+      show(Number(detail.index));
+    });
+
+    show(current);
+  });
+</script>
+
+<style>
+  .carousel {
+    touch-action: pan-y;
+  }
+
+  .carousel:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 3px;
+  }
+
+  .car-nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 16px 0 20px;
+  }
+
+  .car-arrow {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    font-size: var(--type-lead);
+    color: var(--ink);
+    background: var(--bg-surface);
+    border: 0;
+    border-radius: 0;
+    cursor: pointer;
+    transition:
+      background var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .car-arrow:hover:not(:disabled) {
+    background: var(--signal);
+    color: #fff;
+  }
+
+  .car-arrow:disabled {
+    color: var(--faint);
+    cursor: default;
+  }
+
+  .car-arrow:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 3px;
+  }
+
+  .car-counter {
+    font-size: var(--type-small);
+    color: var(--mute);
+    font-variant-numeric: tabular-nums;
+    min-width: 4ch;
+    text-align: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .car-arrow {
+      transition: none;
+    }
+  }
+</style>

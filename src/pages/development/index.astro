@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
+import Carousel from '../../components/nav/Carousel.astro';
 import Skills from '../../components/Skills.astro';
 import assistantCover from '../../assets/shum-telegram-assistant-cover.webp';
 import marketDataResearchCover from '../../assets/generated/development/market-data-research/final.webp';
@@ -92,13 +93,11 @@ const projects = [
         </p>
       </div>
 
-      <div
-        class="video-gallery"
-        data-gallery
-        role="region"
-        tabindex="0"
-        aria-roledescription="carousel"
-        aria-label="AI Video Production case studies (use left and right arrow keys to navigate)"
+      <Carousel
+        id="video-cases"
+        label="AI Video Production case studies (use left and right arrow keys to navigate)"
+        total={4}
+        status="Showing case {n} of {total}"
       >
         <div
           class="video-slide"
@@ -248,112 +247,11 @@ const projects = [
           </div>
         </div>
 
-        <div class="gallery-nav">
-          <button
-            class="gallery-arrow"
-            type="button"
-            data-prev
-            aria-label="Previous case study"
-            disabled><span aria-hidden="true">←</span></button
-          >
-          <span class="gallery-counter" data-counter aria-hidden="true"
-            >1 / 4</span
-          >
-          <button
-            class="gallery-arrow"
-            type="button"
-            data-next
-            aria-label="Next case study"
-            ><span aria-hidden="true">→</span></button
-          >
-        </div>
-        <div class="sr-only" aria-live="polite" data-gallery-status>
-          Showing case 1 of 4: Kirigami, 2023
-        </div>
-      </div>
+      </Carousel>
     </div>
   </section>
 
-  <script>
-    const gallery = document.querySelector('[data-gallery]');
-    if (gallery) {
-      const slides = Array.from(gallery.querySelectorAll('[data-slide]'));
-      const prev = gallery.querySelector('[data-prev]');
-      const next = gallery.querySelector('[data-next]');
-      const counter = gallery.querySelector('[data-counter]');
-      const status = gallery.querySelector('[data-gallery-status]');
-      let current = 0;
-
-      const stopVideo = (slide: Element) => {
-        const frame = slide.querySelector('iframe');
-        if (frame) frame.src = frame.src;
-      };
-
-      const show = (index: number) => {
-        current = Math.max(0, Math.min(index, slides.length - 1));
-        slides.forEach((slide, i) => {
-          const active = i === current;
-          if (!active && !slide.hasAttribute('hidden')) stopVideo(slide);
-          slide.toggleAttribute('hidden', !active);
-        });
-        if (prev) (prev as HTMLButtonElement).disabled = current === 0;
-        if (next)
-          (next as HTMLButtonElement).disabled =
-            current === slides.length - 1;
-        if (counter) counter.textContent = `${current + 1} / ${slides.length}`;
-        if (status) {
-          const activeHeading =
-            slides[current]?.querySelector('h3')?.textContent?.trim() || '';
-          status.textContent = `Showing case ${current + 1} of ${slides.length}: ${activeHeading}`;
-        }
-      };
-
-      prev?.addEventListener('click', () => show(current - 1));
-      next?.addEventListener('click', () => show(current + 1));
-
-      gallery.addEventListener('keydown', (e) => {
-        const evt = e as KeyboardEvent;
-        if (evt.key === 'ArrowLeft') {
-          show(current - 1);
-        } else if (evt.key === 'ArrowRight') {
-          show(current + 1);
-        }
-      });
-
-      let touchStartX = 0;
-      let touchStartY = 0;
-
-      gallery.addEventListener(
-        'touchstart',
-        (e) => {
-          const touch = (e as TouchEvent).changedTouches[0];
-          touchStartX = touch.screenX;
-          touchStartY = touch.screenY;
-        },
-        { passive: true }
-      );
-
-      gallery.addEventListener(
-        'touchend',
-        (e) => {
-          const touch = (e as TouchEvent).changedTouches[0];
-          const diffX = touch.screenX - touchStartX;
-          const diffY = touch.screenY - touchStartY;
-
-          if (Math.abs(diffX) >= 40 && Math.abs(diffX) > Math.abs(diffY)) {
-            if (diffX < 0) {
-              show(current + 1);
-            } else {
-              show(current - 1);
-            }
-          }
-        },
-        { passive: true }
-      );
-
-      show(0);
-    }
-  </script>
+  
 
   <section class="section statement" aria-label="Statement">
     <div class="wrap">
@@ -382,7 +280,6 @@ const projects = [
     max-width: 56ch;
   }
 
-
   .catalog-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
@@ -394,10 +291,6 @@ const projects = [
     font-size: var(--type-small);
     color: var(--mute);
     margin: 0;
-  }
-
-  .video-gallery {
-    touch-action: pan-y;
   }
 
   .video-grid {
@@ -434,54 +327,6 @@ const projects = [
     height: 100%;
     border: 0;
     display: block;
-  }
-
-  .gallery-nav {
-    margin-top: clamp(28px, 4vw, 48px);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 20px;
-  }
-
-  .gallery-arrow {
-    width: 48px;
-    height: 48px;
-    display: grid;
-    place-items: center;
-    font-size: var(--type-lead);
-    color: var(--ink);
-    background: var(--bg-surface);
-    border: 0;
-    border-radius: 0;
-    cursor: pointer;
-    transition:
-      background var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out),
-      transform var(--dur-fast) var(--ease-out);
-  }
-
-  .gallery-arrow:hover:not(:disabled),
-  .gallery-arrow:focus-visible {
-    background: var(--signal);
-    color: #fff;
-  }
-
-  .gallery-arrow:active:not(:disabled) {
-    transform: translateY(1px);
-  }
-
-  .gallery-arrow:disabled {
-    color: var(--faint);
-    cursor: default;
-  }
-
-  .gallery-counter {
-    font-size: var(--type-small);
-    color: var(--mute);
-    min-width: 4ch;
-    text-align: center;
-    font-variant-numeric: tabular-nums;
   }
 
   .statement {

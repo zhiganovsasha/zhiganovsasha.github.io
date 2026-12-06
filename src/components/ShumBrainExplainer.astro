@@ -1,3 +1,6 @@
+---
+import Stepper from './nav/Stepper.astro';
+---
 <div class="brain-explainer">
   <section id="brain-context" aria-labelledby="brain-context-title">
     <h2 class="sr-only" id="brain-context-title">Why I built Second Brain</h2>
@@ -135,13 +138,23 @@
         </dl>
       </div>
       <div class="search-controls" hidden>
-        <div class="step-buttons" role="group" aria-label="Explore the search process">
-          <button type="button" data-search-step="1" aria-pressed="false">Ask</button>
-          <button type="button" data-search-step="2" aria-pressed="false">Search</button>
-          <button type="button" data-search-step="3" aria-pressed="false">Combine</button>
-          <button type="button" data-search-step="4" aria-pressed="true">Give context</button>
-        </div>
-        <p class="step-caption" aria-live="polite" aria-atomic="true">The caller receives source fragments and confidence, then uses them to compose an answer.</p>
+        <Stepper
+          id="brain-steps"
+          label="Explore the search process"
+          steps={[
+            { id: '1', label: 'Ask' },
+            { id: '2', label: 'Search' },
+            { id: '3', label: 'Combine' },
+            { id: '4', label: 'Give context' },
+          ]}
+          active="4"
+          captions={[
+            'The question remembers an effect and a date instead of a filename.',
+            'Semantic, keyword, and temporal retrieval run in parallel to collect different kinds of candidates.',
+            'The system combines the candidate lists while keeping every source ID attached.',
+            'The AI agent receives RAG context, writes the answer, and cites the supporting material.',
+          ]}
+        />
       </div>
       <figcaption>RAG retrieves the evidence first. The AI agent then writes an answer that points back to the original project material.</figcaption>
     </figure>
@@ -321,11 +334,6 @@
   .evidence-result code { font-size: var(--type-small); }
   .search-controls { padding: 20px 28px; background: var(--bg-canvas); }
   .search-controls[hidden] { display: none; }
-  .step-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
-  .step-buttons button { font: inherit; font-size: var(--type-small); padding: 10px 16px; min-height: 44px; border: none; background: var(--bg-surface); color: var(--ink); cursor: pointer; }
-  .step-buttons button:hover { color: var(--signal); }
-  .step-buttons button[aria-pressed='true'] { background: var(--signal); color: var(--paper); }
-  .step-caption { font-size: var(--type-body); margin: 16px 0 0; min-height: 3.1em; max-width: 70ch; }
   .search-figure.is-interactive [data-search-part] { position: relative; }
   .search-figure.is-interactive [data-search-part]::after { content: ''; position: absolute; inset: 0; border: 2px solid var(--signal); pointer-events: none; opacity: 0; transition: opacity var(--dur-normal) var(--ease-out); }
   .search-figure.is-interactive [data-search-part].is-active::after { opacity: 1; }
@@ -417,9 +425,6 @@
     .lane-term { padding-top: 0; }
     .evidence-result { grid-template-columns: 1fr; padding: 24px 20px; gap: 16px; }
     .search-controls { padding: 20px; }
-    .step-buttons { gap: 6px; }
-    .step-buttons button { padding-inline: 12px; }
-    .step-caption { min-height: 6.2em; }
     .wiki-mechanism { grid-template-columns: 1fr; padding: 24px 20px; }
     .wiki-input { padding-top: 0; }
     .wiki-page > h3, .wiki-block { padding: 20px; }
@@ -444,36 +449,33 @@
   const search = document.querySelector<HTMLElement>('[data-brain-search]');
   if (search) {
     const controls = search.querySelector<HTMLElement>('.search-controls');
-    const caption = search.querySelector<HTMLElement>('.step-caption');
-    const buttons = search.querySelectorAll<HTMLButtonElement>('[data-search-step]');
+    const rail = search.querySelector<HTMLElement>('[data-stepper]');
     const parts = search.querySelectorAll<HTMLElement>('[data-search-part]');
-    const captions: Record<string, string> = {
-      '1': 'The question remembers an effect and a date instead of a filename.',
-      '2': 'Semantic, keyword, and temporal retrieval run in parallel to collect different kinds of candidates.',
-      '3': 'The system combines the candidate lists while keeping every source ID attached.',
-      '4': 'The AI agent receives RAG context, writes the answer, and cites the supporting material.',
-    };
-    const showStep = (step: string, updateUrl = false) => {
-      const validStep = captions[step] ? step : '4';
-      search.dataset.current = validStep;
-      buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.searchStep === validStep)));
-      parts.forEach((part) => part.classList.toggle('is-active', part.dataset.searchPart === validStep));
-      if (caption) caption.textContent = captions[validStep];
-      if (updateUrl && window.history && window.history.replaceState) {
-        const url = new URL(window.location.href);
-        if (validStep === '4') {
-          url.searchParams.delete('step');
-        } else {
-          url.searchParams.set('step', validStep);
+    if (rail && parts.length > 0) {
+      const applyStep = (step: string, updateUrl = false) => {
+        const validStep = ['1', '2', '3', '4'].includes(step) ? step : '4';
+        search.dataset.current = validStep;
+        parts.forEach((part) => part.classList.toggle('is-active', part.dataset.searchPart === validStep));
+        if (updateUrl && window.history && window.history.replaceState) {
+          const url = new URL(window.location.href);
+          if (validStep === '4') {
+            url.searchParams.delete('step');
+          } else {
+            url.searchParams.set('step', validStep);
+          }
+          window.history.replaceState(null, '', url.toString());
         }
-        window.history.replaceState(null, '', url.toString());
-      }
-    };
-    buttons.forEach((button) => button.addEventListener('click', () => showStep(button.dataset.searchStep || '4', true)));
-    if (controls) controls.hidden = false;
-    search.classList.add('is-interactive');
-    const initialStep = new URLSearchParams(window.location.search).get('step') || '4';
-    showStep(initialStep, false);
+      };
+      rail.addEventListener('stepper:change', (e) => {
+        applyStep(String((e as CustomEvent).detail.id), true);
+      });
+      if (controls) controls.hidden = false;
+      search.classList.add('is-interactive');
+      const initialStep = new URLSearchParams(window.location.search).get('step') || '4';
+      rail.dataset.stepperValue = initialStep;
+      rail.dispatchEvent(new CustomEvent('stepper:set', { detail: { id: initialStep } }));
+      applyStep(initialStep, false);
+    }
   }
   const sectionLinks = document.querySelectorAll<HTMLAnchorElement>('.brain-nav a');
   if ('IntersectionObserver' in window) {

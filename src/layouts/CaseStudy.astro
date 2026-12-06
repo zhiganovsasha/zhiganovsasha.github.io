@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import BackLink from '../components/nav/BackLink.astro';
+import ReadingProgress from '../components/nav/ReadingProgress.astro';
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
@@ -18,16 +20,12 @@ const { title, role, pageTitle, rainbowTitle = true, clientLogo, clientName, cli
 
 <Base title={pageTitle} current="development">
   <article class="case">
-    <div class="reading-progress" aria-hidden="true">
-      <span class="reading-progress-bar"></span>
-    </div>
+    <ReadingProgress container=".case" />
 
     <header class="case-head">
       <div class="wrap">
         <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a class="back" href="/development"
-            ><span aria-hidden="true">←</span> Back to AI Development</a
-          >
+          <BackLink href="/development" label="Back to AI Development" />
         </nav>
         <div class="case-title-row">
           <h1 class:list={['display', 'case-title', { 'rainbow-gradient': rainbowTitle }]}>{title}</h1>
@@ -66,85 +64,15 @@ const { title, role, pageTitle, rainbowTitle = true, clientLogo, clientName, cli
   </article>
 </Base>
 
-<script>
-  const progressBar = document.querySelector('.reading-progress-bar');
-  const article = document.querySelector('.case');
-  if (progressBar && article) {
-    let ticking = false;
-
-    const updateProgress = () => {
-      const rect = article.getBoundingClientRect();
-      const scrollable = rect.height - window.innerHeight;
-      const scrolled = Math.min(Math.max(-rect.top, 0), Math.max(scrollable, 0));
-      const progress = scrollable > 0 ? scrolled / scrollable : 0;
-      progressBar.style.transform = 'scaleX(' + progress + ')';
-      ticking = false;
-    };
-
-    const requestUpdate = () => {
-      if (!ticking) {
-        ticking = true;
-        window.requestAnimationFrame(updateProgress);
-      }
-    };
-
-    updateProgress();
-    window.addEventListener('scroll', requestUpdate, { passive: true });
-    window.addEventListener('resize', requestUpdate);
-  }
-</script>
-
 <style>
-  .reading-progress {
-    position: fixed;
-    inset: 0 0 auto;
-    height: 3px;
-    z-index: 80;
-    background: var(--rule);
-    pointer-events: none;
-  }
-
-  .reading-progress-bar {
-    display: block;
-    height: 100%;
-    width: 100%;
-    background: var(--grad-spectrum); /* taste-skill-ignore: approved brand rainbow (DESIGN.md §7) */
-    background-size: 300% 100%;
-    animation: rainbow-shimmer 14s ease-in-out infinite;
-    transform: scaleX(0);
-    transform-origin: 0 50%;
+  .breadcrumb {
+    margin-bottom: 24px;
   }
 
   .case-head {
     padding-block: clamp(40px, 6vw, 88px) clamp(32px, 4vw, 56px);
     background: var(--bg-surface);
   }
-
-  .back {
-    display: flex;
-    width: fit-content;
-    align-items: center;
-    gap: 6px;
-    min-height: 44px;
-    padding-block: 4px;
-    font-size: var(--type-small);
-    color: var(--mute);
-    text-decoration: none;
-    margin-bottom: 24px;
-    transition:
-      color var(--dur-fast) var(--ease-out),
-      transform var(--dur-fast) var(--ease-out);
-  }
-
-  .back:hover {
-    color: var(--signal);
-  }
-
-  .back:active {
-    transform: translateX(-2px);
-  }
-
-
 
   .case-title-row {
     display: flex;

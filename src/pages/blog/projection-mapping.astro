@@ -1,5 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
+import BackLink from '../../components/nav/BackLink.astro';
+import CopyLink from '../../components/nav/CopyLink.astro';
+import ReadingProgress from '../../components/nav/ReadingProgress.astro';
 import { Image } from 'astro:assets';
 import projectionCover from '../../assets/projection-mapping-cover.webp';
 ---
@@ -11,15 +14,13 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
   lang="ru"
 >
   <article class="essay-article">
-    <div class="reading-progress" aria-hidden="true">
-      <span class="reading-progress-bar"></span>
-    </div>
+    <ReadingProgress container=".essay-article" />
 
     <header class="essay-hero">
       <div class="wrap">
-        <a class="back-link" href="/blog">
-          <span aria-hidden="true">←</span> К списку материалов
-        </a>
+        <div class="back-row">
+          <BackLink href="/blog" label="К списку материалов" />
+        </div>
 
         <div class="hero-grid">
           <h1 class="essay-headline">
@@ -37,27 +38,7 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
               <span class="meta-item time">12&nbsp;минут чтения</span>
             </div>
 
-            <button
-              type="button"
-              class="copy-link-btn"
-              id="copy-link-btn"
-              aria-label="Скопировать ссылку на статью"
-            >
-              <svg
-                class="copy-icon"
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                aria-hidden="true"
-              >
-                <rect x="9" y="9" width="13" height="13"></rect>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-              </svg>
-              <span class="copy-label" aria-live="polite">Скопировать ссылку</span>
-            </button>
+            <CopyLink ariaLabel="Скопировать ссылку на статью" />
           </div>
         </div>
 
@@ -340,7 +321,7 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
               Классификация музыкальных видео&nbsp;<span aria-hidden="true">↗</span>
             </a>
           </div>
-          <a class="nav-return-link" href="/blog"><span aria-hidden="true">←</span> Ко всем материалам блога</a>
+          <BackLink href="/blog" label="Ко всем материалам блога" />
         </footer>
       </main>
     </div>
@@ -348,53 +329,6 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
 
   <script is:inline>
     (function () {
-      // Copy link handler
-      const copyBtn = document.getElementById('copy-link-btn');
-      if (copyBtn) {
-        copyBtn.addEventListener('click', async () => {
-          const label = copyBtn.querySelector('.copy-label');
-          const oldText = label ? label.textContent : '';
-          try {
-            await navigator.clipboard.writeText(window.location.href);
-            if (label) label.textContent = 'Скопировано';
-            copyBtn.classList.add('is-copied');
-          } catch (e) {
-            if (label) label.textContent = 'Не удалось скопировать';
-          }
-          setTimeout(() => {
-            if (label) label.textContent = oldText;
-            copyBtn.classList.remove('is-copied');
-          }, 2000);
-        });
-      }
-
-      // Reading progress
-      const progressBar = document.querySelector('.reading-progress-bar');
-      const article = document.querySelector('.essay-article');
-      if (progressBar && article) {
-        let ticking = false;
-
-        const updateProgress = () => {
-          const rect = article.getBoundingClientRect();
-          const scrollable = rect.height - window.innerHeight;
-          const scrolled = Math.min(Math.max(-rect.top, 0), Math.max(scrollable, 0));
-          const progress = scrollable > 0 ? scrolled / scrollable : 0;
-          progressBar.style.transform = 'scaleX(' + progress + ')';
-          ticking = false;
-        };
-
-        const requestUpdate = () => {
-          if (!ticking) {
-            ticking = true;
-            window.requestAnimationFrame(updateProgress);
-          }
-        };
-
-        window.addEventListener('scroll', requestUpdate, { passive: true });
-        window.addEventListener('resize', requestUpdate, { passive: true });
-        updateProgress();
-      }
-
       // Scroll spy for TOC
       const tocLinks = Array.from(document.querySelectorAll('.toc-link'));
       const sections = Array.from(document.querySelectorAll('.prose-section'));
@@ -433,45 +367,13 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
     min-height: 100dvh;
   }
 
-  .reading-progress {
-    position: fixed;
-    inset: 0 0 auto;
-    height: 3px;
-    z-index: 80;
-    background: var(--rule);
-    pointer-events: none;
-  }
-
-  .reading-progress-bar {
-    display: block;
-    height: 100%;
-    width: 100%;
-    background: var(--grad-spectrum); /* taste-skill-ignore: approved brand rainbow (DESIGN.md §7) */
-    background-size: 300% 100%;
-    animation: rainbow-shimmer 14s ease-in-out infinite;
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-  }
-
   .essay-hero {
     background: var(--bg-surface);
     padding-block: clamp(40px, 6vw, 72px) clamp(32px, 4vw, 48px);
   }
 
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: var(--type-small);
-    color: var(--mute);
-    text-decoration: none;
+  .back-row {
     margin-bottom: 24px;
-    touch-action: manipulation;
-    transition: color var(--dur-fast) var(--ease-out);
-  }
-
-  .back-link:hover {
-    color: var(--signal);
   }
 
   .hero-grid {
@@ -522,31 +424,6 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
 
   .meta-sep {
     color: var(--rule-strong);
-  }
-
-  .copy-link-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 0 2px;
-    font-family: inherit;
-    font-size: var(--type-small);
-    color: var(--mute);
-    background: none;
-    border: none;
-    border-radius: 0;
-    cursor: pointer;
-    touch-action: manipulation;
-    transition: color var(--dur-fast) var(--ease-out);
-  }
-
-  .copy-link-btn:hover {
-    color: var(--signal);
-  }
-
-  .copy-link-btn.is-copied {
-    color: var(--signal);
   }
 
   .hero-cover {
@@ -853,29 +730,11 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
     color: var(--signal);
   }
 
-  .nav-return-link {
-    font-size: var(--type-small);
-    color: var(--mute);
-    text-decoration: none;
-    width: fit-content;
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-    touch-action: manipulation;
-  }
-
-  .nav-return-link:hover {
-    color: var(--ink);
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .back-link,
-    .copy-link-btn,
     .toc-link,
     .mistake-card,
     .nav-next-box,
-    .nav-next-link,
-    .nav-return-link {
+    .nav-next-link {
       transition: none !important;
       transform: none !important;
     }

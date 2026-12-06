@@ -1,0 +1,180 @@
+---
+// Canonical Tabs component (DESIGN.md §11): real tabs — role="tablist",
+// roving tabindex, ArrowLeft/ArrowRight move focus, Home/End jump to the
+// ends. Panels toggle via hidden by matching aria-controls ids. The tablist
+// emits "tabs:change" { id } after every switch and accepts "tabs:set" { id }
+// for page-side programmatic switching. Visual: equal-width cell switcher,
+// 1px --rule seam between cells, hover cell --bg-sunken, active cell inverted
+// with a 3px --grad-spectrum bottom edge (approved 2026-12-06).
+interface TabItem {
+  /** stable id used in events and generated element ids */
+  id: string;
+  label: string;
+  /** id of the panel element this tab controls (page-side) */
+  controls?: string;
+}
+
+interface Props {
+  /** accessible name of the tablist */
+  label: string;
+  tabs: TabItem[];
+  /** id of the initially selected tab; defaults to the first */
+  active?: string;
+  /** id for the tablist element; generated ids derive from it */
+  id?: string;
+  /**
+   * When false, the component only manages the tab state and events; the
+   * page controls panel visibility itself via tabs:change. Default true.
+   */
+  panels?: boolean;
+  class?: string;
+}
+
+const { label, tabs, active, id = 'tabs', panels = true, class: extra } = Astro.props;
+const initial = tabs.some((t) => t.id === active) ? (active as string) : tabs[0]?.id;
+const listId = id;
+---
+
+<div
+  class:list={['tabs', extra]}
+  role="tablist"
+  id={listId}
+  aria-label={label}
+  data-tabs
+  data-tabs-panels={panels ? undefined : 'false'}
+  style={`grid-template-columns: repeat(${Math.max(tabs.length, 1)}, minmax(0, 1fr));`}
+>
+  {
+    tabs.map((tab) => {
+      const on = tab.id === initial;
+      return (
+        <button
+          type="button"
+          role="tab"
+          id={`${listId}-${tab.id}-tab`}
+          class="tab"
+          data-tab={tab.id}
+          aria-selected={on ? 'true' : 'false'}
+          aria-controls={tab.controls}
+          tabindex={on ? 0 : -1}
+        >
+          {tab.label}
+        </button>
+      );
+    })
+  }
+</div>
+
+<script>
+  // Single shared script: initializes every [data-tabs] tablist on the page.
+  document.querySelectorAll('[data-tabs]').forEach((list) => {
+    if (list.dataset.tabsBound === 'true') return;
+    list.dataset.tabsBound = 'true';
+
+    const tabs = Array.from(list.querySelectorAll('[role="tab"]'));
+    if (tabs.length === 0) return;
+
+    const togglePanels = list.dataset.tabsPanels !== 'false';
+
+    const select = (tab, focus = false) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        if (togglePanels) {
+          const panel = document.getElementById(t.getAttribute('aria-controls') || '');
+          if (panel) panel.hidden = !on;
+        }
+      });
+      list.dataset.tabsValue = tab.dataset.tab || '';
+      list.dispatchEvent(new CustomEvent('tabs:change', { detail: { id: tab.dataset.tab } }));
+      if (focus) tab.focus();
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', (e) => {
+        let n = null;
+        if (e.key === 'ArrowRight') n = tabs[(i + 1) % tabs.length];
+        if (e.key === 'ArrowLeft') n = tabs[(i - 1 + tabs.length) % tabs.length];
+        if (e.key === 'Home') n = tabs[0];
+        if (e.key === 'End') n = tabs[tabs.length - 1];
+        if (n) {
+          e.preventDefault();
+          select(n, true);
+        }
+      });
+    });
+
+    list.addEventListener('tabs:set', (e) => {
+      const detail = e.detail || {};
+      const target = tabs.find((t) => t.dataset.tab === detail.id);
+      if (target) select(target);
+    });
+
+    // Sync when the page set data-tabs-value before this script bound.
+    const preset = list.dataset.tabsValue;
+    if (preset) {
+      const target = tabs.find((t) => t.dataset.tab === preset);
+      if (target && target.getAttribute('aria-selected') !== 'true') select(target);
+    }
+  });
+</script>
+
+<style>
+  .tabs {
+    display: grid;
+  }
+
+  .tab {
+    position: relative;
+    min-height: 44px;
+    padding: 16px 24px;
+    font: inherit;
+    font-size: var(--type-body);
+    font-weight: 550;
+    background: var(--bg-surface);
+    border: 0;
+    cursor: pointer;
+    color: var(--mute);
+    text-align: left;
+    transition:
+      background var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .tab + .tab {
+    border-left: 1px solid var(--rule);
+  }
+
+  .tab:hover {
+    background: var(--bg-sunken);
+    color: var(--ink);
+  }
+
+  .tab[aria-selected='true'] {
+    background: var(--ink);
+    color: #ffffff;
+  }
+
+  .tab[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 3px;
+    background: var(--grad-spectrum); /* approved brand rainbow (DESIGN.md §7) */
+  }
+
+  .tab:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tab {
+      transition: none;
+    }
+  }
+</style>

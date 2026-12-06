@@ -1,3 +1,6 @@
+---
+import Carousel from './nav/Carousel.astro';
+---
 <div class="shum-explainer" data-ui>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -171,23 +174,25 @@
         <button class="stage" type="button" data-stage="8" aria-pressed="false"><span class="n">8</span><strong>Controlled write</strong></button>
         <button class="stage" type="button" data-stage="9" aria-pressed="false"><span class="n">9</span><strong>Record and observe</strong></button>
       </div>
-      <div class="stage-copy" aria-live="polite">
-        <p data-stage-copy="1">Telegram sends a signed POST to <code>/webhook/telegram</code>. The same bot token must not be used by local polling and the production webhook at the same time.</p>
-        <p data-stage-copy="2" hidden>Caddy terminates HTTPS and proxies the request. Its write timeout is 60&nbsp;seconds. The handler keeps a 5-second safety margin, so the application budget is 50&nbsp;seconds.</p>
-        <p data-stage-copy="3" hidden>The router reads <code>chat_id</code> and <code>message_thread_id</code>, finds the function, and checks <code>FunctionPermission</code>. Unknown topics and revoked users get an explicit refusal.</p>
-        <p data-stage-copy="4" hidden>The ingest layer normalizes text, captions, forwarded provenance, entities, hidden links, and attachment descriptors. Diagnostic logs stay metadata-only.</p>
-        <p data-stage-copy="5" hidden>Voice goes to Yandex SpeechKit. Images go to the Vision worker. PDFs go to Docling and OCR. Durable batches survive retries, restarts, and slow documents.</p>
-        <p data-stage-copy="6" hidden>The matching function turns evidence into a typed draft. Every real model call goes through the AI gateway and writes a usage event with tokens or audio seconds.</p>
-        <p data-stage-copy="7" hidden>A Telegram Rich Card shows the draft. The human can approve, correct, or cancel. HR and Budget add durable drafts, interaction-mode gates, and one-use tokens.</p>
-        <p data-stage-copy="8" hidden>On approval, Google Calendar or Sheets writes run in a worker thread. Idempotency, row fingerprints, and no-replay tokens prevent double saves after a repeated tap.</p>
-        <p data-stage-copy="9" hidden>The journal records safe before and after values. Failures become deduplicated incidents. Spend lands in AI usage. The admin panel reads all of it without prompts or private content.</p>
-      </div>
-      <div class="stage-controls">
-        <button type="button" data-previous aria-label="Previous stage">←</button>
-        <button type="button" class="replay" data-replay>Replay</button>
-        <span class="stage-position" aria-hidden="true">1 / 9</span>
-        <button type="button" data-next aria-label="Next stage">→</button>
-      </div>
+      <Carousel
+        id="lifecycle-stages"
+        label="Request lifecycle stages (use left and right arrow keys to navigate)"
+        total={9}
+        status="Stage {n} of {total}"
+      >
+        <div class="stage-copy">
+          <p data-slide data-stage-copy="1" aria-label="Stage 1 of 9: Update arrives">Telegram sends a signed POST to <code>/webhook/telegram</code>. The same bot token must not be used by local polling and the production webhook at the same time.</p>
+          <p data-slide data-stage-copy="2" hidden aria-label="Stage 2 of 9: Edge and budget">Caddy terminates HTTPS and proxies the request. Its write timeout is 60&nbsp;seconds. The handler keeps a 5-second safety margin, so the application budget is 50&nbsp;seconds.</p>
+          <p data-slide data-stage-copy="3" hidden aria-label="Stage 3 of 9: Route and gate">The router reads <code>chat_id</code> and <code>message_thread_id</code>, finds the function, and checks <code>FunctionPermission</code>. Unknown topics and revoked users get an explicit refusal.</p>
+          <p data-slide data-stage-copy="4" hidden aria-label="Stage 4 of 9: Normalize">The ingest layer normalizes text, captions, forwarded provenance, entities, hidden links, and attachment descriptors. Diagnostic logs stay metadata-only.</p>
+          <p data-slide data-stage-copy="5" hidden aria-label="Stage 5 of 9: Enrich media">Voice goes to Yandex SpeechKit. Images go to the Vision worker. PDFs go to Docling and OCR. Durable batches survive retries, restarts, and slow documents.</p>
+          <p data-slide data-stage-copy="6" hidden aria-label="Stage 6 of 9: Draft with AI">The matching function turns evidence into a typed draft. Every real model call goes through the AI gateway and writes a usage event with tokens or audio seconds.</p>
+          <p data-slide data-stage-copy="7" hidden aria-label="Stage 7 of 9: Human decision">A Telegram Rich Card shows the draft. The human can approve, correct, or cancel. HR and Budget add durable drafts, interaction-mode gates, and one-use tokens.</p>
+          <p data-slide data-stage-copy="8" hidden aria-label="Stage 8 of 9: Controlled write">On approval, Google Calendar or Sheets writes run in a worker thread. Idempotency, row fingerprints, and no-replay tokens prevent double saves after a repeated tap.</p>
+          <p data-slide data-stage-copy="9" hidden aria-label="Stage 9 of 9: Record and observe">The journal records safe before and after values. Failures become deduplicated incidents. Spend lands in AI usage. The admin panel reads all of it without prompts or private content.</p>
+        </div>
+        <button type="button" class="replay" data-replay slot="nav-extra">Replay</button>
+      </Carousel>
     </div>
     <figcaption><span class="fig-n">Fig. 3</span><span class="fig-text">Slow work leaves the request immediately. If a handler exceeds 50&nbsp;seconds, the bot records an incident and returns HTTP 200 so Telegram does not retry in a storm.</span></figcaption>
   </figure>
@@ -604,13 +609,11 @@
 const explainer = document.querySelector('.lifecycle');
   if (explainer) {
     const stages = Array.from(explainer.querySelectorAll('[data-stage]'));
-    const copies = Array.from(explainer.querySelectorAll('[data-stage-copy]'));
-    const position = explainer.querySelector('.stage-position');
-    const previous = explainer.querySelector('[data-previous]');
-    const next = explainer.querySelector('[data-next]');
-    const replay = explainer.querySelector('[data-replay]');
+    const carousel = explainer.querySelector<HTMLElement>('[data-carousel]');
+    const replay = explainer.querySelector<HTMLButtonElement>('[data-replay]');
     let current = 1;
-    let timer;
+    let timer: number | undefined;
+    let fromAutoplay = false;
 
     const getStageFromUrl = () => {
       const hashMatch = window.location.hash.match(/^#stage-(\d+)$/);
@@ -627,7 +630,7 @@ const explainer = document.querySelector('.lifecycle');
       return null;
     };
 
-    const show = (value, syncUrl = true) => {
+    const show = (value: number, syncUrl = true) => {
       current = Math.min(Math.max(value, 1), stages.length);
       stages.forEach((stage) => {
         const stageNumber = Number(stage.dataset.stage);
@@ -635,18 +638,20 @@ const explainer = document.querySelector('.lifecycle');
         stage.dataset.state = state;
         stage.setAttribute('aria-pressed', String(stageNumber === current));
       });
-      copies.forEach((copy) => {
-        copy.hidden = Number(copy.dataset.stageCopy) !== current;
-      });
-      if (position) position.textContent = current + ' / ' + stages.length;
-      if (previous) previous.disabled = current === 1;
-      if (next) next.disabled = current === stages.length;
-      if (syncUrl) {
-        history.replaceState(null, '', '#stage-' + current);
+      if (syncUrl) history.replaceState(null, '', '#stage-' + current);
+    };
+
+    const setStage = (value: number) => {
+      if (carousel) {
+        carousel.dataset.carouselValue = String(value - 1);
+        carousel.dispatchEvent(new CustomEvent('carousel:set', { detail: { index: value - 1 } }));
+      } else {
+        show(value);
       }
     };
 
     const stop = () => {
+      fromAutoplay = false;
       if (timer !== undefined) {
         window.clearInterval(timer);
         timer = undefined;
@@ -654,21 +659,31 @@ const explainer = document.querySelector('.lifecycle');
       if (replay) replay.textContent = 'Replay';
     };
 
+    if (carousel) {
+      carousel.addEventListener('carousel:change', (e) => {
+        const wasAutoplay = fromAutoplay;
+        fromAutoplay = false;
+        if (!wasAutoplay) stop();
+        show(Number((e as CustomEvent).detail?.index) + 1);
+      });
+    }
+
     stages.forEach((stage) => {
       stage.addEventListener('click', () => {
         stop();
-        show(Number(stage.dataset.stage));
+        setStage(Number(stage.dataset.stage));
       });
     });
-    previous?.addEventListener('click', () => { stop(); show(current - 1); });
-    next?.addEventListener('click', () => { stop(); show(current + 1); });
+
     replay?.addEventListener('click', () => {
       if (timer !== undefined) { stop(); return; }
-      show(1);
       replay.textContent = 'Pause';
+      fromAutoplay = true;
+      setStage(1);
       timer = window.setInterval(() => {
         if (current === stages.length) { stop(); return; }
-        show(current + 1);
+        fromAutoplay = true;
+        setStage(current + 1);
       }, 1600);
     });
 
@@ -676,7 +691,7 @@ const explainer = document.querySelector('.lifecycle');
       const urlStage = getStageFromUrl();
       if (urlStage !== null && urlStage !== current) {
         stop();
-        show(urlStage, false);
+        setStage(urlStage);
       }
     };
 
@@ -684,7 +699,11 @@ const explainer = document.querySelector('.lifecycle');
     window.addEventListener('hashchange', syncFromUrl);
 
     const initial = getStageFromUrl();
-    show(initial !== null ? initial : 1, initial !== null);
+    if (initial !== null && initial !== 1) {
+      setStage(initial);
+    } else {
+      show(1, false);
+    }
   }
 </script>
 
@@ -1291,19 +1310,7 @@ details.deep .deep-body > *:first-child {
   border-bottom: 1px solid var(--rule-strong); /* taste-skill-ignore: interface mock inside data-ui */
 }
 
-.stage-copy p {
-  max-width: 62ch;
-  margin: 0;
-}
-
-.stage-controls {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 8px;
-}
-
-.stage-controls button {
+.replay {
   min-width: 44px;
   min-height: 44px;
   padding: 8px 12px;
@@ -1316,24 +1323,15 @@ details.deep .deep-body > *:first-child {
   cursor: pointer;
 }
 
-.stage-controls button:hover:not(:disabled) {
+.replay:hover {
   border-color: var(--signal);
   background: var(--signal);
   color: #fff;
 }
 
-.stage-controls button:disabled {
-  border-color: var(--rule);
-  color: var(--faint);
-  cursor: default;
-}
-
-.stage-position {
-  min-width: 42px;
-  color: var(--mute);
-  font: 500 var(--t-label) var(--font-body);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
+.stage-copy p {
+  max-width: 62ch;
+  margin: 0;
 }
 
 .frame {
@@ -1793,10 +1791,6 @@ details.deep .deep-body > *:first-child {
     align-items: flex-start;
   }
 
-  .stage-controls {
-    width: 100%;
-    justify-content: space-between;
-  }
 }
 
 @media (max-width: 620px) {
@@ -1849,8 +1843,7 @@ details.deep .deep-body > *:first-child {
     scroll-behavior: auto;
   }
 
-  .stage,
-  .stage-controls button {
+  .stage {
     transition: none;
   }
 }
