@@ -145,6 +145,7 @@ All interactive triggers strictly follow three canonical styles:
     - Frameless justified photo grid (`PhotoGallery`) displaying the series photos in `seriesOrder`.
   - **Standalone Photos Hierarchy**: Any non-series single frames in the same collection must always be grouped below all series accordions under a distinct `<h2>Single Frames</h2>` heading with an item counter, maintaining clear architectural separation between thematic series and standalone shots.
   - **Sequential Identifiers**: Photos within a series use human-readable sequential identifiers formatted as `<Series Title> 01`, `<Series Title> 02`, etc. (e.g. `Against Everyone 01`, `Grandpa 01`), with matching `seriesOrder: 1, 2, ...`.
+- **Sticky Media Column**: when a `16:9` video or stage sits beside copy in a two-column grid, the media column is `position: sticky` at `calc(var(--header-height, 64px) + 20px)` (84px, the SHUM dossier offset) so the media holds while the copy scrolls past. At `<= 860px` the grid collapses to one column, the media goes static and moves above the copy (`order: -1`), as on the SHUM dossier. The pin follows the scroll instead of animating, so it stays enabled under `prefers-reduced-motion`.
 - **NO Decorative AI Icons & Emojis**: Never place decorative icons, pictograms, or emojis before section headings, titles, or list items just to "make it look nice". Icons are permitted only as functional UI controls (e.g. download arrow, external link arrow `↗`, social media logos).
 
 ---
