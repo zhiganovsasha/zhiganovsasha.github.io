@@ -317,6 +317,8 @@ const projects = [
   }
 
   .video-frame {
+    position: sticky;
+    top: calc(var(--header-height, 64px) + 20px);
     aspect-ratio: 16 / 9;
     overflow: hidden;
     background: var(--ink);
@@ -345,6 +347,11 @@ const projects = [
   @media (max-width: 860px) {
     .video-grid {
       grid-template-columns: 1fr;
+    }
+
+    .video-frame {
+      position: static;
+      order: -1;
     }
   }
 </style>

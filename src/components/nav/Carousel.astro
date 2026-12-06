@@ -1,7 +1,8 @@
 ---
 // Canonical Carousel component (DESIGN.md §11): one carousel pattern —
 // arrow buttons in 44px cells, a "1 / N" counter in tabular numerals,
-// keyboard arrows, swipe, and an aria-live status. Slides are page content
+// keyboard arrows, swipe, and an aria-live status. The toolbar centers the
+// pager and puts an optional page action (nav-extra slot) in the right zone. Slides are page content
 // inside the default slot, each marked with `data-slide`. The region emits
 // "carousel:change" { index } and accepts "carousel:set" { index } events
 // (0-based), plus a data-carousel-value attribute for page-side sync.
@@ -50,22 +51,24 @@ const statusText = status.replace('{n}', String(index + 1)).replace('{total}', S
 >
   <slot />
   <div class="car-nav">
-    <button
-      class="car-arrow"
-      type="button"
-      data-prev
-      aria-label="Previous slide"
-      disabled={index === 0 ? true : undefined}
-    >←</button>
-    <span class="car-counter" data-counter>{total ? `${index + 1} / ${total}` : ''}</span>
-    <button
-      class="car-arrow"
-      type="button"
-      data-next
-      aria-label="Next slide"
-      disabled={total > 0 && index === total - 1 ? true : undefined}
-    >→</button>
-    <slot name="nav-extra" />
+    <div class="car-pager">
+      <button
+        class="car-arrow"
+        type="button"
+        data-prev
+        aria-label="Previous slide"
+        disabled={index === 0 ? true : undefined}
+      >←</button>
+      <span class="car-counter" data-counter>{total ? `${index + 1} / ${total}` : ''}</span>
+      <button
+        class="car-arrow"
+        type="button"
+        data-next
+        aria-label="Next slide"
+        disabled={total > 0 && index === total - 1 ? true : undefined}
+      >→</button>
+    </div>
+    <div class="car-extra"><slot name="nav-extra" /></div>
   </div>
   <div class="sr-only" aria-live="polite" data-status>{statusText}</div>
 </div>
@@ -182,13 +185,31 @@ const statusText = status.replace('{n}', String(index + 1)).replace('{total}', S
     outline-offset: 3px;
   }
 
+  /* Toolbar: the pager is the centered visual anchor (as approved);
+     a page action passed through the nav-extra slot sits in the right
+     zone, inset from the edge instead of glued to it. */
   .car-nav {
-    display: flex;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 16px;
-    flex-wrap: wrap;
-    padding: 16px 0 20px;
+    padding: 16px 16px 20px;
+  }
+
+  .car-pager {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .car-extra {
+    grid-column: 3;
+    justify-self: end;
+  }
+
+  .car-extra:empty {
+    display: none;
   }
 
   .car-arrow {
@@ -228,6 +249,23 @@ const statusText = status.replace('{n}', String(index + 1)).replace('{total}', S
     font-variant-numeric: tabular-nums;
     min-width: 4ch;
     text-align: center;
+  }
+
+  @media (max-width: 560px) {
+    .car-nav {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 12px;
+      justify-items: center;
+    }
+
+    .car-pager {
+      grid-column: 1;
+    }
+
+    .car-extra {
+      grid-column: 1;
+      justify-self: end;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

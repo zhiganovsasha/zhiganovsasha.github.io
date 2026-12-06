@@ -432,7 +432,7 @@ const stack = [
         entry.target.classList.add('is-in');
         motionObserver.unobserve(entry.target);
       });
-    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.1 });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0 }); // threshold 0: the shutter clips its own box, so any positive ratio threshold could never fire
     motionTargets.forEach((target) => {
       target.classList.add('motion-ready');
       motionObserver.observe(target);
