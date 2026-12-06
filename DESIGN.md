@@ -267,19 +267,25 @@ their current looks must not change until each design is separately approved.
    switcher; a `1px --rule` seam between cells (permitted as part of the
    approved control); hover cell `--bg-sunken`; active cell inverted (ink
    fill, white text) with a `3px` `var(--grad-spectrum)` bottom edge,
-   related to the reading progress bar. Replaces `switcher-tabs` in
+   related to the reading progress bar. The edge shimmers slowly with the
+   same `rainbow-shimmer` motion as display headings (14s, disabled under
+   `prefers-reduced-motion`). Replaces `switcher-tabs` in
    `art/shum.astro`.
 3. **Stepper** (`Stepper.astro`) — a rail with square 14px nodes for
-   sequential stages: past steps filled ink, current step `--signal`,
-   labels under the nodes (`--type-small`), caption under the rail with
-   `aria-live="polite"`. Replaces the sequential step-button sets (SHUM
+   sequential stages: past steps filled ink, current step carries the
+   animated brand rainbow (`rainbow-shimmer`, static under
+   `prefers-reduced-motion`), labels under the nodes (`--type-small`),
+   caption under the rail with `aria-live="polite"`. Replaces the sequential step-button sets (SHUM
    Brain, StudioShum). The two non-sequential BlobTracker pickers (overlay
    style, Source/Result comparison) became Tabs instead: they pick a mode,
    not a step, so there is no past to fill.
 4. **Carousel** (`Carousel.astro`) — one carousel: `←`/`→` arrow buttons
    in 44px cells (hover ink→`--signal` fill), counter `1 / N` in tabular
    numerals, keyboard arrows, swipe, `aria-live` status, "next" disabled on
-   the last slide. Replaces the three "prev/next" implementations (AI Video
+   the last slide. The pager is the centered anchor of the toolbar; an
+   optional page action passed through the `nav-extra` slot sits in the
+   right zone, inset 16px from the edge. Pages without an action keep the
+   pager centered as approved. Replaces the three "prev/next" implementations (AI Video
    Production carousel, SHUM scene slider, assistant stage-track). The SHUM
    scene slider therefore no longer wraps around. With `fade` the component
    toggles `is-active`, `aria-hidden` and `inert` so pages can crossfade

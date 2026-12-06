@@ -5,7 +5,8 @@
 // emits "tabs:change" { id } after every switch and accepts "tabs:set" { id }
 // for page-side programmatic switching. Visual: equal-width cell switcher,
 // 1px --rule seam between cells, hover cell --bg-sunken, active cell inverted
-// with a 3px --grad-spectrum bottom edge (approved 2026-12-06).
+// with a 3px --grad-spectrum bottom edge that shimmers slowly (14s, same
+// rainbow-shimmer as display headings; still under prefers-reduced-motion).
 interface TabItem {
   /** stable id used in events and generated element ids */
   id: string;
@@ -165,6 +166,8 @@ const listId = id;
     width: 100%;
     height: 3px;
     background: var(--grad-spectrum); /* approved brand rainbow (DESIGN.md §7) */
+    background-size: 280% 100%;
+    animation: rainbow-shimmer 14s ease-in-out infinite;
   }
 
   .tab:focus-visible {
@@ -175,6 +178,10 @@ const listId = id;
   @media (prefers-reduced-motion: reduce) {
     .tab {
       transition: none;
+    }
+
+    .tab[aria-selected='true']::after {
+      animation: none;
     }
   }
 </style>

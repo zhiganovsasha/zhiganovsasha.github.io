@@ -1,7 +1,8 @@
 ---
 // Canonical Stepper component (DESIGN.md §11): a rail of square 14px nodes
-// for sequential stages — past steps filled ink, current step --signal,
-// labels under the nodes in --type-small, optional caption with aria-live.
+// for sequential stages — past steps filled ink, current step carries the
+// animated brand rainbow, labels under the nodes in --type-small, optional
+// caption with aria-live.
 // The rail emits "stepper:change" { id, index }, accepts "stepper:set" { id }
 // events and a data-stepper-value attribute for page-side sync. With
 // sequential={false} there is no "past" fill, for non-sequential picks.
@@ -170,8 +171,10 @@ const initialIdx = Math.max(0, steps.findIndex((s) => s.id === active));
   }
 
   .node[aria-pressed='true'] .sq {
-    background: var(--signal);
-    box-shadow: inset 0 0 0 2px var(--signal);
+    background: var(--grad-spectrum);
+    background-size: 280% 100%;
+    animation: rainbow-shimmer 14s ease-in-out infinite;
+    box-shadow: none;
   }
 
   .node .node-lbl {
@@ -212,6 +215,10 @@ const initialIdx = Math.max(0, steps.findIndex((s) => s.id === active));
     .node .sq,
     .node .node-lbl {
       transition: none;
+    }
+
+    .node[aria-pressed='true'] .sq {
+      animation: none;
     }
   }
 </style>
