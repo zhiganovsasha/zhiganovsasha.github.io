@@ -1,0 +1,217 @@
+---
+// Canonical Stepper component (DESIGN.md §11): a rail of square 14px nodes
+// for sequential stages — past steps filled ink, current step --signal,
+// labels under the nodes in --type-small, optional caption with aria-live.
+// The rail emits "stepper:change" { id, index }, accepts "stepper:set" { id }
+// events and a data-stepper-value attribute for page-side sync. With
+// sequential={false} there is no "past" fill, for non-sequential picks.
+interface StepItem {
+  /** stable id used in events */
+  id: string;
+  label: string;
+}
+
+interface Props {
+  /** accessible name of the rail */
+  label: string;
+  steps: StepItem[];
+  /** id of the current step; defaults to the first */
+  active?: string;
+  /** when false, no "past" fill. Default true. */
+  sequential?: boolean;
+  /** optional per-step caption texts rendered in an aria-live paragraph */
+  captions?: string[];
+  /** id for the rail element; caption id derives from it */
+  id?: string;
+  class?: string;
+}
+
+const { label, steps, active, sequential = true, captions, id = 'steps', class: extra } = Astro.props;
+const listId = id;
+const initialIdx = Math.max(0, steps.findIndex((s) => s.id === active));
+---
+
+<ol
+  class:list={['rail', extra]}
+  id={listId}
+  aria-label={label}
+  data-stepper
+  data-stepper-sequential={sequential ? undefined : 'false'}
+  data-stepper-captions={captions ? JSON.stringify(captions) : undefined}
+  style={`--rail-n: ${Math.max(steps.length, 1)};`}
+>
+  {
+    steps.map((step, i) => (
+      <li class:list={[{ 'is-done': sequential && i < initialIdx }]}>
+        <button
+          type="button"
+          class="node"
+          data-step={step.id}
+          aria-pressed={i === initialIdx ? 'true' : 'false'}
+        >
+          <span class="sq" aria-hidden="true" />
+          <span class="node-lbl">{step.label}</span>
+        </button>
+      </li>
+    ))
+  }
+</ol>
+{
+  captions && (
+    <p class="step-caption" id={`${listId}-caption`} aria-live="polite" aria-atomic="true">
+      {captions[initialIdx]}
+    </p>
+  )
+}
+
+<script>
+  // Single shared script: initializes every [data-stepper] rail on the page.
+  document.querySelectorAll('[data-stepper]').forEach((rail) => {
+    if (rail.dataset.stepperBound === 'true') return;
+    rail.dataset.stepperBound = 'true';
+
+    const sequential = rail.dataset.stepperSequential !== 'false';
+    const items = Array.from(rail.querySelectorAll('li'));
+    const nodes = items.map((li) => li.querySelector('.node'));
+    if (nodes.length === 0) return;
+    const captionEl = document.getElementById(rail.id + '-caption');
+    let captions = null;
+    try {
+      captions = JSON.parse(rail.dataset.stepperCaptions || 'null');
+    } catch (e) {
+      captions = null;
+    }
+
+    const activate = (i) => {
+      items.forEach((li, k) => {
+        const node = li.querySelector('.node');
+        node.setAttribute('aria-pressed', k === i ? 'true' : 'false');
+        li.classList.toggle('is-done', sequential && k < i);
+      });
+      const node = nodes[i];
+      rail.dataset.stepperValue = node.dataset.step || '';
+      if (captionEl && captions && captions[i]) captionEl.textContent = captions[i];
+      rail.dispatchEvent(
+        new CustomEvent('stepper:change', { detail: { id: node.dataset.step, index: i } })
+      );
+    };
+
+    nodes.forEach((node, i) => {
+      node.addEventListener('click', () => activate(i));
+    });
+
+    rail.addEventListener('stepper:set', (e) => {
+      const detail = e.detail || {};
+      const i = nodes.findIndex((n) => n.dataset.step === detail.id);
+      if (i > -1) activate(i);
+    });
+
+    // Sync when the page set data-stepper-value before this script bound.
+    const preset = rail.dataset.stepperValue;
+    if (preset) {
+      const current = nodes.findIndex((n) => n.getAttribute('aria-pressed') === 'true');
+      const i = nodes.findIndex((n) => n.dataset.step === preset);
+      if (i > -1 && i !== current) activate(i);
+    }
+  });
+</script>
+
+<style>
+  .rail {
+    list-style: none;
+    position: relative;
+    display: flex;
+    margin: 0;
+    padding: 0;
+  }
+
+  .rail::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: calc(100% / (2 * var(--rail-n)));
+    right: calc(100% / (2 * var(--rail-n)));
+    height: 2px;
+    background: var(--rule);
+  }
+
+  .rail li {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+  }
+
+  .node {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 0;
+    background: none;
+    border: 0;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .node .sq {
+    width: 14px;
+    height: 14px;
+    background: var(--bg-surface);
+    box-shadow: inset 0 0 0 2px var(--faint);
+    transition:
+      box-shadow var(--dur-fast) var(--ease-out),
+      background var(--dur-fast) var(--ease-out);
+  }
+
+  .rail li.is-done .node .sq {
+    background: var(--ink);
+    box-shadow: inset 0 0 0 2px var(--ink);
+  }
+
+  .node[aria-pressed='true'] .sq {
+    background: var(--signal);
+    box-shadow: inset 0 0 0 2px var(--signal);
+  }
+
+  .node .node-lbl {
+    font-size: var(--type-small);
+    color: var(--mute);
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .node:hover .node-lbl {
+    color: var(--ink);
+  }
+
+  .node[aria-pressed='true'] .node-lbl {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .node:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 3px;
+  }
+
+  .step-caption {
+    margin: 16px 0 0;
+    font-size: var(--type-body);
+    color: var(--ink);
+    max-width: 70ch;
+    min-height: 3.1em;
+  }
+
+  @media (max-width: 640px) {
+    .step-caption {
+      min-height: 6.2em;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .node .sq,
+    .node .node-lbl {
+      transition: none;
+    }
+  }
+</style>

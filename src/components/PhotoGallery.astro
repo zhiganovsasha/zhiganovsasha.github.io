@@ -212,8 +212,7 @@ const jsonLdPayload = includeJsonLd
 </dialog>
 
 <script>
-  import PhotoSwipeLightbox from '../vendor/photoswipe/photoswipe-lightbox.esm.js';
-  import PhotoSwipe from '../vendor/photoswipe/photoswipe.esm.js';
+  import { initPhotoSwipeGallery } from './nav/photoswipe-init';
 
   function initPhotoGalleries() {
     // 1. Inquiry dialog controller
@@ -363,9 +362,9 @@ const jsonLdPayload = includeJsonLd
 
     // 3. PhotoSwipe Lightbox
     const galleries = document.querySelectorAll<HTMLElement>('[data-pswp-gallery]');
+    // The data-pswp-bound guard lives in initPhotoSwipeGallery (one owner).
     galleries.forEach((galleryEl) => {
       if (galleryEl.hasAttribute('data-pswp-bound')) return;
-      galleryEl.setAttribute('data-pswp-bound', 'true');
 
       let activeTriggerLink: HTMLElement | null = null;
 
@@ -375,21 +374,10 @@ const jsonLdPayload = includeJsonLd
         });
       });
 
-      const lightbox = new PhotoSwipeLightbox({
-        gallery: galleryEl,
+      const lightbox = initPhotoSwipeGallery(galleryEl, {
         children: 'a.photo-link',
-        pswpModule: PhotoSwipe,
-        bgOpacity: 0.96,
-        paddingFn: (viewportSize: { x: number; y: number }) => ({
-          top: viewportSize.x < 640 ? 56 : 64,
-          bottom: viewportSize.x < 640 ? 116 : 96,
-          left: viewportSize.x < 640 ? 12 : 40,
-          right: viewportSize.x < 640 ? 12 : 40,
-        }),
-        returnFocus: true,
-      });
-
-      lightbox.on('uiRegister', () => {
+        bottomPadding: { mobile: 116, desktop: 96 },
+        registerUI: (lightbox) => {
         lightbox.pswp.ui.registerElement({
           name: 'az-photo-bar',
           order: 9,
@@ -451,15 +439,14 @@ const jsonLdPayload = includeJsonLd
             renderBar();
           },
         });
+        },
       });
 
-      lightbox.on('destroy', () => {
+      lightbox?.on('destroy', () => {
         if (activeTriggerLink) {
           activeTriggerLink.focus();
         }
       });
-
-      lightbox.init();
     });
   }
 

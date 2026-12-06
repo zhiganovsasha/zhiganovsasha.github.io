@@ -1,5 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import BackLink from '../../../components/nav/BackLink.astro';
 ---
 
 <Base
@@ -10,9 +11,7 @@ import Base from '../../../layouts/Base.astro';
   <header class="page-head">
     <div class="wrap">
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a class="back" href="/art/photography">
-          <span aria-hidden="true">←</span> Back to Photography
-        </a>
+        <BackLink href="/art/photography" label="Back to Photography" />
       </nav>
       <h1 class="display rainbow-gradient">Prints &amp; Licensing</h1>
       <p class="lede page-lede">
@@ -134,27 +133,8 @@ import Base from '../../../layouts/Base.astro';
     background: var(--bg-surface);
   }
 
-  .back {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 44px;
-    padding-block: 4px;
-    font-size: var(--type-small);
-    color: var(--mute);
-    text-decoration: none;
+  .breadcrumb {
     margin-bottom: 20px;
-    transition:
-      color var(--dur-fast) var(--ease-out),
-      transform var(--dur-fast) var(--ease-out);
-  }
-
-  .back:hover {
-    color: var(--signal);
-  }
-
-  .back:active {
-    transform: translateX(-2px);
   }
 
   .page-head h1 {

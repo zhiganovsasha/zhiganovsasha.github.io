@@ -1,5 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
+import BackLink from '../../components/nav/BackLink.astro';
+import Tabs from '../../components/nav/Tabs.astro';
+import Carousel from '../../components/nav/Carousel.astro';
 import worksData from '../../data/shum-works.json';
 import '../../vendor/photoswipe/photoswipe.css';
 
@@ -108,7 +111,7 @@ const jsonLd = {
   />
 
   <nav class="breadcrumb wrap" aria-label="Breadcrumb">
-    <a href="/art" class="back">← Back to Art</a>
+    <BackLink href="/art" label="Back to Art" />
   </nav>
 
   <!-- Hero + Studio Facts in a single unified opening band -->
@@ -235,30 +238,22 @@ const jsonLd = {
 
                     <!-- Media Mode Tabs & Thumbnail Contact Sheet -->
                     <div class="media-switcher" data-media-switcher={work.slug}>
-                      <div class="switcher-tabs" role="tablist" aria-label={`Media view for ${work.title}`}>
-                        <button
-                          type="button"
-                          role="tab"
-                          aria-selected="true"
-                          class="switcher-tab is-active"
-                          data-switch-mode="photos"
-                        >
-                          Photos
-                        </button>
-                        {
-                          work.videoId && work.videoPoster && (
-                            <button
-                              type="button"
-                              role="tab"
-                              aria-selected="false"
-                              class="switcher-tab"
-                              data-switch-mode="video"
-                            >
-                              Video documentation
-                            </button>
-                          )
-                        }
-                      </div>
+                      <Tabs
+                        id={`media-tabs-${work.slug}`}
+                        label={`Media view for ${work.title}`}
+                        tabs={[
+                          { id: 'photos', label: 'Photos', controls: `${work.slug}-photos-panel` },
+                          ...(work.videoId && work.videoPoster
+                            ? [
+                                {
+                                  id: 'video',
+                                  label: 'Video documentation',
+                                  controls: `${work.slug}-video-panel`,
+                                },
+                              ]
+                            : []),
+                        ]}
+                      />
 
                       <div class="thumb-strip" data-thumb-strip>
                         {
@@ -291,15 +286,23 @@ const jsonLd = {
                     <!-- Photo Stage -->
                     <div
                       class="stage-photos is-active"
+                      id={`${work.slug}-photos-panel`}
                       data-stage-photos
                       data-pswp-gallery={work.slug}
                     >
+                      <Carousel
+                        id={`${work.slug}-frames`}
+                        label={`${work.title} frames (use left and right arrow keys to navigate)`}
+                        total={work.frames.length}
+                        fade
+                      >
                       <div class="stage-viewport">
                         {
                           work.frames.map((frame, fIdx) => (
                             <div
                               class={`stage-slide ${fIdx === 0 ? 'is-active' : ''}`}
-                              data-slide-index={fIdx}
+                              data-slide
+                              aria-label={`Frame ${fIdx + 1} of ${work.frames.length}: ${work.title}`}
                               aria-hidden={fIdx === 0 ? 'false' : 'true'}
                             >
                               <a
@@ -327,43 +330,27 @@ const jsonLd = {
                         }
                       </div>
 
-                      <div class="stage-toolbar">
-                        <div class="stage-nav">
-                          <button
-                            type="button"
-                            class="stage-btn"
-                            aria-label={`Previous image in ${work.title}`}
-                            data-stage-prev
-                          >
-                            ←
-                          </button>
-                          <span class="stage-counter" aria-live="polite">
-                            <span data-counter-current>1</span> / {work.frames.length}
-                          </span>
-                          <button
-                            type="button"
-                            class="stage-btn"
-                            aria-label={`Next image in ${work.title}`}
-                            data-stage-next
-                          >
-                            →
-                          </button>
-                        </div>
                         <a
                           href={work.url}
                           target="_blank"
                           rel="noopener"
                           class="stage-ext-link"
+                          slot="nav-extra"
                         >
                           View on studio-shum.art <span aria-hidden="true">↗</span>
                         </a>
-                      </div>
+                      </Carousel>
                     </div>
 
                     <!-- Video Stage (swaps into the same 16:9 slot) -->
                     {
                       work.videoId && work.videoPoster && (
-                        <div class="stage-video" data-stage-video hidden>
+                        <div
+                          class="stage-video"
+                          id={`${work.slug}-video-panel`}
+                          data-stage-video
+                          hidden
+                        >
                           <div
                             class="video-facade"
                             data-video-facade
@@ -455,31 +442,16 @@ const jsonLd = {
 </Base>
 
 <script>
-  import PhotoSwipeLightbox from '../../vendor/photoswipe/photoswipe-lightbox.esm.js';
-  import PhotoSwipe from '../../vendor/photoswipe/photoswipe.esm.js';
+  import { initPhotoSwipeGallery } from '../../components/nav/photoswipe-init';
 
   function initShumPage() {
-    // 1. PhotoSwipe Lightbox
+    // 1. PhotoSwipe Lightbox (shared init; the caption bar stays page-owned)
     const pswpGalleries = document.querySelectorAll<HTMLElement>('[data-pswp-gallery]');
     pswpGalleries.forEach((galleryEl) => {
-      if (galleryEl.hasAttribute('data-pswp-bound')) return;
-      galleryEl.setAttribute('data-pswp-bound', 'true');
-
-      const lightbox = new PhotoSwipeLightbox({
-        gallery: galleryEl,
+      initPhotoSwipeGallery(galleryEl, {
         children: 'a.stage-image-link',
-        pswpModule: PhotoSwipe,
-        bgOpacity: 0.96,
-        paddingFn: (viewportSize: { x: number; y: number }) => ({
-          top: viewportSize.x < 640 ? 56 : 64,
-          bottom: viewportSize.x < 640 ? 72 : 80,
-          left: viewportSize.x < 640 ? 12 : 40,
-          right: viewportSize.x < 640 ? 12 : 40,
-        }),
-        returnFocus: true,
-      });
-
-      lightbox.on('uiRegister', () => {
+        bottomPadding: { mobile: 72, desktop: 80 },
+        registerUI: (lightbox) => {
         lightbox.pswp.ui.registerElement({
           name: 'shum-caption-bar',
           order: 9,
@@ -510,79 +482,47 @@ const jsonLd = {
             updateCaption();
           },
         });
+        },
       });
-
-      lightbox.init();
     });
 
-    // 2. Per-Work Unified Stage Controller (Photos + Thumbnails + Video Tab)
+    // 2. Per-Work Stage Controller (thumbnail and tab sync; the stage
+    // arrows, counter, keyboard and swipe live in the Carousel component)
     const workCards = document.querySelectorAll<HTMLElement>('[data-work-card]');
     workCards.forEach((card) => {
       if (card.hasAttribute('data-dossier-bound')) return;
       card.setAttribute('data-dossier-bound', 'true');
 
-      const slides = card.querySelectorAll<HTMLElement>('.stage-slide');
+      const carouselEl = card.querySelector<HTMLElement>('[data-carousel]');
       const thumbs = card.querySelectorAll<HTMLButtonElement>('[data-thumb-index]');
-      const counterCurrent = card.querySelector<HTMLElement>('[data-counter-current]');
-      const prevBtn = card.querySelector<HTMLButtonElement>('[data-stage-prev]');
-      const nextBtn = card.querySelector<HTMLButtonElement>('[data-stage-next]');
-
-      const modeTabs = card.querySelectorAll<HTMLButtonElement>('[data-switch-mode]');
-      const photoStage = card.querySelector<HTMLElement>('[data-stage-photos]');
-      const videoStage = card.querySelector<HTMLElement>('[data-stage-video]');
+      const tabsList = card.querySelector<HTMLElement>('[data-tabs]');
       const thumbStrip = card.querySelector<HTMLElement>('[data-thumb-strip]');
 
-      let currentIndex = 0;
-      const total = slides.length;
-
-      const setSlide = (idx: number) => {
-        currentIndex = (idx + total) % total;
-        slides.forEach((s, i) => {
-          const active = i === currentIndex;
-          s.classList.toggle('is-active', active);
-          s.setAttribute('aria-hidden', active ? 'false' : 'true');
-        });
+      const syncThumbs = (index: number) => {
         thumbs.forEach((t, i) => {
-          const active = i === currentIndex;
+          const active = i === index;
           t.classList.toggle('is-active', active);
           t.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
-        if (counterCurrent) {
-          counterCurrent.textContent = String(currentIndex + 1);
-        }
       };
 
-      const setMode = (mode: string) => {
-        modeTabs.forEach((tab) => {
-          const active = tab.getAttribute('data-switch-mode') === mode;
-          tab.classList.toggle('is-active', active);
-          tab.setAttribute('aria-selected', active ? 'true' : 'false');
-        });
-        if (mode === 'video' && videoStage) {
-          if (photoStage) photoStage.hidden = true;
-          videoStage.hidden = false;
-          if (thumbStrip) thumbStrip.classList.add('is-dimmed');
-        } else {
-          if (photoStage) photoStage.hidden = false;
-          if (videoStage) videoStage.hidden = true;
-          if (thumbStrip) thumbStrip.classList.remove('is-dimmed');
-        }
-      };
+      carouselEl?.addEventListener('carousel:change', (e) => {
+        syncThumbs(Number((e as CustomEvent).detail?.index));
+      });
 
-      prevBtn?.addEventListener('click', () => setSlide(currentIndex - 1));
-      nextBtn?.addEventListener('click', () => setSlide(currentIndex + 1));
+      tabsList?.addEventListener('tabs:change', (e) => {
+        const mode = (e as CustomEvent).detail?.id;
+        if (thumbStrip) thumbStrip.classList.toggle('is-dimmed', mode === 'video');
+      });
 
       thumbs.forEach((thumb, idx) => {
         thumb.addEventListener('click', () => {
-          setMode('photos');
-          setSlide(idx);
-        });
-      });
-
-      modeTabs.forEach((tab) => {
-        tab.addEventListener('click', () => {
-          const mode = tab.getAttribute('data-switch-mode') || 'photos';
-          setMode(mode);
+          tabsList?.dispatchEvent(
+            new CustomEvent('tabs:set', { detail: { id: 'photos' } })
+          );
+          carouselEl?.dispatchEvent(
+            new CustomEvent('carousel:set', { detail: { index: idx } })
+          );
         });
       });
     });
@@ -657,21 +597,6 @@ const jsonLd = {
   .breadcrumb {
     padding-top: clamp(20px, 3vw, 32px);
     padding-bottom: 0;
-  }
-
-  .back {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: var(--type-small);
-    font-weight: 550;
-    color: var(--mute);
-    text-decoration: none;
-    transition: color var(--dur-fast) var(--ease-out);
-  }
-
-  .back:hover {
-    color: var(--signal);
   }
 
   /* ---------- UNIFIED HERO + FACTS ---------- */
@@ -961,37 +886,6 @@ const jsonLd = {
     padding: 12px;
   }
 
-  .switcher-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .switcher-tab {
-    flex: 1 1 auto;
-    min-height: 44px;
-    padding: 8px 12px;
-    background: var(--bg-surface);
-    color: var(--ink);
-    font-size: var(--type-small);
-    font-weight: 600;
-    cursor: pointer;
-    text-align: center;
-    transition:
-      background var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out);
-  }
-
-  .switcher-tab:hover {
-    background: var(--signal-soft);
-    color: var(--signal);
-  }
-
-  .switcher-tab.is-active {
-    background: var(--ink);
-    color: #ffffff;
-  }
-
   .thumb-strip {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1090,52 +984,6 @@ const jsonLd = {
     object-fit: contain;
   }
 
-  .stage-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 10px 14px;
-    background: var(--bg-sunken);
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  .stage-nav {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .stage-btn {
-    background: var(--bg-surface);
-    color: var(--ink);
-    width: 44px;
-    height: 44px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    font-size: var(--type-body);
-    font-weight: 600;
-    transition:
-      background var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out);
-  }
-
-  .stage-btn:hover {
-    background: var(--signal);
-    color: #ffffff;
-  }
-
-  .stage-counter {
-    font-size: var(--type-small);
-    font-weight: 600;
-    color: var(--mute);
-    font-variant-numeric: tabular-nums;
-    min-width: 48px;
-    text-align: center;
-  }
-
   .stage-ext-link {
     background: var(--bg-surface);
     color: var(--ink);
@@ -1144,6 +992,7 @@ const jsonLd = {
     padding: 10px 16px;
     min-height: 44px;
     text-decoration: none;
+    margin-inline-start: auto;
     display: inline-flex;
     align-items: center;
     gap: 6px;

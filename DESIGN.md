@@ -158,6 +158,7 @@ Rainbow spectrum gradients are a distinctive signature element of the site, but 
 2. **Case Study Titles**: Case studies in `/development/*` with `rainbowTitle: true`.
 3. **Art Section Headings**: All `h1` headings across the `/art/*` section (including the Art hub `/art`, Photography catalog `/art/photography`, individual photo collections `/art/photography/*`, and Licensing `/art/photography/licensing`) must feature the signature rainbow gradient (`var(--grad-spectrum)`).
 4. **Header Brand & Navigation Hover**: Dual-layer cross-fade on brand name and navigation items upon pointer hover.
+5. **Reading Progress Bar**: The fixed scroll-progress bar at the top of blog article pages (`/blog/*`) and development case study pages (`/development/*`) is filled with `var(--grad-spectrum)` and animated with the existing `rainbow-shimmer` keyframes. The randomizer script gives each page load a different palette.
 
 ### Prohibited Placements
 - Never apply rainbow gradients or rainbow borders to project cards, direction cards, or backgrounds in "What Would You Like to Explore?". Keep cards crisp, clean white surfaces.
@@ -186,3 +187,124 @@ Coding agents must actively avoid the following generic AI tropes:
 6. **Arrow Direction & Placement**:
    - External/page navigation arrows must point north-east: use `↗` (U+2197), not `→`. Back links use left arrow `←`.
    - Do not append `↗` to project/section headings (`h2`, `h3`) even when the heading is a link — keep `↗` for explicit action buttons and standalone link rows.
+
+---
+
+## 9. Blog Article Header Standard
+
+Owner decision approved 2026-12-05 after local review of header variants. Applies to blog article pages (`/blog/*`) only; other sections are unaffected.
+
+### Header Composition
+- **Title**: `h1` set on the `--type-heading` step (`clamp(32px, 3.6vw, 48px)`), font-weight 680, `letter-spacing: -0.02em`, `line-height: 1.18`, `max-width: 26ch`, balanced wrapping. The `--type-display` step is not used for blog article titles.
+- **Meta**: one quiet small-type line (author, format, date, reading time) with `/` separators; the copy-link control is a text-style button (`color: var(--mute)`, no fill), not the grey ghost button.
+- **Hero padding**: `clamp(40px, 6vw, 72px) clamp(32px, 4vw, 48px)`.
+
+### Living Equalizer Strip (Blog-Only Motion Exception)
+- On blog articles whose subject is sound or music, a continuously animated equalizer strip (`.eq-live`, ~24px tall, bar width 4px, gap 4px) may sit directly under the `h1`.
+- Bars: neutral `rgba(11, 11, 11, 0.15)` with every 7th bar in muted crimson `rgba(150, 0, 24, 0.35)`; heights, durations, and delays are randomized per bar via JS on page load; the animation loops indefinitely (`alternate`).
+- It is decorative (aria-hidden), never conveys information, and must not appear on non-blog pages.
+- Under `prefers-reduced-motion: reduce` the strip renders statically (no animation, settled heights).
+- Intensity must stay low: the strip reads as a quiet signature of the page, not a focal element.
+---
+
+## 10. Blog Hub Ledger Standard
+
+Owner decision approved 2026-12-05 after local review of three variants
+(`scratch/blog-hub-variants.html`). Applies to the blog hub page (`/blog`)
+only; other sections are unaffected.
+
+### Composition
+- The hub is a **ledger** (registry of records), not a magazine stream: posts
+  are rendered as dense rows without resting images.
+- **Row anatomy** (`.ledger-row`, the whole row is one link): date
+  (`time`, tabular numerals), format (Эссе/Заметка), title (`h2`,
+  `--type-lead`, weight 640), topics, reading time. One `1px` hairline
+  (`--rule`) between rows is permitted because the ledger is an actual data
+  table (exception to the no-hairline rule).
+- **Preview rail** (desktop only, `>= 901px`): a sticky panel
+  (`grid-column: 9 / 13`, `top: calc(var(--header-height, 64px) + 24px)`)
+  that swaps on row hover/focus. Posts with a cover show the `16:9` image;
+  posts without one show a typographic block (title set on `--type-heading`,
+  weight 680, on `--bg-sunken`). The rail duplicates row content and is
+  `aria-hidden`. On mobile (`<= 900px`) it is hidden; rows collapse to a
+  stacked grid (date + format on one line, then title, then reading time).
+- **Filters**: topic tabs as on the previous design (text style, crimson
+  underline for active, counts, `?topic=` URL param, aria-live status).
+
+
+---
+
+## 11. Navigation Standard
+
+Owner decision approved 2026-12-06 after the navigation audit (21 mechanisms,
+14 patterns, duplicate implementations across pages). Three components remain
+deferred with unapproved designs — **SectionNav**, **FilterTabs** (blog topic
+filter), and the unified **Accordion** — and are listed in `docs/TODO.md`;
+their current looks must not change until each design is separately approved.
+
+### Arrow Grammar
+- `↗` — navigation to another page or an external resource. Only on explicit
+  actions and standalone link rows; never appended to `h2`/`h3` headings
+  (see §8.6).
+- `↓` — jump to an anchor on the same page.
+- `←` — back one level up (BackLink).
+- `←`/`→` as glyphs appear only inside carousel/stepper controls, with
+  "Previous / Next" wording in `aria-label`. Flow arrows inside diagrams and
+  prose (`→` as aria-hidden process notation) are content, not navigation,
+  and are not affected by this rule.
+- Interactive interface mocks marked `data-ui` keep their own conventions and
+  are exempt from this grammar.
+
+### Canonical Components (`src/components/nav/`)
+1. **BackLink** (`BackLink.astro`) — the only "Back to …" pattern: inline
+   link, arrow `←`, `--type-small`, color `--mute`, minimum touch height
+   `44px`; hover shifts to `--signal`, press nudges 2px left. Replaces the
+   four copied back links in `CaseStudy.astro`, `art/photography/*`, and
+   `art/shum.astro`.
+2. **Tabs** (`Tabs.astro`) — real tabs: `role="tablist"`/`role="tab"`,
+   roving tabindex, `ArrowLeft`/`ArrowRight` move focus, `Home`/`End`
+   jump to the ends, panels toggle via `hidden`. Visual: equal-width cell
+   switcher; a `1px --rule` seam between cells (permitted as part of the
+   approved control); hover cell `--bg-sunken`; active cell inverted (ink
+   fill, white text) with a `3px` `var(--grad-spectrum)` bottom edge,
+   related to the reading progress bar. Replaces `switcher-tabs` in
+   `art/shum.astro`.
+3. **Stepper** (`Stepper.astro`) — a rail with square 14px nodes for
+   sequential stages: past steps filled ink, current step `--signal`,
+   labels under the nodes (`--type-small`), caption under the rail with
+   `aria-live="polite"`. Replaces the sequential step-button sets (SHUM
+   Brain, StudioShum). The two non-sequential BlobTracker pickers (overlay
+   style, Source/Result comparison) became Tabs instead: they pick a mode,
+   not a step, so there is no past to fill.
+4. **Carousel** (`Carousel.astro`) — one carousel: `←`/`→` arrow buttons
+   in 44px cells (hover ink→`--signal` fill), counter `1 / N` in tabular
+   numerals, keyboard arrows, swipe, `aria-live` status, "next" disabled on
+   the last slide. Replaces the three "prev/next" implementations (AI Video
+   Production carousel, SHUM scene slider, assistant stage-track). The SHUM
+   scene slider therefore no longer wraps around. With `fade` the component
+   toggles `is-active`, `aria-hidden` and `inert` so pages can crossfade
+   slides. The assistant lifecycle keeps its numbered stage grid as a
+   page-owned selector synced through `carousel:change`.
+5. **Lightbox** (`src/components/nav/photoswipe-init.ts`) — one shared
+   PhotoSwipe initialization module used by `PhotoGallery` and
+   `art/shum.astro`; the az-photo-bar and shum-caption-bar UIs stay with
+   their pages; no separate "Fullscreen" buttons (§6).
+6. **ReadingProgress** (`ReadingProgress.astro`) — one shared bar and
+   script instead of three copies (CaseStudy + both blog posts). The rainbow
+   fill follows §7 and is not altered by this standard.
+7. **CopyLink** (`CopyLink.astro`) — the post permalink copy control as a
+   text-style button (`color: var(--mute)`, no fill) per §9, one component
+   for both blog posts.
+
+### Nav Rows
+ExploreIndex rows and Art catalog "direction" rows share one markup: label
+left, `↗` right, the arrow translates 3px up-right and turns `--signal`
+on hover.
+
+### Prohibitions Carried by This Standard
+- No new "tab-like" button rows: anything that switches content is either a
+  Tabs component or a Stepper, not a bespoke copy.
+- No second copy of the reading-progress, back-link, copy-link, or
+  PhotoSwipe-init code; extend the canonical component instead.
+- SectionNav, FilterTabs, and Accordion redesigns stay frozen until their
+  TODO items are approved (see `docs/TODO.md`).

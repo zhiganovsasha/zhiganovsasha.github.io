@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import Stepper from './nav/Stepper.astro';
 import siteScreenshot from '../assets/studio-shum-cover.jpg';
 import homeHero from '../assets/studio-shum-home-hero.webp';
 import teamImage from '../assets/studio-shum-team.webp';
@@ -202,12 +203,12 @@ const stack = [
       </p>
     </div>
     <figure class="lead-explorer" data-lead-explorer data-enhanced="false">
-      <div class="lead-controls" role="group" aria-label="Explore the enquiry path" hidden>
-        {leadStages.map((stage, index) => (
-          <button type="button" data-lead-step={index} aria-pressed={index === 0 ? 'true' : 'false'}>
-            {stage.name}
-          </button>
-        ))}
+      <div class="lead-controls" hidden>
+        <Stepper
+          id="studio-lead-steps"
+          label="Explore the enquiry path"
+          steps={leadStages.map((stage, index) => ({ id: String(index + 1), label: stage.name }))}
+        />
       </div>
       <div class="lead-details" aria-live="polite" aria-atomic="true">
         {leadStages.map((stage, index) => (
@@ -343,22 +344,21 @@ const stack = [
 <script>
   document.querySelectorAll<HTMLElement>('[data-lead-explorer]').forEach((explorer) => {
     const controls = explorer.querySelector<HTMLElement>('.lead-controls');
-    const buttons = Array.from(explorer.querySelectorAll<HTMLButtonElement>('[data-lead-step]'));
+    const rail = explorer.querySelector<HTMLElement>('[data-stepper]');
     const panels = Array.from(explorer.querySelectorAll<HTMLElement>('[data-lead-panel]'));
-    if (!controls || buttons.length === 0 || panels.length === 0) return;
+    if (!controls || !rail || panels.length === 0) return;
 
     const showStage = (index: number) => {
-      buttons.forEach((button, buttonIndex) => {
-        button.setAttribute('aria-pressed', String(buttonIndex === index));
-      });
       panels.forEach((panel, panelIndex) => {
         panel.hidden = panelIndex !== index;
       });
     };
 
+    rail.addEventListener('stepper:change', (e) => {
+      showStage(Number((e as CustomEvent).detail.index));
+    });
     explorer.dataset.enhanced = 'true';
     controls.hidden = false;
-    buttons.forEach((button, index) => button.addEventListener('click', () => showStage(index)));
     showStage(0);
   });
 
@@ -621,45 +621,8 @@ const stack = [
     background: var(--bg-surface);
   }
 
-  .lead-controls {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
-    padding: 6px;
-    background: var(--bg-sunken);
-  }
-
   .lead-controls[hidden] {
     display: none;
-  }
-
-  .lead-controls button {
-    min-height: 48px;
-    padding: 10px 14px;
-    border: 0;
-    border-radius: 0;
-    background: var(--bg-surface);
-    color: var(--ink);
-    font: inherit;
-    font-size: var(--type-small);
-    cursor: pointer;
-    transition:
-      transform 140ms var(--ease-out),
-      background-color var(--dur-fast) ease,
-      color var(--dur-fast) ease;
-  }
-
-  .lead-controls button:hover {
-    color: var(--signal);
-  }
-
-  .lead-controls button:active {
-    transform: scale(0.97);
-  }
-
-  .lead-controls button[aria-pressed='true'] {
-    background: var(--ink);
-    color: var(--paper);
   }
 
   .lead-details {
@@ -956,7 +919,6 @@ const stack = [
     .preserved-grid,
     .result-grid,
     .media-pair,
-    .lead-controls,
     .lead-details,
     .release-flow > div {
       grid-template-columns: minmax(0, 1fr);
@@ -971,9 +933,4 @@ const stack = [
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .lead-controls button {
-      transition: none;
-    }
-  }
 </style>

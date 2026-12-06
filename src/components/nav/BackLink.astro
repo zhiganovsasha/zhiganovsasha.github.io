@@ -1,0 +1,55 @@
+---
+// Canonical back link (DESIGN.md §11): arrow ←, quiet small type,
+// 44px touch height, hover → --signal, press nudges 2px left.
+// Positional spacing (margins) stays with the page, not the component.
+interface Props {
+  href: string;
+  label: string;
+  class?: string;
+}
+
+const { href, label, class: extra } = Astro.props;
+---
+
+<a class:list={['nav-back', extra]} href={href}>
+  <span aria-hidden="true">←</span>
+  {label}
+</a>
+
+<style>
+  .nav-back {
+    display: inline-flex;
+    width: fit-content;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding-block: 4px;
+    font-size: var(--type-small);
+    color: var(--mute);
+    text-decoration: none;
+    touch-action: manipulation;
+    transition:
+      color var(--dur-fast) var(--ease-out),
+      transform var(--dur-fast) var(--ease-out);
+  }
+
+  .nav-back:hover {
+    color: var(--signal);
+  }
+
+  .nav-back:active {
+    transform: translateX(-2px);
+  }
+
+  .nav-back:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-back {
+      transition: none;
+      transform: none;
+    }
+  }
+</style>

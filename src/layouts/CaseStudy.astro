@@ -1,5 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
+import BackLink from '../components/nav/BackLink.astro';
+import ReadingProgress from '../components/nav/ReadingProgress.astro';
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
@@ -18,12 +20,12 @@ const { title, role, pageTitle, rainbowTitle = true, clientLogo, clientName, cli
 
 <Base title={pageTitle} current="development">
   <article class="case">
+    <ReadingProgress container=".case" />
+
     <header class="case-head">
       <div class="wrap">
         <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a class="back" href="/development"
-            ><span aria-hidden="true">←</span> Back to AI Development</a
-          >
+          <BackLink href="/development" label="Back to AI Development" />
         </nav>
         <div class="case-title-row">
           <h1 class:list={['display', 'case-title', { 'rainbow-gradient': rainbowTitle }]}>{title}</h1>
@@ -63,36 +65,14 @@ const { title, role, pageTitle, rainbowTitle = true, clientLogo, clientName, cli
 </Base>
 
 <style>
+  .breadcrumb {
+    margin-bottom: 24px;
+  }
+
   .case-head {
     padding-block: clamp(40px, 6vw, 88px) clamp(32px, 4vw, 56px);
     background: var(--bg-surface);
   }
-
-  .back {
-    display: flex;
-    width: fit-content;
-    align-items: center;
-    gap: 6px;
-    min-height: 44px;
-    padding-block: 4px;
-    font-size: var(--type-small);
-    color: var(--mute);
-    text-decoration: none;
-    margin-bottom: 24px;
-    transition:
-      color var(--dur-fast) var(--ease-out),
-      transform var(--dur-fast) var(--ease-out);
-  }
-
-  .back:hover {
-    color: var(--signal);
-  }
-
-  .back:active {
-    transform: translateX(-2px);
-  }
-
-
 
   .case-title-row {
     display: flex;

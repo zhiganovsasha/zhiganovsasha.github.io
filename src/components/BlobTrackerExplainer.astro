@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import Tabs from './nav/Tabs.astro';
 import coverImage from '../assets/blob-tracker-cover.webp';
 import interfaceImage from '../assets/blob-tracker-interface.webp';
 
@@ -57,19 +58,27 @@ const stack = [
     <h2 id="blob-result-title">The same clip reveals the whole result.</h2>
     <p>One 8.4-second source runs before and after Blob Tracker. A single player keeps both versions in sync.</p>
     <figure class="comparison-player" data-comparison-player data-mobile-view="result">
-      <div class="video-view-switch" data-comparison-view-controls hidden role="group" aria-label="Video shown on small screens">
-        <button type="button" data-comparison-view="source" aria-pressed="false">Source</button>
-        <button type="button" data-comparison-view="result" aria-pressed="true">Result</button>
+      <div class="view-switch-slot" data-comparison-view-controls hidden>
+        <Tabs
+          id="blob-view-tabs"
+          label="Video shown on small screens"
+          panels={false}
+          tabs={[
+            { id: 'source', label: 'Source', controls: 'blob-pane-source' },
+            { id: 'result', label: 'Result', controls: 'blob-pane-result' },
+          ]}
+          active="result"
+        />
       </div>
       <div class="video-pair">
-        <div class="comparison-pane" data-pane="source">
+        <div class="comparison-pane" id="blob-pane-source" data-pane="source">
           <h3>Source footage</h3>
           <video controls muted playsinline preload="metadata" poster="/media/blob-tracker/blob-tracker-before-poster.webp" width="720" height="1280" tabindex="0" aria-label="Source footage. Press Enter or Space to play or pause both videos." data-comparison-video>
             <source src="/media/blob-tracker/blob-tracker-before.mp4" type="video/mp4" />
             Your browser does not support HTML video.
           </video>
         </div>
-        <div class="comparison-pane" data-pane="result">
+        <div class="comparison-pane" id="blob-pane-result" data-pane="result">
           <h3>Blob Tracker result</h3>
           <video controls muted playsinline preload="metadata" poster="/media/blob-tracker/blob-tracker-after-poster.webp" width="720" height="1280" tabindex="0" aria-label="Processed footage. Press Enter or Space to play or pause both videos." data-comparison-video>
             <source src="/media/blob-tracker/blob-tracker-after.mp4" type="video/mp4" />
@@ -126,10 +135,17 @@ const stack = [
         </div>
       </div>
       <div class="demo-controls" data-blob-controls hidden>
-        <div class="style-buttons" role="group" aria-label="Illustration overlay style">
-          <button type="button" data-blob-style="frame" aria-pressed="true">Frame</button>
-          <button type="button" data-blob-style="cross" aria-pressed="false">Cross</button>
-          <button type="button" data-blob-style="contour" aria-pressed="false">Contour</button>
+        <div class="style-tabs-slot">
+          <Tabs
+            id="blob-style-tabs"
+            label="Illustration overlay style"
+            panels={false}
+            tabs={[
+              { id: 'frame', label: 'Frame' },
+              { id: 'cross', label: 'Cross' },
+              { id: 'contour', label: 'Contour' },
+            ]}
+          />
         </div>
         <label class="connection-control"><input type="checkbox" data-blob-connections checked /> Connect centers</label>
       </div>
@@ -288,14 +304,14 @@ const stack = [
     const videos = Array.from(player.querySelectorAll<HTMLVideoElement>('[data-comparison-video]'));
     const controls = player.querySelector<HTMLElement>('[data-comparison-controls]');
     const viewControls = player.querySelector<HTMLElement>('[data-comparison-view-controls]');
-    const viewButtons = Array.from(player.querySelectorAll<HTMLButtonElement>('[data-comparison-view]'));
+    const viewTabs = player.querySelector<HTMLElement>('[data-tabs]');
     const toggle = player.querySelector<HTMLButtonElement>('[data-comparison-toggle]');
     const sound = player.querySelector<HTMLButtonElement>('[data-comparison-sound]');
     const scrubber = player.querySelector<HTMLInputElement>('[data-comparison-scrubber]');
     const time = player.querySelector<HTMLOutputElement>('[data-comparison-time]');
     const primary = videos[0];
     const result = videos[1];
-    if (!primary || !result || videos.length !== 2 || !controls || !viewControls || !toggle || !sound || !scrubber || !time) return;
+    if (!primary || !result || videos.length !== 2 || !controls || !viewControls || !viewTabs || !toggle || !sound || !scrubber || !time) return;
 
     videos.forEach((video) => { video.controls = false; video.muted = true; });
     controls.hidden = false;
@@ -340,12 +356,8 @@ const stack = [
       sound.setAttribute('aria-pressed', String(soundOn));
       sound.textContent = soundOn ? 'Turn sound off' : 'Turn sound on';
     });
-    viewButtons.forEach((button) => {
-      button.addEventListener('click', () => {
-        const view = button.dataset.comparisonView === 'source' ? 'source' : 'result';
-        player.dataset.mobileView = view;
-        viewButtons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
-      });
+    viewTabs.addEventListener('tabs:change', (e) => {
+      player.dataset.mobileView = (e as CustomEvent).detail.id === 'source' ? 'source' : 'result';
     });
     scrubber.addEventListener('input', () => {
       pauseBoth();
@@ -365,22 +377,30 @@ const stack = [
   document.querySelectorAll<HTMLElement>('.blob-demo').forEach((demo) => {
     const controls = demo.querySelector<HTMLElement>('[data-blob-controls]');
     if (!controls) return;
-    const buttons = Array.from(demo.querySelectorAll<HTMLButtonElement>('[data-blob-style]'));
+    const styleTabs = demo.querySelector<HTMLElement>('[data-tabs]');
     const validStyles = new Set(['frame', 'cross', 'contour']);
-    const showStyle = (style: string, updateUrl = false) => {
-      const validStyle = validStyles.has(style) ? style : 'frame';
-      demo.dataset.style = validStyle;
-      buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.blobStyle === validStyle)));
-      if (updateUrl && window.history?.replaceState) {
-        const url = new URL(window.location.href);
-        if (validStyle === 'frame') url.searchParams.delete('blobEffect');
-        else url.searchParams.set('blobEffect', validStyle);
-        window.history.replaceState(null, '', url.toString());
-      }
+    const showStyle = (style: string) => {
+      demo.dataset.style = validStyles.has(style) ? style : 'frame';
     };
     controls.hidden = false;
-    buttons.forEach((button) => button.addEventListener('click', () => showStyle(button.dataset.blobStyle || 'frame', true)));
-    showStyle(new URLSearchParams(window.location.search).get('blobEffect') || 'frame');
+    if (styleTabs) {
+      styleTabs.addEventListener('tabs:change', (e) => {
+        const style = String((e as CustomEvent).detail.id);
+        showStyle(style);
+        if (window.history?.replaceState) {
+          const url = new URL(window.location.href);
+          if (style === 'frame') url.searchParams.delete('blobEffect');
+          else url.searchParams.set('blobEffect', style);
+          window.history.replaceState(null, '', url.toString());
+        }
+      });
+    }
+    const initialStyle = new URLSearchParams(window.location.search).get('blobEffect') || 'frame';
+    showStyle(initialStyle);
+    if (styleTabs && initialStyle !== 'frame') {
+      styleTabs.dataset.tabsValue = initialStyle;
+      styleTabs.dispatchEvent(new CustomEvent('tabs:set', { detail: { id: initialStyle } }));
+    }
     demo.querySelector<HTMLInputElement>('[data-blob-connections]')?.addEventListener('change', (event) => {
       const input = event.currentTarget as HTMLInputElement;
       demo.classList.toggle('connections-off', !input.checked);
@@ -433,11 +453,10 @@ const stack = [
   .blob-explainer figcaption { padding: 16px 0 0; border: 0; background: transparent; max-width: 90ch; font-size: var(--type-small); color: var(--mute); }
   .result-section > p { margin-top: -8px; }
   .comparison-player { min-width: 0; }
-  .video-view-switch { display: none; width: 100%; max-width: 760px; margin-inline: auto; padding: 8px; background: var(--bg-sunken); }
-  .video-view-switch[hidden] { display: none; }
-  .video-view-switch button, .comparison-controls button, .style-buttons button { min-height: 44px; border: 0; border-radius: 0; background: var(--bg-surface); color: var(--ink); font: inherit; font-size: var(--type-small); cursor: pointer; transition: transform 140ms var(--ease-out), background-color var(--dur-fast) ease, color var(--dur-fast) ease; }
-  .video-view-switch button:active, .comparison-controls button:active, .style-buttons button:active { transform: scale(0.97); }
-  .video-view-switch button[aria-pressed='true'], .style-buttons button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+  .view-switch-slot { display: none; width: 100%; max-width: 760px; margin-inline: auto; }
+  .view-switch-slot[hidden] { display: none; }
+  .comparison-controls button { min-height: 44px; border: 0; border-radius: 0; background: var(--bg-surface); color: var(--ink); font: inherit; font-size: var(--type-small); cursor: pointer; transition: transform 140ms var(--ease-out), background-color var(--dur-fast) ease, color var(--dur-fast) ease; }
+  .comparison-controls button:active { transform: scale(0.97); }
   .video-pair { width: 100%; max-width: 760px; margin-inline: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px; background: var(--bg-sunken); }
   .comparison-pane { min-width: 0; background: var(--bg-surface); }
   .comparison-pane h3 { padding: 14px 16px; font-size: var(--type-body); }
@@ -472,9 +491,7 @@ const stack = [
   .connections-off .overlay-connections { opacity: 0; }
   .demo-controls { display: flex; justify-content: space-between; gap: 16px; align-items: center; padding-top: 16px; flex-wrap: wrap; }
   .demo-controls[hidden] { display: none; }
-  .style-buttons { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; background: var(--bg-sunken); }
-  .style-buttons button { padding: 10px 20px; }
-  .style-buttons button:hover, .video-view-switch button:hover { color: var(--signal); }
+  .style-tabs-slot { flex: 1 1 100%; }
   .connection-control { display: flex; gap: 8px; align-items: center; min-height: 44px; font-size: var(--type-small); cursor: pointer; }
   .connection-control input { accent-color: var(--signal); width: 18px; height: 18px; margin: 0; }
   .blob-nav { display: flex; flex-wrap: wrap; gap: 4px 24px; padding-block: 10px; margin-block: -40px -32px; position: sticky; top: 64px; z-index: 10; background: var(--bg-canvas); font-size: var(--type-small); }
@@ -583,7 +600,7 @@ const stack = [
     .blob-explainer section { gap: 24px; scroll-margin-top: 208px; }
     .blob-explainer h2 { max-width: none; }
     .blob-nav { gap: 0 16px; margin-block: -16px 0; top: 104px; }
-    .video-view-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    .view-switch-slot { display: block; }
     .video-pair { grid-template-columns: minmax(0, 1fr); }
     [data-mobile-view='source'] .comparison-pane[data-pane='result'], [data-mobile-view='result'] .comparison-pane[data-pane='source'] { display: none; }
     .comparison-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -597,7 +614,6 @@ const stack = [
     .export-flow { grid-template-columns: minmax(0, 1fr); }
     .export-verb { display: flex; gap: 12px; align-items: center; justify-content: center; }
     .export-verb span { transform: rotate(90deg); }
-    .style-buttons button { padding-inline: 16px; }
     .implementation-notes { padding-inline: 20px; }
   }
 

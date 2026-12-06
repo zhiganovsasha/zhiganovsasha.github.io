@@ -1,5 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
+import BackLink from '../../components/nav/BackLink.astro';
+import CopyLink from '../../components/nav/CopyLink.astro';
+import ReadingProgress from '../../components/nav/ReadingProgress.astro';
 import { Image } from 'astro:assets';
 import projectionCover from '../../assets/projection-mapping-cover.webp';
 ---
@@ -11,48 +14,32 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
   lang="ru"
 >
   <article class="essay-article">
+    <ReadingProgress container=".essay-article" />
+
     <header class="essay-hero">
       <div class="wrap">
-        <a class="back-link" href="/blog">
-          <span aria-hidden="true">←</span> К списку материалов
-        </a>
+        <div class="back-row">
+          <BackLink href="/blog" label="К списку материалов" />
+        </div>
 
-        <h1 class="display essay-headline">
-          Проекционный мэппинг: от иллюзий Диснейленда до фасадов и продакшен-ошибок
-        </h1>
+        <div class="hero-grid">
+          <h1 class="essay-headline">
+            Проекционный мэппинг: от иллюзий Диснейленда до фасадов и продакшен-ошибок
+          </h1>
 
-        <div class="article-meta-row">
-          <div class="meta-pills">
-            <span class="meta-item author" translate="no">Александр Жиганов</span>
-            <span class="meta-sep" aria-hidden="true">/</span>
-            <span class="meta-item format">Эссе</span>
-            <span class="meta-sep" aria-hidden="true">/</span>
-            <time class="meta-item date" datetime="2026-11">Ноябрь 2026</time>
-            <span class="meta-sep" aria-hidden="true">/</span>
-            <span class="meta-item time">12&nbsp;минут чтения</span>
+          <div class="hero-rail">
+            <div class="meta-pills">
+              <span class="meta-item author" translate="no">Александр Жиганов</span>
+              <span class="meta-sep" aria-hidden="true">/</span>
+              <span class="meta-item format">Эссе</span>
+              <span class="meta-sep" aria-hidden="true">/</span>
+              <time class="meta-item date" datetime="2026-11">Ноябрь 2026</time>
+              <span class="meta-sep" aria-hidden="true">/</span>
+              <span class="meta-item time">12&nbsp;минут чтения</span>
+            </div>
+
+            <CopyLink ariaLabel="Скопировать ссылку на статью" />
           </div>
-
-          <button
-            type="button"
-            class="copy-link-btn"
-            id="copy-link-btn"
-            aria-label="Скопировать ссылку на статью"
-          >
-            <svg
-              class="copy-icon"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
-            >
-              <rect x="9" y="9" width="13" height="13"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-            <span class="copy-label" aria-live="polite">Скопировать ссылку</span>
-          </button>
         </div>
 
         <figure class="hero-cover">
@@ -89,6 +76,21 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
         </div>
       </aside>
 
+      <!-- Collapsible contents on narrow screens -->
+      <details class="toc-mobile">
+        <summary>Содержание</summary>
+        <nav class="toc-nav" aria-label="Содержание статьи">
+          <a href="#concept" class="toc-link is-active">Иллюзия вместо экрана</a>
+          <a href="#history" class="toc-link">От 1969 года к нашим дням</a>
+          <a href="#festivals" class="toc-link">Зачем фестивали брендам</a>
+          <a href="#types" class="toc-link">Пять типов мэппинга</a>
+          <a href="#tech" class="toc-link">Люмены, сканирование и маски</a>
+          <a href="#pipeline" class="toc-link">Пошаговый пайплайн</a>
+          <a href="#mistakes" class="toc-link">Девять ошибок на площадке</a>
+          <a href="#summary" class="toc-link">Резюме и чек-лист</a>
+        </nav>
+      </details>
+
       <!-- Main Prose Reading Stream -->
       <main class="essay-prose">
         <section id="concept" class="prose-section">
@@ -112,8 +114,11 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
           <div class="sunken-callout">
             <h3 class="callout-title">1997 год: Жан-Мишель Жарр на 850-летии Москвы</h3>
             <p>
-              Хрестоматийный масштабный прецедент: шоу «Кислород в Москве» у главного здания МГУ. Фасад шириной 400&nbsp;метров и высотой 250&nbsp;метров стал поверхностью для гигантского проекционного спектакля. Технические подрядчики тех лет формулировали это дословно: <em>«Фрагменты истории города проецировались на фасад 400×250&nbsp;м. Сейчас это называют мэппинг-шоу»</em>.
+              Хрестоматийный масштабный прецедент: шоу «Кислород в Москве» у главного здания МГУ. Фасад шириной 400&nbsp;метров и высотой 250&nbsp;метров стал поверхностью для гигантского проекционного спектакля. Технические подрядчики тех лет формулировали это дословно:
             </p>
+            <blockquote class="pull-quote">
+              «Фрагменты истории города проецировались на фасад 400×250&nbsp;м. Сейчас это называют мэппинг-шоу».
+            </blockquote>
           </div>
           <p>
             Даже сегодня, когда зрителя трудно удивить графикой, мэппинг не теряет актуальности. Открытие отреставрированного собора Нотр-Дам в Париже сопровождалось масштабным проекционным шоу под сет электронного музыканта, собрав миллионы просмотров по всему миру.
@@ -150,42 +155,54 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
             В зависимости от носителя и задачи технология делится на пять чётких категорий:
           </p>
 
-          <div class="type-block">
-            <h3>Архитектурный мэппинг</h3>
-            <p>
-              Классика жанра: фасады, башни, монументы. В Стамбуле на Галатской башне художники студии Cream использовали фактурный рельеф верхушки башни для привязки геометрических иллюзий, превратив гладкий ствол в динамическое полотно. В Москве в 2011 году студия Сила Света на фасаде Манежа сделала клип рэпера Влади с кинетической типографикой и артикуляцией. В Альметьевске проект «Нокта» объединил семь промышленных лазеров и проекцию на здание котельной, поверх уже существовавшего мурала.
-            </p>
-          </div>
+          <div class="types-list">
+            <div class="type-row">
+              <h3>Архитектурный мэппинг</h3>
+              <div class="type-copy">
+                <p>
+                  Классика жанра: фасады, башни, монументы. В Стамбуле на Галатской башне художники студии Cream использовали фактурный рельеф верхушки башни для привязки геометрических иллюзий, превратив гладкий ствол в динамическое полотно. В Москве в 2011 году студия Сила Света на фасаде Манежа сделала клип рэпера Влади с кинетической типографикой и артикуляцией. В Альметьевске проект «Нокта» объединил семь промышленных лазеров и проекцию на здание котельной, поверх уже существовавшего мурала.
+                </p>
+              </div>
+            </div>
 
-          <div class="type-block">
-            <h3>Сценический мэппинг</h3>
-            <p>
-              Проекция на подвижные сценические декорации, костюмы артистов или планшет сцены. Клип Willow «Sweater» — эталонный ранний пример тонкой работы со сценографией. На больших шоу (например, кубы 2,5&nbsp;м на концертах Димы Билана от Ракетамедиа или «Великаны Дагестана») мэппинг соединяет декорации с природным горным ландшафтом.
-            </p>
-          </div>
+            <div class="type-row">
+              <h3>Сценический мэппинг</h3>
+              <div class="type-copy">
+                <p>
+                  Проекция на подвижные сценические декорации, костюмы артистов или планшет сцены. Клип Willow «Sweater» — эталонный ранний пример тонкой работы со сценографией. На больших шоу (например, кубы 2,5&nbsp;м на концертах Димы Билана от Ракетамедиа или «Великаны Дагестана») мэппинг соединяет декорации с природным горным ландшафтом.
+                </p>
+              </div>
+            </div>
 
-          <div class="type-block">
-            <h3>Объектный мэппинг</h3>
-            <p>
-              Работа с малыми и средними физическими формами: автомобили на презентациях автобрендов, керамическая посуда, кроссовки и даже лицо человека. Это лучший способ подчеркнуть промышленный дизайн и аэродинамику объекта без перекраски и физического вмешательства.
-            </p>
-          </div>
+            <div class="type-row">
+              <h3>Объектный мэппинг</h3>
+              <div class="type-copy">
+                <p>
+                  Работа с малыми и средними физическими формами: автомобили на презентациях автобрендов, керамическая посуда, кроссовки и даже лицо человека. Это лучший способ подчеркнуть промышленный дизайн и аэродинамику объекта без перекраски и физического вмешательства.
+                </p>
+              </div>
+            </div>
 
-          <div class="type-block">
-            <h3>Интерьерный мэппинг</h3>
-            <p>
-              Преображение пространства без пыли и стройки. От гастротеатра «Красота» в Москве, где аудиовизуальное шоу синхронизировано со сменой подачи блюд, до прощальной вечеринки в клубе «Мутабор», где Сила Света установила 26&nbsp;проекторов и 10&nbsp;лазеров, проявив уважение к голым стенам культового пространства.
-            </p>
-          </div>
+            <div class="type-row">
+              <h3>Интерьерный мэппинг</h3>
+              <div class="type-copy">
+                <p>
+                  Преображение пространства без пыли и стройки. От гастротеатра «Красота» в Москве, где аудиовизуальное шоу синхронизировано со сменой подачи блюд, до прощальной вечеринки в клубе «Мутабор», где Сила Света установила 26&nbsp;проекторов и 10&nbsp;лазеров, проявив уважение к голым стенам культового пространства.
+                </p>
+              </div>
+            </div>
 
-          <div class="type-block">
-            <h3>Интерактивный мэппинг</h3>
-            <p>
-              Проекция, реагирующая на человека в реальном времени. Сам по себе проектор — пассивное устройство. Чтобы картинка ожила, к медиасерверу подключают датчики движения, камеры глубины (Azure Kinect, LiDAR) или физические контроллеры.
-            </p>
-            <p>
-              В нашем проекте для интерактивного квеста в средневековом замке (совместно со студией ВИЖУ) мы создавали механику поиска артефактов среди пауков: камера <span translate="no">Azure Kinect</span> отслеживала движения гостя, привязывала виртуальный источник света к его руке, и человек своим движением буквально «светил фонарём» в проекцию, разгоняя графику.
-            </p>
+            <div class="type-row">
+              <h3>Интерактивный мэппинг</h3>
+              <div class="type-copy">
+                <p>
+                  Проекция, реагирующая на человека в реальном времени. Сам по себе проектор — пассивное устройство. Чтобы картинка ожила, к медиасерверу подключают датчики движения, камеры глубины (Azure Kinect, LiDAR) или физические контроллеры.
+                </p>
+                <p>
+                  В нашем проекте для интерактивного квеста в средневековом замке (совместно со студией ВИЖУ) мы создавали механику поиска артефактов среди пауков: камера <span translate="no">Azure Kinect</span> отслеживала движения гостя, привязывала виртуальный источник света к его руке, и человек своим движением буквально «светил фонарём» в проекцию, разгоняя графику.
+                </p>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -301,37 +318,17 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
           <div class="nav-next-box">
             <span class="nav-label">Читать далее</span>
             <a class="nav-next-link" href="/blog/music-video-classification">
-              Классификация музыкальных видео <span aria-hidden="true">↗</span>
+              Классификация музыкальных видео&nbsp;<span aria-hidden="true">↗</span>
             </a>
           </div>
-          <a class="nav-return-link" href="/blog"><span aria-hidden="true">←</span> Ко всем материалам блога</a>
+          <BackLink href="/blog" label="Ко всем материалам блога" />
         </footer>
       </main>
     </div>
   </article>
 
   <script is:inline>
-    // Copy link handler
     (function () {
-      const copyBtn = document.getElementById('copy-link-btn');
-      if (copyBtn) {
-        copyBtn.addEventListener('click', async () => {
-          try {
-            await navigator.clipboard.writeText(window.location.href);
-            const label = copyBtn.querySelector('.copy-label');
-            const oldText = label ? label.textContent : '';
-            if (label) label.textContent = 'Скопировано!';
-            copyBtn.classList.add('is-copied');
-            setTimeout(() => {
-              if (label) label.textContent = oldText;
-              copyBtn.classList.remove('is-copied');
-            }, 2000);
-          } catch (e) {
-            console.error('Copy failed', e);
-          }
-        });
-      }
-
       // Scroll spy for TOC
       const tocLinks = Array.from(document.querySelectorAll('.toc-link'));
       const sections = Array.from(document.querySelectorAll('.prose-section'));
@@ -346,6 +343,11 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
                   const href = link.getAttribute('href');
                   const match = href === '#' + id;
                   link.classList.toggle('is-active', match);
+                  if (match) {
+                    link.setAttribute('aria-current', 'true');
+                  } else {
+                    link.removeAttribute('aria-current');
+                  }
                 });
               }
             });
@@ -367,41 +369,37 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
 
   .essay-hero {
     background: var(--bg-surface);
-    padding-block: clamp(40px, 7vw, 88px) clamp(36px, 5vw, 64px);
+    padding-block: clamp(40px, 6vw, 72px) clamp(32px, 4vw, 48px);
   }
 
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: var(--type-small);
-    color: var(--mute);
-    text-decoration: none;
+  .back-row {
     margin-bottom: 24px;
-    touch-action: manipulation;
-    transition: color var(--dur-fast) var(--ease-out);
   }
 
-  .back-link:hover {
-    color: var(--signal);
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    row-gap: clamp(20px, 3vw, 32px);
   }
 
   .essay-headline {
-    margin: 0 0 24px;
+    grid-column: 1;
+    margin: 0;
     max-width: 26ch;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
+    font-size: var(--type-heading);
+    font-weight: 680;
+    letter-spacing: -0.02em;
+    line-height: 1.18;
     text-wrap: balance;
   }
 
-  .article-meta-row {
+  .hero-rail {
+    grid-column: 1;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    padding-bottom: 24px;
-    margin-bottom: 32px;
+    gap: 16px 24px;
   }
 
   .meta-pills {
@@ -428,33 +426,8 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
     color: var(--rule-strong);
   }
 
-  .copy-link-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 16px;
-    font-family: inherit;
-    font-size: var(--type-small);
-    color: var(--ink);
-    background: var(--bg-sunken);
-    border: none;
-    cursor: pointer;
-    border-radius: 0;
-    touch-action: manipulation;
-    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
-  }
-
-  .copy-link-btn:hover {
-    background: var(--bg-canvas);
-  }
-
-  .copy-link-btn.is-copied {
-    background: var(--signal-subtle);
-    color: var(--signal);
-  }
-
   .hero-cover {
-    margin: 0;
+    margin: clamp(32px, 4vw, 48px) 0 0;
     background: var(--bg-sunken);
   }
 
@@ -476,8 +449,8 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
   /* Two-column layout */
   .essay-layout {
     display: grid;
-    grid-template-columns: 260px 1fr;
-    gap: clamp(36px, 6vw, 80px);
+    grid-template-columns: 240px 1fr;
+    gap: clamp(32px, 5vw, 72px);
     padding-block: clamp(48px, 6vw, 88px);
     align-items: start;
   }
@@ -489,7 +462,7 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
 
   .toc-sticky-box {
     position: sticky;
-    top: 36px;
+    top: 88px;
     padding: 24px;
     background: var(--bg-surface);
   }
@@ -529,6 +502,10 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
     border-left-color: var(--signal);
   }
 
+  .toc-mobile {
+    display: none;
+  }
+
   /* Main Prose */
   .essay-prose {
     max-width: 72ch;
@@ -536,13 +513,13 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
 
   .prose-section {
     margin-bottom: clamp(48px, 7vw, 80px);
-    scroll-margin-top: 36px;
+    scroll-margin-top: 88px;
   }
 
   .prose-section h2 {
     font-size: var(--type-heading);
     letter-spacing: -0.02em;
-    line-height: 1.25;
+    line-height: 1.2;
     margin: 0 0 24px;
     text-wrap: balance;
   }
@@ -584,6 +561,15 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
     color: var(--ink);
   }
 
+  .pull-quote {
+    margin: 20px 0 0;
+    font-size: var(--type-lead);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+
   .styled-list {
     list-style: square;
     padding-left: 20px;
@@ -599,27 +585,39 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
     color: var(--ink);
   }
 
-  .type-block {
-    background: var(--bg-surface);
-    padding: clamp(24px, 3.5vw, 36px);
-    margin-bottom: 24px;
+  /* Mapping types: title column plus description column */
+  .types-list {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(16px, 2vw, 24px);
+    margin-top: 28px;
   }
 
-  .type-block h3 {
+  .type-row {
+    display: grid;
+    grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+    gap: 12px clamp(24px, 3vw, 40px);
+    align-items: start;
+    background: var(--bg-surface);
+    padding: clamp(24px, 3.5vw, 36px);
+  }
+
+  .type-row h3 {
     font-size: var(--type-lead);
-    margin: 0 0 12px;
+    margin: 0;
     letter-spacing: -0.01em;
+    line-height: 1.3;
     text-wrap: balance;
   }
 
-  .type-block p {
+  .type-copy p {
     margin: 0;
     font-size: var(--type-body);
     line-height: 1.6;
     color: var(--ink);
   }
 
-  .type-block p + p {
+  .type-copy p + p {
     margin-top: 14px;
   }
 
@@ -643,15 +641,20 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
     margin: 28px 0 0;
     list-style-position: inside;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
   }
 
   .mistake-card {
     background: var(--bg-surface);
-    padding: 24px;
+    padding: clamp(20px, 2.5vw, 28px);
     display: flex;
     flex-direction: column;
+    transition: background-color var(--dur-normal) var(--ease-out);
+  }
+
+  .mistake-card:hover {
+    background: var(--bg-sunken);
   }
 
   .mistake-card h3 {
@@ -674,7 +677,7 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 14px;
   }
 
   .checklist li {
@@ -694,15 +697,15 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
 
   .nav-next-box {
     background: var(--bg-surface);
-    padding: 28px;
+    padding: clamp(24px, 3.5vw, 36px);
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
     transition: background-color var(--dur-fast) var(--ease-out);
   }
 
   .nav-next-box:hover {
-    background: #ffffff;
+    background: var(--bg-sunken);
   }
 
   .nav-label {
@@ -711,39 +714,27 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
   }
 
   .nav-next-link {
-    font-size: var(--type-lead);
+    font-size: var(--type-heading);
     color: var(--ink);
     text-decoration: none;
-    font-weight: 500;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    display: block;
+    max-width: 24ch;
     touch-action: manipulation;
+    text-wrap: balance;
   }
 
   .nav-next-link:hover {
     color: var(--signal);
   }
 
-  .nav-return-link {
-    font-size: var(--type-small);
-    color: var(--mute);
-    text-decoration: none;
-    width: fit-content;
-    touch-action: manipulation;
-  }
-
-  .nav-return-link:hover {
-    color: var(--ink);
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .back-link,
-    .copy-link-btn,
     .toc-link,
+    .mistake-card,
     .nav-next-box,
-    .nav-next-link,
-    .nav-return-link {
+    .nav-next-link {
       transition: none !important;
       transform: none !important;
     }
@@ -758,8 +749,77 @@ import projectionCover from '../../assets/projection-mapping-cover.webp';
       display: none;
     }
 
+    .toc-mobile {
+      display: block;
+      grid-column: 1 / -1;
+      background: var(--bg-surface);
+      margin-bottom: 8px;
+    }
+
+    .toc-mobile summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 48px;
+      padding: 12px 20px;
+      font-size: var(--type-small);
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+      list-style: none;
+      touch-action: manipulation;
+    }
+
+    .toc-mobile summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .toc-mobile summary::after {
+      content: '+';
+      font-family: var(--font-code);
+      color: var(--signal);
+    }
+
+    .toc-mobile[open] summary::after {
+      content: '−';
+    }
+
+    .toc-mobile .toc-nav {
+      padding: 4px 20px 20px;
+    }
+
+    .toc-mobile .toc-link {
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+    }
+  }
+
+  @media (max-width: 900px) {
     .hero-cover-img {
       aspect-ratio: 16 / 9;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .meta-sep {
+      display: none;
+    }
+
+    .meta-pills {
+      gap: 6px 14px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .type-row {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .nav-next-link {
+      font-size: var(--type-lead);
     }
   }
 </style>

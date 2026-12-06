@@ -1,5 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
+import BackLink from '../../components/nav/BackLink.astro';
+import CopyLink from '../../components/nav/CopyLink.astro';
+import ReadingProgress from '../../components/nav/ReadingProgress.astro';
 
 interface Subgenre {
   en: string;
@@ -73,48 +76,34 @@ const subgenres: Subgenre[] = [
   lang="ru"
 >
   <article class="note-article">
+    <ReadingProgress container=".note-article" />
+
     <header class="note-hero">
       <div class="wrap note-wrap">
-        <a class="back-link" href="/blog">
-          <span aria-hidden="true">←</span> К списку материалов
-        </a>
+        <div class="back-row">
+          <BackLink href="/blog" label="К списку материалов" />
+        </div>
 
-        <h1 class="display note-headline">
-          Классификация музыкальных видео
-        </h1>
+        <div class="hero-grid">
+          <h1 class="note-headline">
+            Классификация музыкальных видео
+          </h1>
 
-        <div class="article-meta-row">
-          <div class="meta-pills">
-            <span class="meta-item author" translate="no">Александр Жиганов</span>
-            <span class="meta-sep" aria-hidden="true">/</span>
-            <span class="meta-item format">Заметка</span>
-            <span class="meta-sep" aria-hidden="true">/</span>
-            <time class="meta-item date" datetime="2026-11">Ноябрь 2026</time>
-            <span class="meta-sep" aria-hidden="true">/</span>
-            <span class="meta-item time">3&nbsp;минуты чтения</span>
+          <div class="eq-live" aria-hidden="true"></div>
+
+          <div class="hero-rail">
+            <div class="meta-pills">
+              <span class="meta-item author" translate="no">Александр Жиганов</span>
+              <span class="meta-sep" aria-hidden="true">/</span>
+              <span class="meta-item format">Заметка</span>
+              <span class="meta-sep" aria-hidden="true">/</span>
+              <time class="meta-item date" datetime="2026-11">Ноябрь 2026</time>
+              <span class="meta-sep" aria-hidden="true">/</span>
+              <span class="meta-item time">3&nbsp;минуты чтения</span>
+            </div>
+
+            <CopyLink ariaLabel="Скопировать ссылку на заметку" />
           </div>
-
-          <button
-            type="button"
-            class="copy-link-btn"
-            id="copy-link-btn"
-            aria-label="Скопировать ссылку на заметку"
-          >
-            <svg
-              class="copy-icon"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
-            >
-              <rect x="9" y="9" width="13" height="13"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-            <span class="copy-label" aria-live="polite">Скопировать ссылку</span>
-          </button>
         </div>
       </div>
     </header>
@@ -124,21 +113,25 @@ const subgenres: Subgenre[] = [
         Я долго задавался вопросом об этом разделении, так как стал замечать слишком много различных вариантов интерпретации словосочетания «музыкальное видео». Постепенно сформировал структуру для себя, которая даёт чётко понять, к какому поджанру относится конкретная работа.
       </p>
 
-      <section class="subgenres-list" aria-label="Поджанры музыкального видео">
-        {
-          subgenres.map((genre) => (
-            <div class="genre-card">
-              <div class="genre-header">
-                <h2 class="genre-title-en" translate="no">{genre.en}</h2>
-                <span class="genre-title-ru">{genre.ru}</span>
-              </div>
+      <section class="genre-index" aria-label="Поджанры музыкального видео">
+        <div class="genre-head" aria-hidden="true">
+          <span>Поджанр</span>
+          <span>Отличительные черты</span>
+          <span>Примеры</span>
+        </div>
 
-              <div class="genre-body">
-                <p class="genre-features">
-                  <strong>Отличительные черты:</strong> {genre.features}
-                </p>
+        <dl class="genre-list">
+          {
+            subgenres.map((genre) => (
+              <div class="genre-row">
+                <dt class="genre-name">
+                  <span class="genre-en" translate="no">{genre.en}</span>
+                  <span class="genre-ru">{genre.ru}</span>
+                </dt>
 
-                <div class="examples-box">
+                <dd class="genre-features">{genre.features}</dd>
+
+                <dd class="genre-examples">
                   <span class="examples-label">Примеры на <span translate="no">YouTube</span>:</span>
                   <ul class="examples-links" role="list">
                     {genre.examples.map((ex) => (
@@ -166,11 +159,11 @@ const subgenres: Subgenre[] = [
                       </li>
                     ))}
                   </ul>
-                </div>
+                </dd>
               </div>
-            </div>
-          ))
-        }
+            ))
+          }
+        </dl>
       </section>
 
       <div class="note-prose-block">
@@ -200,34 +193,37 @@ const subgenres: Subgenre[] = [
         <div class="nav-next-box">
           <span class="nav-label">Рекомендуемое эссе</span>
           <a class="nav-next-link" href="/blog/projection-mapping">
-            Проекционный мэппинг: от иллюзий Диснейленда до фасадов и продакшен-ошибок <span aria-hidden="true">↗</span>
+            Проекционный мэппинг: от иллюзий Диснейленда до фасадов и продакшен-ошибок&nbsp;<span aria-hidden="true">↗</span>
           </a>
         </div>
-        <a class="nav-return-link" href="/blog"><span aria-hidden="true">←</span> Ко всем материалам блога</a>
+        <BackLink href="/blog" label="Ко всем материалам блога" />
       </footer>
     </div>
   </article>
 
   <script is:inline>
-    // Copy link handler
     (function () {
-      const copyBtn = document.getElementById('copy-link-btn');
-      if (copyBtn) {
-        copyBtn.addEventListener('click', async () => {
-          try {
-            await navigator.clipboard.writeText(window.location.href);
-            const label = copyBtn.querySelector('.copy-label');
-            const oldText = label ? label.textContent : '';
-            if (label) label.textContent = 'Скопировано!';
-            copyBtn.classList.add('is-copied');
-            setTimeout(() => {
-              if (label) label.textContent = oldText;
-              copyBtn.classList.remove('is-copied');
-            }, 2000);
-          } catch (e) {
-            console.error('Copy failed', e);
-          }
-        });
+      // Equalizer strip: blog-only living header signature (DESIGN.md §9)
+      const eq = document.querySelector('.eq-live');
+      if (eq) {
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const count = Math.min(140, Math.max(28, Math.floor(eq.clientWidth / 8)));
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < count; i++) {
+          const bar = document.createElement('span');
+          bar.style.setProperty('--h', (0.2 + Math.random() * 0.75).toFixed(3));
+          bar.style.setProperty('--dur', (0.7 + Math.random() * 0.8).toFixed(2) + 's');
+          bar.style.setProperty('--del', (-Math.random() * 1.2).toFixed(2) + 's');
+          if (i % 7 === 3) bar.classList.add('acc');
+          frag.appendChild(bar);
+        }
+        eq.appendChild(frag);
+        if (reduced) {
+          eq.querySelectorAll('span').forEach((bar) => {
+            bar.style.animation = 'none';
+            bar.style.transform = 'scaleY(' + bar.style.getPropertyValue('--h') + ')';
+          });
+        }
       }
     })();
   </script>
@@ -241,44 +237,42 @@ const subgenres: Subgenre[] = [
 
   .note-hero {
     background: var(--bg-surface);
-    padding-block: clamp(40px, 7vw, 88px) clamp(32px, 5vw, 56px);
+    padding-block: clamp(40px, 6vw, 72px) clamp(32px, 4vw, 48px);
   }
 
   .note-wrap {
-    max-width: 800px;
+    max-width: 1040px;
     margin-inline: auto;
   }
 
-  .back-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: var(--type-small);
-    color: var(--mute);
-    text-decoration: none;
+  .back-row {
     margin-bottom: 24px;
-    touch-action: manipulation;
-    transition: color var(--dur-fast) var(--ease-out);
   }
 
-  .back-link:hover {
-    color: var(--signal);
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    row-gap: clamp(20px, 3vw, 32px);
   }
 
   .note-headline {
-    margin: 0 0 24px;
-    letter-spacing: -0.025em;
-    line-height: 1.15;
+    grid-column: 1;
+    margin: 0;
+    max-width: 26ch;
+    font-size: var(--type-heading);
+    font-weight: 680;
+    letter-spacing: -0.02em;
+    line-height: 1.18;
     text-wrap: balance;
   }
 
-  .article-meta-row {
+  .hero-rail {
+    grid-column: 1;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    padding-top: 20px;
+    gap: 16px 24px;
   }
 
   .meta-pills {
@@ -305,29 +299,38 @@ const subgenres: Subgenre[] = [
     color: var(--rule-strong);
   }
 
-  .copy-link-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 16px;
-    font-family: inherit;
-    font-size: var(--type-small);
-    color: var(--ink);
-    background: var(--bg-sunken);
-    border: none;
-    cursor: pointer;
-    border-radius: 0;
-    touch-action: manipulation;
-    transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+  /* Living equalizer strip: blog-only header signature (DESIGN.md §9) */
+  .eq-live {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 24px;
+    margin: 22px 0 0;
   }
 
-  .copy-link-btn:hover {
-    background: var(--bg-canvas);
+  .eq-live span {
+    flex: 0 0 4px;
+    height: 100%;
+    background: rgba(11, 11, 11, 0.15);
+    transform-origin: bottom;
+    transform: scaleY(0.3);
   }
 
-  .copy-link-btn.is-copied {
-    background: var(--signal-subtle);
-    color: var(--signal);
+  .eq-live span.acc {
+    background: rgba(150, 0, 24, 0.35);
+  }
+
+  .eq-live span {
+    animation: eq-live var(--dur, 1.1s) ease-in-out var(--del, 0s) infinite alternate;
+  }
+
+  @keyframes eq-live {
+    from {
+      transform: scaleY(0.1);
+    }
+    to {
+      transform: scaleY(var(--h, 0.7));
+    }
   }
 
   .note-content {
@@ -338,58 +341,79 @@ const subgenres: Subgenre[] = [
     font-size: var(--type-lead);
     line-height: 1.5;
     color: var(--ink);
-    margin: 0 0 40px;
+    margin: 0 0 clamp(32px, 4vw, 48px);
+    max-width: 62ch;
     text-wrap: pretty;
   }
 
-  .subgenres-list {
+  /* Genre index: comparable rows instead of isolated cards */
+  .genre-head,
+  .genre-row {
+    display: grid;
+    grid-template-columns: minmax(0, 200px) minmax(0, 1fr) minmax(0, 230px);
+    gap: 12px clamp(24px, 3vw, 40px);
+    align-items: start;
+  }
+
+  .genre-head {
+    padding: 0 clamp(20px, 3vw, 28px) 12px;
+    font-size: var(--type-small);
+    color: var(--mute);
+    border-bottom: 1px solid var(--rule); /* data table header */
+  }
+
+  .genre-list {
+    margin: 0;
+    padding: 16px 0 0;
     display: flex;
     flex-direction: column;
-    gap: 24px;
-    margin-bottom: 48px;
+    gap: 16px;
   }
 
-  .genre-card {
+  .genre-row {
     background: var(--bg-surface);
-    padding: clamp(24px, 3.5vw, 36px);
+    padding: clamp(20px, 3vw, 28px);
   }
 
-  .genre-header {
+  .genre-name {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 8px 14px;
-    margin-bottom: 16px;
+    flex-direction: column;
+    gap: 6px;
   }
 
-  .genre-title-en {
+  .genre-en {
     font-size: var(--type-lead);
-    margin: 0;
-    color: var(--ink);
+    font-weight: 600;
+    line-height: 1.25;
     letter-spacing: -0.01em;
+    color: var(--ink);
     text-wrap: balance;
   }
 
-  .genre-title-ru {
-    font-size: var(--type-body);
+  .genre-ru {
+    font-size: var(--type-small);
     color: var(--mute);
   }
 
   .genre-features {
+    margin: 0;
     font-size: var(--type-body);
-    line-height: 1.55;
+    line-height: 1.6;
     color: var(--ink);
-    margin: 0 0 20px;
+    text-wrap: pretty;
   }
 
-  .examples-box {
-    background: var(--bg-sunken);
-    padding: 16px 20px;
-    border-left: 3px solid var(--signal);
+  /* Source strings continue the table cell wording, so lift the first letter */
+  .genre-features::first-letter {
+    text-transform: uppercase;
+  }
+
+  .genre-examples {
+    margin: 0;
   }
 
   .examples-label {
-    display: block;
+    display: none;
     font-size: var(--type-small);
     color: var(--mute);
     margin-bottom: 10px;
@@ -402,19 +426,20 @@ const subgenres: Subgenre[] = [
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
   }
 
   .example-link {
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    min-height: 32px;
     font-size: var(--type-small);
     color: var(--ink);
     text-decoration: none;
     touch-action: manipulation;
+    overflow-wrap: anywhere;
     transition: color var(--dur-fast) var(--ease-out);
-    word-break: break-all;
   }
 
   .example-link:hover {
@@ -432,7 +457,8 @@ const subgenres: Subgenre[] = [
   }
 
   .note-prose-block {
-    margin: 40px 0;
+    margin: clamp(32px, 4vw, 48px) 0;
+    max-width: 62ch;
   }
 
   .note-prose-block p {
@@ -447,6 +473,7 @@ const subgenres: Subgenre[] = [
     border-left: 3px solid var(--signal);
     padding: clamp(28px, 4vw, 40px);
     margin: 40px 0;
+    max-width: 72ch;
   }
 
   .callout-title {
@@ -462,6 +489,7 @@ const subgenres: Subgenre[] = [
     line-height: 1.6;
     color: var(--ink);
     margin: 0 0 16px;
+    max-width: 62ch;
   }
 
   .sunken-callout p:last-child {
@@ -485,15 +513,15 @@ const subgenres: Subgenre[] = [
 
   .nav-next-box {
     background: var(--bg-surface);
-    padding: 28px;
+    padding: clamp(24px, 3.5vw, 36px);
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
     transition: background-color var(--dur-fast) var(--ease-out);
   }
 
   .nav-next-box:hover {
-    background: #ffffff;
+    background: var(--bg-sunken);
   }
 
   .nav-label {
@@ -502,42 +530,67 @@ const subgenres: Subgenre[] = [
   }
 
   .nav-next-link {
-    font-size: var(--type-lead);
+    font-size: var(--type-heading);
     color: var(--ink);
     text-decoration: none;
-    font-weight: 500;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    line-height: 1.3;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    display: block;
+    max-width: 24ch;
     touch-action: manipulation;
+    text-wrap: balance;
   }
 
   .nav-next-link:hover {
     color: var(--signal);
   }
 
-  .nav-return-link {
-    font-size: var(--type-small);
-    color: var(--mute);
-    text-decoration: none;
-    width: fit-content;
-    touch-action: manipulation;
-  }
-
-  .nav-return-link:hover {
-    color: var(--ink);
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .back-link,
-    .copy-link-btn,
     .example-link,
     .nav-next-box,
-    .nav-next-link,
-    .nav-return-link {
+    .nav-next-link {
       transition: none !important;
       transform: none !important;
+    }
+
+    .eq-live span {
+      animation: none !important;
+      transform: scaleY(var(--h, 0.7)) !important;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .meta-sep {
+      display: none;
+    }
+
+    .meta-pills {
+      gap: 6px 14px;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .genre-head {
+      display: none;
+    }
+
+    .genre-row {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .genre-list {
+      padding-top: 0;
+      gap: 12px;
+    }
+
+    .examples-label {
+      display: block;
+    }
+
+    .nav-next-link {
+      font-size: var(--type-lead);
     }
   }
 </style>

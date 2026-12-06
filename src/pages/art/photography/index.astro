@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
+import BackLink from '../../../components/nav/BackLink.astro';
 import { PHOTO_COLLECTIONS } from '../../../content.config';
 
 const allPhotos = (await getCollection('photos'))
@@ -16,9 +17,7 @@ const allPhotos = (await getCollection('photos'))
   <header class="page-head">
     <div class="wrap">
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a class="back" href="/art">
-          <span aria-hidden="true">←</span> Back to Art
-        </a>
+        <BackLink href="/art" label="Back to Art" />
       </nav>
       <h1 class="display rainbow-gradient">Photography</h1>
       <p class="lede page-lede">
@@ -103,27 +102,8 @@ const allPhotos = (await getCollection('photos'))
     background: var(--bg-surface);
   }
 
-  .back {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 44px;
-    padding-block: 4px;
-    font-size: var(--type-small);
-    color: var(--mute);
-    text-decoration: none;
+  .breadcrumb {
     margin-bottom: 20px;
-    transition:
-      color var(--dur-fast) var(--ease-out),
-      transform var(--dur-fast) var(--ease-out);
-  }
-
-  .back:hover {
-    color: var(--signal);
-  }
-
-  .back:active {
-    transform: translateX(-2px);
   }
 
   .page-head h1 {
@@ -259,8 +239,14 @@ const allPhotos = (await getCollection('photos'))
     font-size: var(--type-lead);
     color: var(--mute);
     transition:
-      transform var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out);
+      transform var(--dur-normal) var(--ease-out),
+      color var(--dur-normal) var(--ease-out);
+  }
+
+  .collection-card:hover .collection-arrow,
+  .collection-card:focus-within .collection-arrow {
+    transform: translate(3px, -3px);
+    color: var(--signal);
   }
 
   .collection-card:hover .collection-arrow {

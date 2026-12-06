@@ -1,0 +1,102 @@
+---
+// Post permalink copy control (DESIGN.md §9, §11): text-style button,
+// --mute color, no fill. One component for all posts.
+interface Props {
+  /** Visible label; defaults to the Russian blog wording. */
+  label?: string;
+  copied?: string;
+  failed?: string;
+  /** aria-label; defaults to label. */
+  ariaLabel?: string;
+}
+
+const {
+  label = 'Скопировать ссылку',
+  copied = 'Скопировано',
+  failed = 'Не удалось скопировать',
+  ariaLabel,
+} = Astro.props;
+---
+
+<button
+  type="button"
+  class="copy-link"
+  data-copy-link
+  data-copied={copied}
+  data-failed={failed}
+  aria-label={ariaLabel ?? label}
+>
+  <svg
+    class="copy-icon"
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    aria-hidden="true"
+  >
+    <rect x="9" y="9" width="13" height="13"></rect>
+    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+  </svg>
+  <span class="copy-label" aria-live="polite">{label}</span>
+</button>
+
+<script>
+  // Single shared script: one handler for every [data-copy-link] button.
+  const buttons = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-copy-link]')
+  );
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const label = btn.querySelector<HTMLSpanElement>('.copy-label');
+      const oldText = label ? label.textContent ?? '' : '';
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        if (label) label.textContent = btn.dataset.copied ?? 'Скопировано';
+        btn.classList.add('is-copied');
+      } catch {
+        if (label) label.textContent = btn.dataset.failed ?? 'Не удалось скопировать';
+      }
+      setTimeout(() => {
+        if (label) label.textContent = oldText;
+        btn.classList.remove('is-copied');
+      }, 2000);
+    });
+  });
+</script>
+
+<style>
+  .copy-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 2px;
+    font-family: inherit;
+    font-size: var(--type-small);
+    color: var(--mute);
+    background: none;
+    border: none;
+    border-radius: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .copy-link:hover,
+  .copy-link.is-copied {
+    color: var(--signal);
+  }
+
+  .copy-icon {
+    flex: 0 0 auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .copy-link {
+      transition: none;
+    }
+  }
+</style>
