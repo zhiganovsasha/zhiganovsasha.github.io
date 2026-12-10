@@ -7,12 +7,42 @@ interface Props {
 
 const { current } = Astro.props;
 
-/* The CV size in the accessible name is read from the file at build time, so
-   replacing the PDF cannot leave the label lying about its weight. */
-const cvBytes = statSync(
-  new URL('../../public/cv/Alexander-Zhiganov-CV-AI-Developer.pdf', import.meta.url)
-).size;
-const cvSize = Math.round(cvBytes / 1024) + ' KB';
+/* CV sizes are read from the files at build time, so replacing a PDF cannot
+   leave a label lying about its weight. MB above 1 MiB, KB below it. */
+const fmtBytes = (bytes: number) =>
+  bytes >= 1024 * 1024
+    ? (bytes / (1024 * 1024)).toFixed(1).replace(/\.0$/, '') + ' MB'
+    : Math.round(bytes / 1024) + ' KB';
+
+const aiPdf = 'Alexander-Zhiganov-CV-AI-Developer.pdf';
+const creativePdf = 'Alexander-Zhiganov-CV-Creative-Director.pdf';
+
+const aiSize = fmtBytes(statSync(new URL(`../../public/cv/${aiPdf}`, import.meta.url)).size);
+const creativeSize = fmtBytes(statSync(new URL(`../../public/cv/${creativePdf}`, import.meta.url)).size);
+
+/* CV menu (owner decision 2026-12-10, revised the same day): the button opens
+   a list instead of downloading one file, because two live formats now exist.
+   A third track without a PDF yet stays visible but disabled. */
+const cvs = [
+  {
+    file: aiPdf,
+    name: 'AI Developer',
+    size: aiSize,
+    disabled: false,
+  },
+  {
+    file: creativePdf,
+    name: 'Creative Director',
+    size: creativeSize,
+    disabled: false,
+  },
+  {
+    file: null,
+    name: 'Educator & Speaker',
+    size: null,
+    disabled: true,
+  },
+];
 
 /* Bottom bar composition (owner decision 2026-12-10): five sections, Art
    exactly in the middle, Contact lives here and never in the header.
@@ -51,19 +81,46 @@ const sections = [
           aria-current={current === 'contact' ? 'page' : undefined}>Contact</a
         >
       </nav>
-      <a
-        class="cv-download"
-        href="/cv/Alexander-Zhiganov-CV-AI-Developer.pdf"
-        download="Alexander-Zhiganov-CV-AI-Developer.pdf"
-        aria-label={`Download CV (PDF, ${cvSize})`}
-      >
-        CV
-        <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-          <path d="M7 1.5v7.2M7 8.7L4.2 5.9M7 8.7l2.8-2.8" stroke="currentColor" stroke-width="1.6"
-          ></path>
-          <path d="M2.2 12.2h9.6" stroke="currentColor" stroke-width="1.6"></path>
-        </svg>
-      </a>
+      <div class="cv-menu" data-cv-menu>
+        <button
+          class="cv-download"
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          aria-controls="cv-menu-list"
+          data-cv-button
+        >
+          CV
+          <span class="cv-ind" data-cv-ind aria-hidden="true">+</span>
+        </button>
+        <div class="cv-menu-list" id="cv-menu-list" role="menu" hidden data-cv-list>
+          {
+            cvs.map((cv) =>
+              cv.disabled ? (
+                <span class="cv-item cv-item-disabled" role="menuitem" aria-disabled="true">
+                  <span class="cv-item-name">{cv.name}</span>
+                  <span class="cv-item-meta">PDF not ready</span>
+                </span>
+              ) : (
+                <a
+                  class="cv-item"
+                  role="menuitem"
+                  href={'/cv/' + cv.file}
+                  download={cv.file}
+                  aria-label={'Download ' + cv.name + ' CV (PDF, ' + cv.size + ')'}
+                >
+                  <span class="cv-item-name">{cv.name}</span>
+                  <span class="cv-item-meta">PDF, {cv.size}</span>
+                  <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                    <path d="M7 1.5v7.2M7 8.7L4.2 5.9M7 8.7l2.8-2.8" stroke="currentColor" stroke-width="1.6"></path>
+                    <path d="M2.2 12.2h9.6" stroke="currentColor" stroke-width="1.6"></path>
+                  </svg>
+                </a>
+              )
+            )
+          }
+        </div>
+      </div>
     </div>
   </div>
 </header>
@@ -98,3 +155,86 @@ const sections = [
     }
   }
 </style>
+
+<script>
+  /* CV menu behavior: click or ArrowDown/ArrowUp opens the list, Escape closes
+     it and returns focus, clicking outside closes it, picking an item starts
+     the download and closes the menu. Keyboard arrows cycle through the live
+     formats only; the disabled track is skipped. */
+  const menu = document.querySelector('[data-cv-menu]') as HTMLElement | null;
+  const btn = document.querySelector('[data-cv-button]') as HTMLButtonElement | null;
+  const list = document.querySelector('[data-cv-list]') as HTMLElement | null;
+  const ind = document.querySelector('[data-cv-ind]') as HTMLElement | null;
+
+  if (menu && btn && list && ind) {
+    const liveItems = Array.from(
+      list.querySelectorAll<HTMLAnchorElement>('a[role="menuitem"]')
+    );
+
+    const isOpen = () => !list.hasAttribute('hidden');
+
+    const open = (focusTarget: HTMLElement | null) => {
+      list.removeAttribute('hidden');
+      btn.setAttribute('aria-expanded', 'true');
+      ind.textContent = '−';
+      if (focusTarget) focusTarget.focus();
+    };
+
+    const close = (refocus: boolean) => {
+      list.setAttribute('hidden', '');
+      btn.setAttribute('aria-expanded', 'false');
+      ind.textContent = '+';
+      if (refocus) btn.focus();
+    };
+
+    btn.addEventListener('click', () => {
+      if (isOpen()) close(false);
+      else open(null);
+    });
+
+    btn.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        if (liveItems.length > 0) open(liveItems[0]);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (liveItems.length > 0) open(liveItems[liveItems.length - 1]);
+      }
+    });
+
+    list.addEventListener('keydown', (event) => {
+      const target = event.target as HTMLElement;
+      const index = liveItems.indexOf(target);
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close(true);
+      } else if (event.key === 'ArrowDown' && index > -1) {
+        event.preventDefault();
+        liveItems[(index + 1) % liveItems.length].focus();
+      } else if (event.key === 'ArrowUp' && index > -1) {
+        event.preventDefault();
+        liveItems[(index - 1 + liveItems.length) % liveItems.length].focus();
+      } else if (event.key === 'Home' && liveItems.length > 0) {
+        event.preventDefault();
+        liveItems[0].focus();
+      } else if (event.key === 'End' && liveItems.length > 0) {
+        event.preventDefault();
+        liveItems[liveItems.length - 1].focus();
+      } else if (event.key === 'Tab') {
+        close(false);
+      }
+    });
+
+    liveItems.forEach((item) => {
+      item.addEventListener('click', () => close(false));
+    });
+
+    document.addEventListener('click', (event) => {
+      if (isOpen() && !menu.contains(event.target as Node)) close(false);
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isOpen()) close(true);
+    });
+  }
+</script>

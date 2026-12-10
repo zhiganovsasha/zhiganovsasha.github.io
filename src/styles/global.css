@@ -519,10 +519,11 @@ table.sr-only caption {
   text-underline-offset: 8px;
 }
 
-/* ---------- CV download ---------- */
+/* ---------- CV download menu ---------- */
 
-/* One action, no menu: the closed state used to hide the only live format
-   behind a dropdown (owner decision 2026-12-10). */
+/* The button opens a list of CV formats (owner decision 2026-12-10, revised
+   the same day): AI Developer and Creative Director are live downloads,
+   Educator & Speaker stays visible but disabled until its PDF exists. */
 .cv-download {
   display: inline-flex;
   align-items: center;
@@ -535,6 +536,7 @@ table.sr-only caption {
   font-weight: 550;
   text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
   transition: background var(--dur-fast) var(--ease-out);
 }
 
@@ -549,6 +551,77 @@ table.sr-only caption {
 .cv-download svg {
   display: block;
   flex: none;
+}
+
+/* Monospace +/− indicator, the accordion-standard disclosure glyph. */
+.cv-ind {
+  font-family: var(--font-code);
+  font-weight: 400;
+  line-height: 1;
+}
+
+.cv-menu {
+  position: relative;
+}
+
+.cv-menu-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 252px;
+  background: var(--bg-surface);
+  border: 1px solid var(--rule-strong);
+}
+
+.cv-menu-list[hidden] {
+  display: none;
+}
+
+.cv-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 14px;
+  color: var(--ink);
+  font-size: var(--type-small);
+  text-decoration: none;
+}
+
+.cv-item + .cv-item {
+  border-top: 1px solid var(--rule);
+}
+
+.cv-item:not(.cv-item-disabled):hover {
+  background: var(--bg-sunken);
+}
+
+.cv-item svg {
+  display: block;
+  flex: none;
+}
+
+.cv-item-name {
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.cv-item-meta {
+  margin-left: auto;
+  font-family: var(--font-code);
+  color: var(--mute);
+  white-space: nowrap;
+}
+
+.cv-item-disabled {
+  color: var(--mute);
+  cursor: default;
+}
+
+.cv-item-disabled .cv-item-name {
+  font-weight: 550;
 }
 
 /* ---------- section bar (phones) ---------- */

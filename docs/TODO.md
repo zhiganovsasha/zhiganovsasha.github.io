@@ -7,13 +7,8 @@
 порядком работ: [AUDIT-ART-PAGES.md](AUDIT-ART-PAGES.md).
 
 - [ ] Подготовить демонстрационные данные для SHUM Telegram Assistant.
-- [ ] Подготовить Creative Director CV.
-- [ ] Подготовить Educator & Speaker CV.
-- [ ] Обновить AI Developer CV (`public/cv/Alexander-Zhiganov-CV-AI-Developer.pdf`):
-  - заменить `Whisper` на `Yandex SpeechKit` для production-транскрибации в Telegram Assistant;
-  - убрать упоминания `ComfyUI`;
-  - обновить статус локации с `Open to Relocation to UAE` / `Relocating to the UAE` на `Based in Dubai, UAE`;
-  - привести стек агентов (`OpenCode`, `OpenAI Codex`, `Google Antigravity` вместо `Claude Code`), заголовок (`Creative Technologist`) и разделители (без средних точек `·`) в соответствие со спецификацией сайта.
+- [ ] Подготовить Educator & Speaker CV (в меню CV показывается серым недоступным пунктом до появления PDF).
+- [ ] Сверить содержимое обоих PDF в `public/cv/` со спецификацией сайта: замена `Whisper` на `Yandex SpeechKit`, упоминания `ComfyUI`, статус локации, стек агентов (`OpenCode`, `[OC]`, `Google Antigravity` вместо `[CC]`), заголовок (`Creative Technologist`), разделители без средних точек `·`.
 - [ ] Заполнить пустые и малочисленные коллекции в `/art/photography` (`Landscape`: 0 фото, `Film`: 0 фото, `Street`: 1 фото; пока для пустых коллекций поставлены типографические заглушки `Archive in progress`).
 - [ ] Заменить шаблонные `alt`-описания (`Photograph AZ-PH-XXXX by Alexander Zhiganov.`) у 86 из 99 фотографий в `src/content/photos/` на реальные описания кадров.
 - [ ] Решить судьбу раздела `/blog`: сейчас там опубликованы две статьи на русском (`projection-mapping`, `music-video-classification`), а карточка `Blog` на главной закрыта заглушкой — решить, переводить ли блог на английский / двуязычный режим и когда открывать его в навигации.
