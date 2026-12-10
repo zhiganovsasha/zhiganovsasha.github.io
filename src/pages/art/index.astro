@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { PHOTO_COLLECTIONS } from '../../content.config';
 import worksData from '../../data/shum-works.json';
+import albumSpreads from '../../data/sticker-album.json';
 
 const allPhotos = (await getCollection('photos'))
   .map((entry) => entry.data)
@@ -87,10 +88,10 @@ const photoPreviewImages = Array.from(photoPreviewSet);
         </div>
       </article>
 
-      <article class="entry-row" aria-labelledby="stickers-entry-title">
+      <article class="entry-row js-cursor-row" aria-labelledby="stickers-entry-title" data-images={JSON.stringify(albumSpreads.map((photo) => photo.src))}>
         <div class="entry-left">
           <h2 id="stickers-entry-title" class="entry-title">
-            <a href="/art/sticker-art" class="entry-title-link">Sticker Art</a>
+            <a href="/art/sticker-art" class="entry-title-link">Stickers</a>
           </h2>
           <p class="entry-facts">A growing collection since 2018</p>
         </div>
@@ -102,7 +103,7 @@ const photoPreviewImages = Array.from(photoPreviewSet);
           </p>
           <div class="entry-actions">
             <a class="btn btn-primary" href="/art/sticker-art">
-              Explore Sticker Art <span aria-hidden="true">↗</span>
+              Explore Stickers <span aria-hidden="true">↗</span>
             </a>
           </div>
         </div>

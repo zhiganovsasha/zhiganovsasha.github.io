@@ -1,15 +1,20 @@
 ---
 import Base from '../../layouts/Base.astro';
+import albumSpreads from '../../data/sticker-album.json';
 import BackLink from '../../components/nav/BackLink.astro';
 import Carousel from '../../components/nav/Carousel.astro';
+import '../../vendor/photoswipe/photoswipe.css';
 
-const albumSpreads = Array.from({ length: 10 }, (_, index) => `Selected album spread ${index + 1}`);
-const streetPhotos = ['Collecting on the street 1', 'Collecting on the street 2'];
+
+const streetPhotos = [
+  { src: '/images/art/sticker-art/collecting-process-2.webp', label: 'Collecting on the street 2', alt: 'Peeling a sticker from a metal cabinet covered with street art' },
+  { src: '/images/art/sticker-art/collecting-process-1.webp', label: 'Collecting on the street 1', alt: 'Removing a sticker from a graffiti-covered street fixture' },
+];
 ---
 
 <Base
-  title="Sticker Art — Alexander Zhiganov"
-  description="Alexander Zhiganov's sticker collection, kept in one album since 2018. Selected spreads, stickers collected from the street, and exhibition inquiries."
+  title="Stickers — Alexander Zhiganov"
+  description="Alexander Zhiganov's sticker collection, started in a small black notebook in 2018. Selected spreads, stickers collected from the street, and exhibition inquiries."
   current="art"
 >
   <header class="page-head">
@@ -17,39 +22,63 @@ const streetPhotos = ['Collecting on the street 1', 'Collecting on the street 2'
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <BackLink href="/art" label="Back to Art" />
       </nav>
-      <h1 class="display rainbow-gradient">Sticker Art</h1>
-      <p class="lede page-lede">
-        I have kept a sticker collection in one album since 2018. I buy some
-        stickers, receive others as gifts, and bring home the ones my wife and I
-        select from the street.
-      </p>
+      <div class="hero-layout">
+        <div class="hero-copy">
+          <h1 class="display rainbow-gradient">Stickers</h1>
+          <p class="lede page-lede">
+            I have been collecting stickers since 2018. I buy some,
+            receive others as gifts, and bring home the ones my wife and I
+            select from the street.
+          </p>
+        </div>
+        <div class="album-viewer">
+          <div data-sticker-gallery data-album-gallery>
+            <Carousel id="sticker-album" class="album-carousel" label="Selected album spreads" total={albumSpreads.length}>
+              {albumSpreads.map((photo, index) => (
+                <figure class="image-item album-slide" data-slide hidden={index > 0}>
+                  <a class="enlarge-photo" href={photo.src} data-pswp-width={photo.width} data-pswp-height={photo.height} data-caption={`Selected album spreads. ${photo.label}`} aria-label={`Enlarge album page: ${photo.label}`}>
+                    <img class="album-photo" src={photo.src} alt={photo.label} width={photo.width} height={photo.height} loading={index === 0 ? 'eager' : 'lazy'} decoding="async" />
+                  </a>
+                  <figcaption>Selected album spreads. {photo.label}</figcaption>
+                </figure>
+              ))}
+            </Carousel>
+          </div>
+        </div>
+      </div>
+      <dl class="collection-stats" aria-label="Collection in numbers">
+        <div><dt>Collecting since</dt><dd>2018</dd></div>
+        <div><dt>Stickers in the album</dt><dd>500+</dd></div>
+        <div>
+          <dt>Sticker prices only</dt><dd>$1,000+</dd>
+        </div>
+      </dl>
     </div>
   </header>
 
-    <section class="section story-section album-section" aria-labelledby="album-title">
-      <div class="wrap album-layout">
-        <div class="story-copy album-copy">
-          <h2 id="album-title">Selected album spreads</h2>
-          <p>
-            I chose these pages from the album to show part of the collection.
-            I keep adding stickers as I find them.
-          </p>
-        </div>
-        <Carousel id="sticker-album" class="album-carousel" label="Selected album spreads" total={albumSpreads.length}>
-          {albumSpreads.map((label, index) => (
-            <figure class="image-item album-slide" data-slide hidden={index > 0}>
-              <div class="image-placeholder album-placeholder" role="img" aria-label={`${label}: photograph to be added`}>
-                <span>Album photograph to be added</span>
-              </div>
-              <figcaption>{label}</figcaption>
-            </figure>
-          ))}
-        </Carousel>
+  <section class="section history-section" aria-labelledby="history-title">
+    <div class="wrap history-layout">
+      <h2 id="history-title">Collecting</h2>
+      <div class="story-copy">
+        <p>
+          I usually arrange stickers by colour or theme. I’m not trying to be a
+          perfectionist: I just want the collection to look cool and the composition
+          to feel right.
+        </p>
+        <p>
+          When I started collecting in 2018, I used a small black notebook. When it
+          was absolutely full, my friend Pasha gifted me a bi-i-ig photo album for
+          the collection (thanks a lot!). My wife managed to stitch the old black
+          pages into the beginning of the new album. That’s how it became the
+          album you see here.
+        </p>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="section story-section" aria-labelledby="street-title">
-      <div class="wrap story-layout">
+  <section class="section street-section" aria-labelledby="street-title" data-sticker-gallery>
+    <div class="wrap">
+      <div class="process-layout">
         <div class="story-copy">
           <h2 id="street-title">From the streets</h2>
           <p>
@@ -59,82 +88,133 @@ const streetPhotos = ['Collecting on the street 1', 'Collecting on the street 2'
             street art.
           </p>
         </div>
-        <div class="image-grid street-grid">
-          {streetPhotos.map((label) => (
-            <figure class="image-item">
-              <div class="image-placeholder street-placeholder" role="img" aria-label={`${label}: photograph to be added`}>
-                <span>Process photograph to be added</span>
-              </div>
-              <figcaption>{label}</figcaption>
-            </figure>
-          ))}
-        </div>
-        <figure class="image-item dubai-item">
-          <div class="image-placeholder dubai-placeholder" role="img" aria-label="Stickers collected in the Alserkal area of Dubai: photograph to be added">
-            <span>Dubai photograph to be added</span>
+      </div>
+      <div class="street-media">
+        <figure class="image-item">
+          <div class="street-grid">
+            {streetPhotos.map((photo) => (
+              <a class="enlarge-photo" href={photo.src} data-pswp-width="1200" data-pswp-height="1600" data-caption={photo.alt} aria-label={`Enlarge photograph: ${photo.alt}`}>
+                <img class="street-photo" src={photo.src} alt={photo.alt} width="1200" height="1600" loading="lazy" decoding="async" />
+              </a>
+            ))}
           </div>
-          <figcaption>Stickers we collected in the Alserkal area of Dubai</figcaption>
+          <figcaption>Collecting stickers from the street, one careful peel at a time.</figcaption>
+        </figure>
+        <figure class="image-item dubai-item">
+          <a class="enlarge-photo" href="/images/art/sticker-art/stickers-collected-alserkal-dubai.webp" data-pswp-width="1200" data-pswp-height="1600" data-caption="Stickers we literally peeled off the walls of Alserkal Avenue, Dubai" aria-label="Enlarge the stickers collected from the walls of Alserkal Avenue, Dubai">
+            <img class="dubai-photo" src="/images/art/sticker-art/stickers-collected-alserkal-dubai.webp" alt="Stickers collected from the walls of Alserkal Avenue, spread across a laptop keyboard" width="1200" height="1600" loading="lazy" decoding="async" />
+          </a>
+          <figcaption>Stickers we literally peeled off the walls of Alserkal Avenue, Dubai.</figcaption>
         </figure>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="section invitation-section" aria-labelledby="invitation-title">
-      <div class="wrap invitation-layout">
-        <h2 id="invitation-title">Get in touch</h2>
-        <div class="invitation-copy">
-          <div class="invitation-item">
-            <h3>Send me your stickers</h3>
-            <p>
-              If you make stickers, or your company has made some, I'd like to
-              see them. Write to me and we can discuss adding them to the album.
-            </p>
-          </div>
-          <div class="invitation-item">
-            <h3>Exhibit the album</h3>
-            <p>
-              I can make the album available for a temporary exhibition. Tell
-              me about your space and proposed dates, and we can discuss the
-              conditions. I want the album to help keep sticker culture visible.
-            </p>
-          </div>
-          <p class="contact-address">zhiganovalex@gmail.com</p>
+  <section class="section invitation-section" aria-labelledby="invitation-title">
+    <div class="wrap">
+      <h2 id="invitation-title">Get in touch</h2>
+      <div class="invitation-layout">
+        <div class="story-copy">
+          <h3>Send me your stickers</h3>
+          <p>
+            If you make stickers, or your company has made some, I'd like to
+            see them. Write to me and we can discuss adding them to the album.
+          </p>
+        </div>
+        <div class="story-copy">
+          <h3>Exhibit the album</h3>
+          <p>
+            I can make the album available for a temporary exhibition. Tell
+            me about your space and proposed dates, and we can discuss the
+            conditions. I want the album to help keep sticker culture visible.
+          </p>
         </div>
       </div>
-    </section>
+      <a class="btn btn-primary contact-action" href="#contact">Contact me <span aria-hidden="true">↓</span></a>
+    </div>
+  </section>
 </Base>
 
+<script>
+  import { initPhotoSwipeGallery } from '../../components/nav/photoswipe-init';
+
+  document.querySelectorAll<HTMLElement>('[data-sticker-gallery]').forEach((gallery) => {
+    const carousel = gallery.querySelector<HTMLElement>('[data-carousel]');
+    const lightbox = initPhotoSwipeGallery(gallery, {
+      children: 'a.enlarge-photo',
+      bottomPadding: { mobile: 96, desktop: 80 },
+      registerUI: (lightbox) => {
+        lightbox.pswp.ui.registerElement({
+          name: 'sticker-caption', order: 9, isButton: false, appendTo: 'root',
+          onInit: (el: HTMLElement, pswp: any) => {
+            el.className = 'pswp__sticker-caption';
+            const update = () => {
+              el.textContent = pswp.currSlide?.data?.element?.getAttribute('data-caption') || '';
+              if (carousel) carousel.dispatchEvent(new CustomEvent('carousel:set', { detail: { index: pswp.currIndex } }));
+            };
+            pswp.on('change', update);
+            update();
+          },
+        });
+      },
+    });
+    if (carousel) lightbox?.on('destroy', () => {
+      requestAnimationFrame(() => carousel.querySelector<HTMLElement>('[data-slide]:not([hidden]) a')?.focus({ preventScroll: true }));
+    });
+  });
+</script>
+
 <style>
-  .page-head { padding-block: clamp(40px, 6vw, 88px) clamp(32px, 4vw, 56px); background: var(--bg-surface); }
-  .breadcrumb { margin-bottom: 20px; }
+  .page-head { padding-block: 24px 40px; background: var(--bg-surface); }
+  .breadcrumb { margin-bottom: 24px; }
+  .hero-layout { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.5fr); align-items: center; gap: 40px; }
+  .hero-copy { min-width: 0; }
   .page-head h1 { margin: 0; }
-  .page-lede { margin-top: 24px; max-width: 60ch; }
-  .story-section { padding-block: clamp(48px, 7vw, 96px); }
-  .story-section + .story-section { background: var(--bg-surface); }
-  .story-layout { display: grid; grid-template-columns: minmax(220px, 0.38fr) minmax(0, 1fr); gap: 32px clamp(32px, 5vw, 80px); }
-  .album-layout { display: flex; flex-direction: column; gap: clamp(24px, 4vw, 48px); }
-  .album-copy { max-width: 60ch; }
-  .album-carousel { display: block; width: 100%; }
-  .story-copy h2, .invitation-layout h2 { margin: 0 0 20px; font-size: var(--type-heading); line-height: 1.1; letter-spacing: -0.035em; }
-  .story-copy p, .invitation-copy p { margin: 0; max-width: 60ch; font-size: var(--type-body); line-height: 1.55; }
-  .image-grid { display: grid; gap: 16px; }
-  .street-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .page-lede { margin-top: 32px; max-width: 40ch; }
+  .album-viewer { min-width: 0; }
   .image-item { margin: 0; min-width: 0; }
   .album-slide[hidden] { display: none; }
-  .image-placeholder { display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--bg-sunken); color: var(--mute); text-align: center; font-size: var(--type-small); }
-  .album-placeholder { aspect-ratio: 16 / 9; }
-  .street-placeholder { aspect-ratio: 4 / 5; }
-  .dubai-placeholder { aspect-ratio: 3 / 2; }
-  .image-item figcaption { margin-top: 8px; color: var(--mute); font-size: var(--type-small); }
-  .dubai-item { grid-column: 2; }
-  .invitation-section { padding-block: clamp(48px, 7vw, 96px); }
-  .invitation-layout { display: grid; grid-template-columns: minmax(220px, 0.38fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); }
-  .invitation-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
-  .invitation-item { display: flex; flex-direction: column; gap: 12px; }
-  .invitation-item h3 { margin: 0; font-size: var(--type-lead); line-height: 1.2; }
-  .contact-address { font-weight: 600; user-select: all; overflow-wrap: anywhere; }
-  @media (max-width: 768px) {
-    .story-layout, .invitation-layout { grid-template-columns: 1fr; }
-    .dubai-item { grid-column: 1; }
-    .street-grid { grid-template-columns: 1fr; }
+  .enlarge-photo { display: block; cursor: zoom-in; text-decoration: none; }
+  .enlarge-photo:hover { opacity: .94; }
+  .album-photo { width: 100%; height: min(30vw, 440px, max(180px, calc(100svh - 300px))); object-fit: contain; background: var(--bg-sunken); }
+  .image-item figcaption { margin-top: 8px; color: var(--mute); font-size: var(--type-small); line-height: 1.45; }
+  .collection-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin: 32px 0 0; }
+  .collection-stats > div { display: flex; flex-direction: column; gap: 8px; }
+  .collection-stats dt { font-size: var(--type-body); }
+  .collection-stats dd { order: -1; margin: 0; font-size: var(--type-heading); font-weight: 680; line-height: 1.1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+  .section { padding-block: clamp(48px, 6vw, 80px); }
+  .history-layout, .invitation-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 80px); }
+  .story-copy p + p { margin-top: 24px; }
+  .story-copy h2, .history-layout > h2, .invitation-section h2 { margin: 0 0 24px; font-size: var(--type-heading); line-height: 1.1; letter-spacing: -.035em; }
+  .story-copy h3 { margin: 0 0 16px; font-size: var(--type-lead); line-height: 1.2; }
+  .story-copy p { margin: 0; max-width: 60ch; font-size: var(--type-body); line-height: 1.55; }
+  .street-section { background: var(--bg-surface); }
+  .process-layout { max-width: 60ch; margin-bottom: 32px; }
+  .street-media { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .street-media > figure:first-child { grid-column: span 2; }
+  .street-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .street-photo { width: 100%; height: auto; }
+  .dubai-photo { width: 100%; height: auto; }
+  .contact-action { margin-top: 32px; }
+  :global(.pswp__sticker-caption) { position: absolute; bottom: 0; left: 0; right: 0; padding: 16px var(--gutter) max(20px, env(safe-area-inset-bottom)); color: var(--bg-canvas); background: var(--ink); font-family: var(--font); font-size: var(--type-body); line-height: 1.45; text-align: center; }
+  @media (max-width: 860px) {
+    .hero-layout { grid-template-columns: 1fr; gap: 32px; }
+    .hero-copy { max-width: 60ch; }
+    .page-lede { max-width: 60ch; }
+    .album-photo { height: auto; aspect-ratio: 16 / 9; max-height: 48svh; }
+  }
+  @media (max-width: 560px) {
+    .page-head { padding-block: 12px 32px; }
+    .breadcrumb { margin-bottom: 16px; }
+    .page-lede { margin-top: 24px; }
+    .collection-stats { grid-template-columns: 1fr; gap: 16px; margin-top: 24px; }
+    .collection-stats > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); align-items: baseline; gap: 4px 16px; }
+    .collection-stats dt { font-size: var(--type-small); }
+    .collection-stats dd { font-size: var(--type-lead); }
+    .history-layout, .invitation-layout { grid-template-columns: 1fr; gap: 32px; }
+    .street-media { grid-template-columns: 1fr; gap: 32px; }
+    .street-media > figure:first-child { grid-column: auto; }
+    .dubai-item { width: min(100%, 300px); justify-self: center; }
+    .contact-action { width: 100%; justify-content: center; }
   }
 </style>
