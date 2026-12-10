@@ -67,8 +67,8 @@ Elevation is achieved purely through tone steps, spatial padding, and scale — 
 - **`--ink` (`#0b0b0b`)**: Two dark surfaces only, each a deliberate full stop: the site footer, and the statement band on `/development`. A dark surface in the middle of a content page is a one-off device, not a general section style.
 
 ### Rules of Flat Surfaces
-- **No drop shadows in resting state**: Box shadows are strictly reserved for genuine floating overlays (the CV dropdown menu, system dialog modals, and the PhotoSwipe fullscreen bar).
-- **No 1px hairline divider rules**: Elements separate by whitespace and tonal difference. Lines are kept only for actual data tables, form fields, the active-page navigation indicator, and interactive interface mocks marked with `data-ui` (e.g. `ShumAssistantExplainer`).
+- **No drop shadows in resting state**: Box shadows are strictly reserved for genuine floating overlays (system dialog modals and the PhotoSwipe fullscreen bar).
+- **No 1px hairline divider rules**: Elements separate by whitespace and tonal difference. Lines are kept only for actual data tables, form fields, the active-page navigation indicator, interactive interface mocks marked with `data-ui` (e.g. `ShumAssistantExplainer`), and the top edge of the fixed phone section bar (§11a), which marks where a fixed surface meets scrolling content.
 - **Sharp 90-degree corners (`border-radius: 0`)**: All interface components (buttons, project cards, dialog boxes, menus, chips, badges, and portraits) must maintain crisp rectangular edges. No rounded corners (`border-radius: 0` is non-negotiable).
 
 ---
@@ -165,6 +165,7 @@ Rainbow spectrum gradients are a distinctive signature element of the site, but 
 3. **Art Section Headings**: All `h1` headings across the `/art/*` section (including the Art hub `/art`, Photography catalog `/art/photography`, individual photo collections `/art/photography/*`, and Licensing `/art/photography/licensing`) must feature the signature rainbow gradient (`var(--grad-spectrum)`).
 4. **Header Brand & Navigation Hover**: Dual-layer cross-fade on brand name and navigation items upon pointer hover.
 5. **Reading Progress Bar**: The fixed scroll-progress bar at the top of blog article pages (`/blog/*`) and development case study pages (`/development/*`) is filled with `var(--grad-spectrum)` and animated with the existing `rainbow-shimmer` keyframes. The randomizer script gives each page load a different palette.
+6. **Active Section Label (phones, owner decision 2026-12-10)**: In the fixed bottom section bar (§11a) the current section's letters themselves carry the palette, via `background-clip: text`. There is no edge rule and no underline. Because the spectrum's yellow (`#feda75`, 1.35:1) and sky (`#38bdf8`, 2.14:1) cannot carry 13px letters on white, text uses the derived `--grad-1t…--grad-7t` stops, which `Base.astro` recomputes from whichever theme it picks so every stop clears 4.6:1. The same derived stops are the only permitted rainbow for any text smaller than `--type-lead`.
 
 ### Prohibited Placements
 - Never apply rainbow gradients or rainbow borders to project cards, direction cards, or backgrounds in "What Would You Like to Explore?". Keep cards crisp, clean white surfaces.
@@ -172,7 +173,8 @@ Rainbow spectrum gradients are a distinctive signature element of the site, but 
 ### Hover Animation Spec
 - Two-layer cross-fade (`opacity: 0 -> 1`) with duration `260ms` and easing `cubic-bezier(0.16, 1, 0.3, 1)`.
 - Under `-webkit-background-clip: text`, the underlying base text transitions to `color: transparent` to eliminate dark anti-aliasing outlines.
-- A generative inline script in `Base.astro` rotates between three themes (*Apple Intelligence*, *Instagram Sunset*, *Cyber Prismatic*) and dynamic gradient angles on each page load.
+- A generative inline script in `Base.astro` rotates between three themes (*Apple Intelligence*, *Instagram Sunset*, *Cyber Prismatic*) and dynamic gradient angles on each page load. In the same pass it derives the text-safe stops `--grad-1t…--grad-7t` from the chosen palette (hue kept, lightness lowered until the contrast against white reaches 4.6:1).
+- Spectrum on text animates by turning the gradient angle (`@property --nav-angle`, `nav-spectrum`, 115deg to 475deg over 14s), not by sliding the background: a 40px word shows one or two stops of a sliding gradient, while a turning angle keeps every hue on the word. Under `prefers-reduced-motion` the angle stays still and the gradient remains visible.
 
 ---
 
@@ -312,6 +314,40 @@ their current looks must not change until each design is separately approved.
 ExploreIndex rows and Art catalog "direction" rows share one markup: label
 left, `↗` right, the arrow translates 3px up-right and turns `--signal`
 on hover.
+
+### 11a. Header and Section Bar (owner decision 2026-12-10)
+
+Approved after the mobile header audit and a local prototype
+(`scratch/header-bottom-panel.html`). It replaces the old phone header,
+which stacked the brand over the navigation, was 104px tall, and pushed
+`Download CV` off the right edge at 360px.
+
+- **Phones (`<= 768px`)**: the sticky header keeps only the name and the CV
+  action, 56px tall. The five sections move to a fixed bottom bar.
+- **Bar composition**: `AI, Talks, Art, Blog, Contact`, equal cells, Art
+  exactly in the middle. `AI` is the header-only short label for AI
+  Development, the same simplification as `Talks` for Education & Speaking
+  (spec §6). Cell height is 60px, above the 44px touch minimum.
+- **Contact lives in the bar and never in the header** (owner decision; the
+  header-Contact variant was rejected).
+- **Fifth cell rule**: while there are five sections the fifth cell is
+  Contact. A sixth section turns that cell into `More` and pushes Contact
+  and the new sections into a sheet above the bar, keeping the first four
+  cells fixed. A label that cannot fit its cell (measured with a text range,
+  not `scrollWidth`) must trigger `More` rather than clip the word.
+- **Active state**: the label carries the spectrum (§7.6) and turns bold
+  (700 against 500), so colour is never the only signal. Home has no cell
+  and therefore no marker.
+- **Surface**: the bar is opaque `--bg-surface` with a 1px `--rule-strong`
+  top edge, because a translucent bar over photographs drops the labels
+  below 4.5:1. It is not a floating overlay, so it carries no shadow.
+- **Space reservation**: `--section-bar-height` (61px plus the safe-area
+  inset) is added to `body` padding, so the footer ends where the bar
+  begins. `--header-height` is now defined globally (64px, 56px on phones)
+  instead of being guessed by each `calc()` fallback.
+- **Desktop (`>= 769px`)**: unchanged inline navigation, with the CV action
+  as a single `CV` + download-arrow button instead of the `Download CV`
+  dropdown (spec §8). The active desktop item keeps its crimson underline.
 
 ### Prohibitions Carried by This Standard
 - No new "tab-like" button rows: anything that switches content is either a

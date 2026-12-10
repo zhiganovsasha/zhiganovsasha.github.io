@@ -296,10 +296,10 @@ import Stepper from './nav/Stepper.astro';
   .status-note strong { color: var(--ink); font-weight: 550; }
   .pause-mark { display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 auto; background: var(--bg-sunken); color: var(--ink); font-weight: 700; }
   .context-note { max-width: 72ch; margin: 24px 0 0; }
-  .brain-nav { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-block: 14px; margin-block: 40px 64px; position: sticky; top: 64px; z-index: 10; background: var(--bg-canvas); }
+  .brain-nav { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-block: 14px; margin-block: 40px 64px; position: sticky; top: var(--header-height); z-index: 10; background: var(--bg-canvas); }
   .brain-nav a { display: inline-flex; align-items: center; min-height: 44px; flex-shrink: 0; font-size: var(--type-small); color: var(--mute); text-decoration: none; }
   .brain-nav a:hover, .brain-nav a[aria-current='location'] { color: var(--signal); text-decoration: underline; text-underline-offset: 6px; }
-  .brain-explainer section { scroll-margin-top: 160px; }
+  .brain-explainer section { scroll-margin-top: var(--brain-nav-offset, 160px); }
   .ingest-pipeline { display: grid; grid-template-columns: minmax(170px, 1fr) 48px minmax(180px, 1fr) 48px minmax(180px, 0.9fr) 48px minmax(170px, 1fr); gap: 12px; align-items: stretch; padding: clamp(24px, 3vw, 40px); }
   .ingest-sources, .extractors, .chunk-record, .search-indexes { padding: 24px; min-width: 0; }
   .ingest-sources, .extractors, .search-indexes { background: var(--bg-sunken); }
@@ -416,7 +416,7 @@ import Stepper from './nav/Stepper.astro';
     .answer-path { grid-template-columns: 1fr; gap: 16px; padding: 24px 20px; }
     .answer-connector { grid-template-columns: 1fr auto; justify-items: start; padding-inline: 8px; }
     .answer-connector b { transform: rotate(90deg); font-size: var(--type-lead); }
-    .brain-nav { gap: 16px; margin-block: 32px 48px; top: 64px; }
+    .brain-nav { gap: 16px; margin-block: 32px 48px; }
     .brain-explainer figcaption { padding: 16px 20px; }
     .ingest-pipeline { grid-template-columns: 1fr; gap: 16px; }
     .query-node { padding: 24px 20px; }
@@ -478,6 +478,20 @@ import Stepper from './nav/Stepper.astro';
     }
   }
   const sectionLinks = document.querySelectorAll<HTMLAnchorElement>('.brain-nav a');
+  // The sticky in-page nav wraps to two to four rows on phones, so an anchor
+  // target needs header height plus whatever the nav currently occupies.
+  // A fixed number either hid the heading or left a gap.
+  const brainNav = document.querySelector<HTMLElement>('.brain-nav');
+  if (brainNav) {
+    const syncAnchorOffset = () => {
+      const header = document.querySelector<HTMLElement>('.site-header');
+      const top = header ? header.getBoundingClientRect().height : 0;
+      const offset = Math.round(top + brainNav.getBoundingClientRect().height + 12);
+      document.documentElement.style.setProperty('--brain-nav-offset', offset + 'px');
+    };
+    syncAnchorOffset();
+    window.addEventListener('resize', syncAnchorOffset, { passive: true });
+  }
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {

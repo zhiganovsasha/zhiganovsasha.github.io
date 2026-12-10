@@ -73,8 +73,9 @@ Speaking, and Blog are visible directions but remain unavailable until later.
   accessible unavailable-state modal behavior without changing the URL.
 - Primary navigation contains Home, AI Development, and Contact.
 - The first version has no language or theme switcher.
-- CV choices are AI Developer, Creative Director, and Educator & Speaker; only AI
-  Developer is initially active.
+- CV is one action, not a menu: a single `CV` button downloads the AI Developer
+  PDF. Creative Director and Educator & Speaker CVs stay planned until their
+  documents exist.
 - Full project stacks belong inside case studies.
 - Project claims, roles, results, clients, integrations, and production status
   must be supported by the approved specification and source repositories.
