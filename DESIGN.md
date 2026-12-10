@@ -345,9 +345,12 @@ which stacked the brand over the navigation, was 104px tall, and pushed
   inset) is added to `body` padding, so the footer ends where the bar
   begins. `--header-height` is now defined globally (64px, 56px on phones)
   instead of being guessed by each `calc()` fallback.
-- **Desktop (`>= 769px`)**: unchanged inline navigation, with the CV action
-  as a single `CV` + download-arrow button instead of the `Download CV`
-  dropdown (spec §8). The active desktop item keeps its crimson underline.
+- **Desktop (`>= 769px`)**: unchanged inline navigation. The CV action is a
+  `CV` button with a monospace `+` / `−` indicator that opens a list of CV
+  formats instead of downloading one file directly (spec §8; the single-file
+  button of the 2026-12-10 morning decision was revised the same day once a
+  second live PDF existed). The active desktop item keeps its crimson
+  underline.
 
 ### Prohibitions Carried by This Standard
 - No new "tab-like" button rows: anything that switches content is either a
