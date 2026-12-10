@@ -331,17 +331,20 @@ const projects = [
     display: block;
   }
 
-  .statement {
-    background: var(--bg-sunken);
+  .section.statement {
+    background: var(--ink);
+    color: var(--bg-canvas);
+    padding-block: clamp(72px, 10vw, 140px);
   }
 
   .statement-text {
     margin: 0;
     max-width: 24ch;
-    font-size: var(--type-heading);
+    font-size: var(--type-statement);
     font-weight: 640;
-    letter-spacing: -0.035em;
-    line-height: 1.08;
+    letter-spacing: -0.045em;
+    line-height: 1.02;
+    text-wrap: balance;
   }
 
   @media (max-width: 860px) {

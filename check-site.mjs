@@ -88,10 +88,15 @@ check(
 const mailto = await page.locator('a[href^="mailto:"]').count();
 check('no mailto links anywhere', mailto === 0);
 
-// Case study back link
+// Case study back link (unified BackLink component, DESIGN.md §11)
 await page.goto(base + '/development/blob-tracker');
-await page.click('.back');
-check('back link returns to /development', page.url() === base + '/development');
+const backLink = page.getByRole('link', { name: 'Back to AI Development' });
+const backLinkCount = await backLink.count();
+check('case study has a back link', backLinkCount === 1, String(backLinkCount));
+if (backLinkCount === 1) {
+  await backLink.click();
+  check('back link returns to /development', page.url() === base + '/development', page.url());
+}
 
 // Mobile: dialog opens on tap
 const mob = await browser.newPage({

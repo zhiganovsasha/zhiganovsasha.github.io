@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { PHOTO_COLLECTIONS } from '../../content.config';
 import worksData from '../../data/shum-works.json';
+import albumSpreads from '../../data/sticker-album.json';
 
 const allPhotos = (await getCollection('photos'))
   .map((entry) => entry.data)
@@ -82,6 +83,27 @@ const photoPreviewImages = Array.from(photoPreviewSet);
               rel="noopener"
             >
               studio-shum.art <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+      </article>
+
+      <article class="entry-row js-cursor-row" aria-labelledby="stickers-entry-title" data-images={JSON.stringify(albumSpreads.map((photo) => photo.src))}>
+        <div class="entry-left">
+          <h2 id="stickers-entry-title" class="entry-title">
+            <a href="/art/sticker-art" class="entry-title-link">Stickers</a>
+          </h2>
+          <p class="entry-facts">A growing collection since 2018</p>
+        </div>
+        <div class="entry-right">
+          <p class="entry-desc">
+            Since 2018, I have kept stickers in one album. I buy some, receive
+            others as gifts, and collect selected street art stickers with my
+            wife. The album is available for temporary exhibition.
+          </p>
+          <div class="entry-actions">
+            <a class="btn btn-primary" href="/art/sticker-art">
+              Explore Stickers <span aria-hidden="true">↗</span>
             </a>
           </div>
         </div>
