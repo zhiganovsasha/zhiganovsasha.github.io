@@ -1,0 +1,140 @@
+---
+import Base from '../../layouts/Base.astro';
+import BackLink from '../../components/nav/BackLink.astro';
+import Carousel from '../../components/nav/Carousel.astro';
+
+const albumSpreads = Array.from({ length: 10 }, (_, index) => `Selected album spread ${index + 1}`);
+const streetPhotos = ['Collecting on the street 1', 'Collecting on the street 2'];
+---
+
+<Base
+  title="Sticker Art — Alexander Zhiganov"
+  description="Alexander Zhiganov's sticker collection, kept in one album since 2018. Selected spreads, stickers collected from the street, and exhibition inquiries."
+  current="art"
+>
+  <header class="page-head">
+    <div class="wrap">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <BackLink href="/art" label="Back to Art" />
+      </nav>
+      <h1 class="display rainbow-gradient">Sticker Art</h1>
+      <p class="lede page-lede">
+        I have kept a sticker collection in one album since 2018. I buy some
+        stickers, receive others as gifts, and bring home the ones my wife and I
+        select from the street.
+      </p>
+    </div>
+  </header>
+
+    <section class="section story-section album-section" aria-labelledby="album-title">
+      <div class="wrap album-layout">
+        <div class="story-copy album-copy">
+          <h2 id="album-title">Selected album spreads</h2>
+          <p>
+            I chose these pages from the album to show part of the collection.
+            I keep adding stickers as I find them.
+          </p>
+        </div>
+        <Carousel id="sticker-album" class="album-carousel" label="Selected album spreads" total={albumSpreads.length}>
+          {albumSpreads.map((label, index) => (
+            <figure class="image-item album-slide" data-slide hidden={index > 0}>
+              <div class="image-placeholder album-placeholder" role="img" aria-label={`${label}: photograph to be added`}>
+                <span>Album photograph to be added</span>
+              </div>
+              <figcaption>{label}</figcaption>
+            </figure>
+          ))}
+        </Carousel>
+      </div>
+    </section>
+
+    <section class="section story-section" aria-labelledby="street-title">
+      <div class="wrap story-layout">
+        <div class="story-copy">
+          <h2 id="street-title">From the streets</h2>
+          <p>
+            My wife and I look for stickers left by street artists. We choose
+            the ones that catch our eye, remove them from the street, and place
+            them in the album. For me, this is a way to preserve a part of
+            street art.
+          </p>
+        </div>
+        <div class="image-grid street-grid">
+          {streetPhotos.map((label) => (
+            <figure class="image-item">
+              <div class="image-placeholder street-placeholder" role="img" aria-label={`${label}: photograph to be added`}>
+                <span>Process photograph to be added</span>
+              </div>
+              <figcaption>{label}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <figure class="image-item dubai-item">
+          <div class="image-placeholder dubai-placeholder" role="img" aria-label="Stickers collected in the Alserkal area of Dubai: photograph to be added">
+            <span>Dubai photograph to be added</span>
+          </div>
+          <figcaption>Stickers we collected in the Alserkal area of Dubai</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section invitation-section" aria-labelledby="invitation-title">
+      <div class="wrap invitation-layout">
+        <h2 id="invitation-title">Get in touch</h2>
+        <div class="invitation-copy">
+          <div class="invitation-item">
+            <h3>Send me your stickers</h3>
+            <p>
+              If you make stickers, or your company has made some, I'd like to
+              see them. Write to me and we can discuss adding them to the album.
+            </p>
+          </div>
+          <div class="invitation-item">
+            <h3>Exhibit the album</h3>
+            <p>
+              I can make the album available for a temporary exhibition. Tell
+              me about your space and proposed dates, and we can discuss the
+              conditions. I want the album to help keep sticker culture visible.
+            </p>
+          </div>
+          <p class="contact-address">zhiganovalex@gmail.com</p>
+        </div>
+      </div>
+    </section>
+</Base>
+
+<style>
+  .page-head { padding-block: clamp(40px, 6vw, 88px) clamp(32px, 4vw, 56px); background: var(--bg-surface); }
+  .breadcrumb { margin-bottom: 20px; }
+  .page-head h1 { margin: 0; }
+  .page-lede { margin-top: 24px; max-width: 60ch; }
+  .story-section { padding-block: clamp(48px, 7vw, 96px); }
+  .story-section + .story-section { background: var(--bg-surface); }
+  .story-layout { display: grid; grid-template-columns: minmax(220px, 0.38fr) minmax(0, 1fr); gap: 32px clamp(32px, 5vw, 80px); }
+  .album-layout { display: flex; flex-direction: column; gap: clamp(24px, 4vw, 48px); }
+  .album-copy { max-width: 60ch; }
+  .album-carousel { display: block; width: 100%; }
+  .story-copy h2, .invitation-layout h2 { margin: 0 0 20px; font-size: var(--type-heading); line-height: 1.1; letter-spacing: -0.035em; }
+  .story-copy p, .invitation-copy p { margin: 0; max-width: 60ch; font-size: var(--type-body); line-height: 1.55; }
+  .image-grid { display: grid; gap: 16px; }
+  .street-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .image-item { margin: 0; min-width: 0; }
+  .album-slide[hidden] { display: none; }
+  .image-placeholder { display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--bg-sunken); color: var(--mute); text-align: center; font-size: var(--type-small); }
+  .album-placeholder { aspect-ratio: 16 / 9; }
+  .street-placeholder { aspect-ratio: 4 / 5; }
+  .dubai-placeholder { aspect-ratio: 3 / 2; }
+  .image-item figcaption { margin-top: 8px; color: var(--mute); font-size: var(--type-small); }
+  .dubai-item { grid-column: 2; }
+  .invitation-section { padding-block: clamp(48px, 7vw, 96px); }
+  .invitation-layout { display: grid; grid-template-columns: minmax(220px, 0.38fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); }
+  .invitation-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
+  .invitation-item { display: flex; flex-direction: column; gap: 12px; }
+  .invitation-item h3 { margin: 0; font-size: var(--type-lead); line-height: 1.2; }
+  .contact-address { font-weight: 600; user-select: all; overflow-wrap: anywhere; }
+  @media (max-width: 768px) {
+    .story-layout, .invitation-layout { grid-template-columns: 1fr; }
+    .dubai-item { grid-column: 1; }
+    .street-grid { grid-template-columns: 1fr; }
+  }
+</style>
