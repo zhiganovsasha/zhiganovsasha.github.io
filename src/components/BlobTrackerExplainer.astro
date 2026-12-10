@@ -494,7 +494,7 @@ const stack = [
   .style-tabs-slot { flex: 1 1 100%; }
   .connection-control { display: flex; gap: 8px; align-items: center; min-height: 44px; font-size: var(--type-small); cursor: pointer; }
   .connection-control input { accent-color: var(--signal); width: 18px; height: 18px; margin: 0; }
-  .blob-nav { display: flex; flex-wrap: wrap; gap: 4px 24px; padding-block: 10px; margin-block: -40px -32px; position: sticky; top: 64px; z-index: 10; background: var(--bg-canvas); font-size: var(--type-small); }
+  .blob-nav { display: flex; flex-wrap: wrap; gap: 4px 24px; padding-block: 10px; margin-block: -40px -32px; position: sticky; top: var(--header-height); z-index: 10; background: var(--bg-canvas); font-size: var(--type-small); }
   .blob-nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--mute); text-decoration: none; }
   .blob-nav a:hover, .blob-nav a[aria-current='location'] { color: var(--signal); text-decoration: underline; text-underline-offset: 6px; }
   .interface-figure { background: var(--bg-surface); }
@@ -599,7 +599,7 @@ const stack = [
     .blob-explainer { gap: 64px; }
     .blob-explainer section { gap: 24px; scroll-margin-top: 208px; }
     .blob-explainer h2 { max-width: none; }
-    .blob-nav { gap: 0 16px; margin-block: -16px 0; top: 104px; }
+    .blob-nav { gap: 0 16px; margin-block: -16px 0; }
     .view-switch-slot { display: block; }
     .video-pair { grid-template-columns: minmax(0, 1fr); }
     [data-mobile-view='source'] .comparison-pane[data-pane='result'], [data-mobile-view='result'] .comparison-pane[data-pane='source'] { display: none; }

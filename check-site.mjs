@@ -46,19 +46,11 @@ const artBrokenImgs = await page.evaluate(() =>
 );
 check('/art has no broken images on load', artBrokenImgs === 0, String(artBrokenImgs));
 
-// CV dropdown
-await page.click('.cv-trigger');
-check('CV menu opens', await page.locator('.cv-menu.open').isVisible());
-check(
-  'CV menu aria-expanded',
-  (await page.getAttribute('.cv-trigger', 'aria-expanded')) === 'true'
-);
-const cvHref = await page.getAttribute('.cv-menu a', 'href');
-check('CV active item href', cvHref === '/cv/Alexander-Zhiganov-CV-AI-Developer.pdf', cvHref);
-const disabled = await page.locator('.cv-menu span[aria-disabled="true"]').count();
-check('CV disabled items count', disabled === 2, String(disabled));
-await page.keyboard.press('Escape');
-check('CV menu closes on Escape', !(await page.locator('.cv-menu.open').isVisible()));
+// CV download: one direct link, no dropdown (owner decision 2026-12-10)
+const cvHref = await page.getAttribute('.cv-download', 'href');
+check('CV link href', cvHref === '/cv/Alexander-Zhiganov-CV-AI-Developer.pdf', cvHref);
+check('CV link downloads', (await page.getAttribute('.cv-download', 'download')) !== null);
+check('CV dropdown removed', (await page.locator('.cv-menu, .cv-trigger').count()) === 0);
 
 // CV PDF reachable
 const resp = await page.request.get(base + '/cv/Alexander-Zhiganov-CV-AI-Developer.pdf');
@@ -110,6 +102,101 @@ const mobOverflow = await mob.evaluate(
   () => document.documentElement.scrollWidth <= document.documentElement.clientWidth
 );
 check('mobile home no horizontal overflow', mobOverflow);
+
+// Mobile section bar (DESIGN.md §11a)
+const bar = await mob.evaluate(() => {
+  const nav = document.querySelector('.section-bar');
+  if (!nav) return null;
+  const cells = [...nav.querySelectorAll('a')];
+  return {
+    visible: getComputedStyle(nav).display !== 'none',
+    labels: cells.map((c) => c.textContent.trim()),
+    cells: cells.length,
+    mid: cells[Math.floor(cells.length / 2)]?.textContent.trim(),
+    headerNav: getComputedStyle(document.querySelector('.main-nav')).display,
+    height: Math.round(cells[0].getBoundingClientRect().height),
+    width: Math.round(cells[0].getBoundingClientRect().width),
+  };
+});
+check('section bar visible on mobile', bar?.visible === true);
+check('section bar has five sections', bar?.cells === 5, String(bar?.cells));
+check('section bar labels', bar?.labels.join(',') === 'AI,Talks,Art,Blog,Contact', bar?.labels.join(','));
+check('Art sits in the middle', bar?.mid === 'Art', String(bar?.mid));
+check('desktop nav hidden on mobile', bar?.headerNav === 'none', String(bar?.headerNav));
+check('section bar cells are 44px tall', (bar?.height ?? 0) >= 44, String(bar?.height));
+
+await mob.goto(base + '/art');
+const artCurrent = await mob.evaluate(() => {
+  const active = document.querySelector('.section-bar a[aria-current="page"]');
+  if (!active) return null;
+  const lbl = active.querySelector('.lbl');
+  const cs = getComputedStyle(lbl);
+  return {
+    label: active.textContent.trim(),
+    weight: cs.fontWeight,
+    clip: cs.webkitBackgroundClip,
+    fill: cs.webkitTextFillColor,
+  };
+});
+check('active section marked in bar', artCurrent?.label === 'Art', String(artCurrent?.label));
+check('active section weight differs', artCurrent?.weight === '700', String(artCurrent?.weight));
+check(
+  'active section is filled with the spectrum',
+  artCurrent?.clip === 'text' && artCurrent?.fill === 'rgba(0, 0, 0, 0)',
+  JSON.stringify(artCurrent)
+);
+const contactLinks = await mob.evaluate(() => {
+  const visible = (el) => el.getClientRects().length > 0;
+  return {
+    bar: [...document.querySelectorAll('.section-bar a[href="#contact"]')].filter(visible).length,
+    header: [...document.querySelectorAll('.site-header a[href="#contact"]')].filter(visible)
+      .length,
+  };
+});
+check(
+  'contact lives in the bar, not the header',
+  contactLinks.bar === 1 && contactLinks.header === 0,
+  JSON.stringify(contactLinks)
+);
+
+// The bar is opaque and the page reserves its height, so the footer is never
+// hidden behind it (DESIGN.md §11a).
+await mob.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+await mob.waitForTimeout(150);
+const barBottom = await mob.evaluate(() => {
+  const barEl = document.querySelector('.section-bar');
+  const footer = document.getElementById('contact');
+  const cs = getComputedStyle(barEl);
+  const alpha = cs.backgroundColor.match(/rgba?\(([^)]+)\)/)?.[1].split(',')[3];
+  return {
+    clears: footer.getBoundingClientRect().bottom <= barEl.getBoundingClientRect().top + 1,
+    opaque: alpha === undefined || Number(alpha) === 1,
+    reserved: getComputedStyle(document.body).paddingBottom,
+  };
+});
+check('footer clears the section bar', barBottom.clears);
+check('section bar is opaque', barBottom.opaque);
+check('page reserves the bar height', parseFloat(barBottom.reserved) >= 44, barBottom.reserved);
+
+// Sticky in-page nav on case studies: an anchor target must land below it,
+// not underneath it (the nav wraps to several rows on phones).
+await mob.goto(base + '/development/shum-brain');
+await mob.click('.brain-nav a:nth-child(3)');
+await mob.waitForTimeout(600);
+const anchorLanding = await mob.evaluate(() => {
+  const navEl = document.querySelector('.brain-nav');
+  const heading = document.querySelector(location.hash + ' h2');
+  return {
+    headingTop: Math.round(heading.getBoundingClientRect().top),
+    navBottom: Math.round(navEl.getBoundingClientRect().bottom),
+  };
+});
+check(
+  'case study anchor lands below the sticky nav',
+  anchorLanding.headingTop >= anchorLanding.navBottom &&
+    anchorLanding.headingTop <= anchorLanding.navBottom + 120,
+  JSON.stringify(anchorLanding)
+);
 
 // 404 page renders site layout
 const resp404 = await page.goto(base + '/nonexistent-page-check');

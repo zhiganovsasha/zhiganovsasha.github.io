@@ -60,12 +60,35 @@
     var(--grad-6) 84%,
     var(--grad-7) 100%
   );
+  /* Text-safe twins of the same palette. The spectrum's yellow (#feda75)
+     and sky (#38bdf8) sit at 1.35:1 and 2.14:1 on white, so they cannot
+     carry 13px letters; these are the same hues darkened to 4.6:1.
+     Base.astro recomputes them from whichever theme it picks on load.
+     The values below are the fallback for the first theme. */
+  --grad-1t: #4f5bd5;
+  --grad-2t: #962fbf;
+  --grad-3t: #d62976;
+  --grad-4t: #bd5504;
+  --grad-5t: #926c01;
+  --grad-6t: #067baf;
+  --grad-7t: #4f5bd5;
+  /* Stop list only, without an angle: the angle is animated per element
+     (see --nav-angle and nav-spectrum below). A gradient token that carries
+     var(--nav-angle) resolves once on :root and then stops moving. */
+  --grad-stops-text: var(--grad-1t) 0%, var(--grad-2t) 16%, var(--grad-3t) 34%,
+    var(--grad-4t) 52%, var(--grad-5t) 68%, var(--grad-6t) 84%, var(--grad-7t) 100%;
   --shadow-xs: 0 1px 2px rgba(11, 11, 11, 0.04);
   --shadow-sm: 0 1px 3px rgba(11, 11, 11, 0.05), 0 1px 2px rgba(11, 11, 11, 0.02);
   --shadow-md: 0 4px 14px -2px rgba(11, 11, 11, 0.07), 0 2px 4px -1px rgba(11, 11, 11, 0.03);
   --shadow-lg: 0 14px 34px -4px rgba(11, 11, 11, 0.12), 0 4px 8px -2px rgba(11, 11, 11, 0.04);
   --gutter: clamp(16px, 4vw, 56px);
   --maxw: 1360px;
+  /* Height of the sticky header, for the sticky columns that pin below it.
+     Was never defined, so every calc() fell back to its 64px guess. */
+  --header-height: calc(64px + env(safe-area-inset-top, 0px));
+  /* Height of the fixed section bar: a 60px cell plus its 1px top rule.
+     The page reserves exactly this much space at the bottom. */
+  --section-bar-height: calc(61px + env(safe-area-inset-bottom, 0px));
   --font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Arial,
     sans-serif;
   --font-ru: 'Medeo Sans', 'Inter Variable', 'Inter', system-ui, -apple-system,
@@ -131,6 +154,19 @@ html[lang='ru'] {
   scroll-margin-top: 80px;
 }
 
+/* Phones: the sticky header shrinks to the name row, the section bar takes
+   the bottom edge, and the page reserves exactly its height so the footer
+   ends where the bar begins. */
+@media (max-width: 768px) {
+  :root {
+    --header-height: calc(56px + env(safe-area-inset-top, 0px));
+  }
+
+  body {
+    padding-bottom: var(--section-bar-height);
+  }
+}
+
 body {
   margin: 0;
   background: var(--bg-canvas);
@@ -187,7 +223,7 @@ a,
 button,
 summary,
 .btn,
-.cv-trigger,
+.cv-download,
 .gallery-arrow,
 .copy-btn,
 .dir-row {
@@ -378,6 +414,12 @@ table.sr-only caption {
   transform: translateY(1px);
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.6vw, 40px);
+}
+
 .main-nav {
   display: flex;
   align-items: center;
@@ -446,6 +488,25 @@ table.sr-only caption {
   }
 }
 
+/* The active navigation label is filled with the palette itself. The angle
+   turns instead of the background sliding: a 40px word shows one or two
+   stops of a sliding gradient, while a turning angle keeps every hue on the
+   word at once. 115deg + 360deg closes the loop seamlessly. */
+@property --nav-angle {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 115deg;
+}
+
+@keyframes nav-spectrum {
+  from {
+    --nav-angle: 115deg;
+  }
+  to {
+    --nav-angle: 475deg;
+  }
+}
+
 .main-nav > a:active {
   transform: translateY(1px);
 }
@@ -458,145 +519,110 @@ table.sr-only caption {
   text-underline-offset: 8px;
 }
 
-/* ---------- CV dropdown ---------- */
+/* ---------- CV download ---------- */
 
-.cv {
-  position: relative;
-}
-
-.cv-trigger {
-  font: inherit;
-  font-size: var(--type-small);
+/* One action, no menu: the closed state used to hide the only live format
+   behind a dropdown (owner decision 2026-12-10). */
+.cv-download {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-height: 44px;
-  padding: 8px 14px;
+  padding: 0 12px;
   background: var(--ink);
   color: #fff;
-  border: 0;
-  border-radius: 0;
-  cursor: pointer;
+  font-size: var(--type-small);
+  font-weight: 550;
+  text-decoration: none;
   white-space: nowrap;
-  transition:
-    background var(--dur-fast) var(--ease-out),
-    border-color var(--dur-fast) var(--ease-out),
-    transform var(--dur-fast) var(--ease-out);
+  transition: background var(--dur-fast) var(--ease-out);
 }
 
-.cv-trigger:hover {
+.cv-download:hover {
   background: var(--signal);
-  border-color: var(--signal);
 }
 
-.cv-trigger:active {
+.cv-download:active {
   transform: translateY(1px);
 }
 
-.cv-trigger .chev {
-  transition: transform var(--dur-fast) var(--ease-out);
-}
-
-.cv-trigger[aria-expanded='true'] .chev {
-  transform: rotate(180deg);
-}
-
-.cv-menu {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 8px);
-  min-width: 240px;
-  max-width: calc(100vw - 32px);
-  margin: 0;
-  padding: 6px;
-  list-style: none;
-  background: var(--bg-surface);
-  border: 1px solid var(--rule-strong); /* taste-skill-ignore: floating menu keeps its frame */
-  box-shadow: var(--shadow-lg); /* taste-skill-ignore: a real floating overlay */
-  overscroll-behavior: contain;
-  display: none;
-  opacity: 0;
-  transform: translateY(-4px) scale(0.98);
-  transition:
-    opacity var(--dur-fast) var(--ease-out),
-    transform var(--dur-fast) var(--ease-out);
-}
-
-.cv-menu.open {
+.cv-download svg {
   display: block;
-  opacity: 1;
-  transform: translateY(0) scale(1);
+  flex: none;
 }
 
-@starting-style {
-  .cv-menu.open {
-    opacity: 0;
-    transform: translateY(-4px) scale(0.98);
-  }
+/* ---------- section bar (phones) ---------- */
+
+/* Fixed bottom navigation: five sections, Art exactly in the middle,
+   Contact only here. Shown at <= 768px, see Header.astro. */
+.section-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 60;
+  display: none;
+  /* Opaque on purpose: a translucent bar sits over photographs on the art
+     pages, and 90% of #f6f6f7 over a dark frame drops the active label to
+     about 3.4:1. A white surface keeps every label above 4.5:1 and follows
+     the tone-step elevation rule instead of borrowing the header's blur. */
+  background: var(--bg-surface);
+  border-top: 1px solid var(--rule-strong); /* taste-skill-ignore: boundary between a fixed bar and scrolling content */
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-.cv-menu a,
-.cv-menu li > span {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  min-height: 44px;
-  padding: 10px 12px;
-  box-sizing: border-box;
-  text-decoration: none;
+.section-bar > a {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 60px;
+  display: grid;
+  place-items: center;
+  padding: 6px 4px;
   font-size: var(--type-small);
-}
-
-.cv-menu a {
-  color: var(--ink);
+  line-height: 1.15;
+  font-weight: 500;
+  color: var(--mute);
+  text-decoration: none;
+  text-align: center;
   transition:
-    background var(--dur-fast) var(--ease-out),
-    transform var(--dur-fast) var(--ease-out);
+    color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
 }
 
-.cv-menu a:hover {
+.section-bar > a:hover {
+  color: var(--ink);
   background: var(--bg-sunken);
 }
 
-.cv-menu a:active {
-  background: var(--field);
-  transform: translateY(1px);
+/* The active cell keeps the white surface under its gradient letters: on
+   --bg-sunken the derived stops fall to about 4.3:1. Keyboard focus keeps the
+   global 2px outline, so no background change is needed for it. */
+.section-bar > a[aria-current='page']:hover {
+  background: var(--bg-surface);
 }
 
-.cv-menu a .get {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 48px;
-  min-height: auto;
-  padding: 2px 6px;
-  box-sizing: border-box;
-  line-height: 1.2;
-  color: var(--signal);
-  font-size: var(--type-small);
+/* The active section carries the spectrum in its own letters: no edge rule,
+   no underline. The weight changes too, so colour is never the only signal. */
+.section-bar > a[aria-current='page'] {
+  color: var(--ink);
+  font-weight: 700;
 }
 
-.cv-menu li > span {
-  color: var(--faint);
-  cursor: default;
+.section-bar > a > .lbl {
+  display: inline-block;
 }
 
-.cv-menu .cv-status {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 48px;
-  min-height: auto;
-  padding: 2px 6px;
-  box-sizing: border-box;
-  line-height: 1.2;
-  font-size: var(--type-small);
-  letter-spacing: 0;
-    color: var(--faint);
-    border: 1px solid var(--rule); /* taste-skill-ignore: status chip inside the floating CV menu */
+@supports ((background-clip: text) or (-webkit-background-clip: text)) { /* taste-skill-ignore: approved active-nav spectrum (DESIGN.md section 7) */
+  .section-bar > a[aria-current='page'] > .lbl {
+    background-image: linear-gradient(var(--nav-angle), var(--grad-stops-text));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: nav-spectrum 14s linear infinite;
   }
+}
+
+/* Under prefers-reduced-motion the global rule at the end of this file stops
+   the animation; the gradient itself stays visible. */
 
 /* ---------- buttons ---------- */
 
