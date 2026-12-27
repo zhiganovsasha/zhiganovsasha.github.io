@@ -48,12 +48,23 @@ const seriesSlugs = new Set(seriesGroups.map((g) => g.series.slug));
 const standalonePhotos = collectionPhotos.filter(
   (p) => !p.series || !seriesSlugs.has(p.series)
 );
+
+// With rel=expect, the first render waits until the last gallery on the page
+// is parsed. The inline layout script inside PhotoGallery then runs before
+// first paint, so cards never appear unsized (layout shift / CLS).
+const lastGalleryId = standalonePhotos.length
+  ? `collection-${collectionMeta.slug}-gallery`
+  : seriesGroups.length
+    ? `series-${seriesGroups[seriesGroups.length - 1].series.slug}-gallery`
+    : undefined;
+const renderBlockId = lastGalleryId ? `${lastGalleryId}-layout-bound` : undefined;
 ---
 
 <Base
   title={`${collectionMeta.title} — Photography — Alexander Zhiganov`}
   description={`${collectionMeta.title} photography collection by Alexander Zhiganov: ${collectionMeta.description}`}
   current="art"
+  renderBlock={renderBlockId}
 >
   <header class="page-head">
     <div class="wrap">

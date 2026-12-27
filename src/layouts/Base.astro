@@ -8,6 +8,10 @@ interface Props {
   description?: string;
   current?: 'home' | 'development' | 'art' | 'education' | 'contact' | 'blog';
   lang?: string;
+  /** id of an element near the end of the page: with rel=expect, first render
+      waits until that element is parsed (used to let inline gallery layout
+      scripts run before the first paint, preventing layout shift). */
+  renderBlock?: string;
 }
 
 const {
@@ -15,6 +19,7 @@ const {
   description = 'Alexander Zhiganov, Creative Technologist. I bring ideas to life across art, technology, and AI, from research to finished work.',
   current,
   lang = 'en',
+  renderBlock,
 } = Astro.props;
 ---
 
@@ -41,6 +46,9 @@ const {
       />
     )}
     <title>{title}</title>
+    {renderBlock && (
+      <link rel="expect" href={`#${renderBlock}`} blocking="render" />
+    )}
     <script is:inline>
       (function() {
         var palettes = [

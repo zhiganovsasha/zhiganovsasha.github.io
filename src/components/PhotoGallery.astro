@@ -125,6 +125,88 @@ const jsonLdPayload = includeJsonLd
   </ul>
 </div>
 
+<script is:inline define:vars={{ galleryId }}>
+  // Justified-row layout must be applied before first paint: sizing the cards
+  // from a deferred script after paint was the main source of layout shift
+  // (CLS) on gallery pages. The inline script blocks parsing, so the geometry
+  // below is already in place when the browser paints for the first time.
+  // ResizeObserver keeps it correct on resizes and when a collapsed series
+  // accordion opens the grid.
+  (function () {
+    var grid = document.getElementById(galleryId);
+    if (!grid) return;
+    var cards = Array.prototype.slice.call(grid.querySelectorAll('.photo-card'));
+    if (!cards.length) return;
+
+    var layoutJustifiedGrid = function () {
+      var containerWidth = grid.clientWidth;
+      if (!containerWidth) return;
+
+      if (window.innerWidth < 520) {
+        cards.forEach(function (card) {
+          card.style.width = '';
+          card.style.height = '';
+        });
+        return;
+      }
+
+      var computedGap = parseFloat(getComputedStyle(grid).columnGap || '20') || 20;
+      var targetHeight =
+        window.innerWidth < 768 ? 250 : window.innerWidth < 1080 ? 300 : 350;
+
+      var row = [];
+      var rowRatioSum = 0;
+
+      var flushRow = function (items, ratioSum, isLastRow) {
+        var totalGap = computedGap * (items.length - 1);
+        var availWidth = containerWidth - totalGap;
+        var rawHeight = availWidth / ratioSum;
+        var rowHeight = isLastRow
+          ? Math.min(rawHeight, targetHeight * 1.15)
+          : rawHeight;
+
+        var usedWidth = 0;
+        items.forEach(function (item, i) {
+          var isLastInFullRow = !isLastRow && i === items.length - 1;
+          var itemWidth = isLastInFullRow
+            ? Math.max(40, availWidth - usedWidth)
+            : Math.round(rowHeight * item.ratio * 100) / 100;
+          usedWidth += itemWidth;
+          item.el.style.width = itemWidth + 'px';
+          item.el.style.height = Math.round(rowHeight * 100) / 100 + 'px';
+        });
+      };
+
+      cards.forEach(function (card, idx) {
+        var ratio = parseFloat(card.getAttribute('data-ratio') || '1') || 1;
+        row.push({ el: card, ratio: ratio });
+        rowRatioSum += ratio;
+
+        var projectedWidth =
+          rowRatioSum * targetHeight + computedGap * (row.length - 1);
+        if (projectedWidth >= containerWidth) {
+          flushRow(row, rowRatioSum, false);
+          row = [];
+          rowRatioSum = 0;
+        } else if (idx === cards.length - 1 && row.length > 0) {
+          flushRow(row, rowRatioSum, true);
+        }
+      });
+    };
+
+    layoutJustifiedGrid();
+
+    if (typeof ResizeObserver !== 'undefined' && !grid.hasAttribute('data-layout-bound')) {
+      grid.setAttribute('data-layout-bound', 'true');
+      var ro = new ResizeObserver(layoutJustifiedGrid);
+      ro.observe(grid);
+    }
+  })();
+</script>
+<!-- Render-blocking anchor (see Base.astro rel=expect): placed after the
+     layout script so first paint waits until the script above has run. -->
+<span id={`${galleryId}-layout-bound`} hidden aria-hidden="true"></span>
+
 <!-- The print/license inquiry dialog lives in PhotoInquiryDialog.astro, rendered once per page. -->
 
 <script>
@@ -202,81 +284,7 @@ const jsonLdPayload = includeJsonLd
       });
     }
 
-    // 2. Justified-row layout preserving natural aspect ratios
-    const layoutJustifiedGrid = (grid: HTMLElement) => {
-      const cards = Array.from(grid.querySelectorAll<HTMLElement>('.photo-card'));
-      if (!cards.length) return;
-
-      const containerWidth = grid.clientWidth;
-      if (!containerWidth) return;
-
-      if (window.innerWidth < 520) {
-        cards.forEach((card) => {
-          card.style.width = '';
-          card.style.height = '';
-        });
-        return;
-      }
-
-      const computedGap = parseFloat(getComputedStyle(grid).columnGap || '20') || 20;
-      const targetHeight =
-        window.innerWidth < 768 ? 250 : window.innerWidth < 1080 ? 300 : 350;
-
-      let row: { el: HTMLElement; ratio: number }[] = [];
-      let rowRatioSum = 0;
-
-      const flushRow = (
-        items: { el: HTMLElement; ratio: number }[],
-        ratioSum: number,
-        isLastRow: boolean
-      ) => {
-        const totalGap = computedGap * (items.length - 1);
-        const availWidth = containerWidth - totalGap;
-        const rawHeight = availWidth / ratioSum;
-        const rowHeight = isLastRow
-          ? Math.min(rawHeight, targetHeight * 1.15)
-          : rawHeight;
-
-        let usedWidth = 0;
-        items.forEach((item, i) => {
-          const isLastInFullRow = !isLastRow && i === items.length - 1;
-          const itemWidth = isLastInFullRow
-            ? Math.max(40, availWidth - usedWidth)
-            : Math.round(rowHeight * item.ratio * 100) / 100;
-          usedWidth += itemWidth;
-          item.el.style.width = `${itemWidth}px`;
-          item.el.style.height = `${Math.round(rowHeight * 100) / 100}px`;
-        });
-      };
-
-      cards.forEach((card, idx) => {
-        const ratio = parseFloat(card.getAttribute('data-ratio') || '1') || 1;
-        row.push({ el: card, ratio });
-        rowRatioSum += ratio;
-
-        const projectedWidth =
-          rowRatioSum * targetHeight + computedGap * (row.length - 1);
-        if (projectedWidth >= containerWidth) {
-          flushRow(row, rowRatioSum, false);
-          row = [];
-          rowRatioSum = 0;
-        } else if (idx === cards.length - 1 && row.length > 0) {
-          flushRow(row, rowRatioSum, true);
-        }
-      });
-    };
-
-    const allGrids = document.querySelectorAll<HTMLElement>('.photo-grid');
-    allGrids.forEach((grid) => {
-      layoutJustifiedGrid(grid);
-      if (typeof ResizeObserver !== 'undefined' && !grid.hasAttribute('data-ro-bound')) {
-        grid.setAttribute('data-ro-bound', 'true');
-        const ro = new ResizeObserver(() => layoutJustifiedGrid(grid));
-        ro.observe(grid);
-      }
-    });
-
-    // 3. PhotoSwipe Lightbox
+    // 2. PhotoSwipe Lightbox
     const galleries = document.querySelectorAll<HTMLElement>('[data-pswp-gallery]');
     // The data-pswp-bound guard lives in initPhotoSwipeGallery (one owner).
     galleries.forEach((galleryEl) => {
