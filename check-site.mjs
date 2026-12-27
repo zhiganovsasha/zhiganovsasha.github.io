@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 
-const base = 'http://localhost:4321';
+// Optional base URL argument lets scripts/run-checks.mjs pick a free port.
+const base = (process.argv[2] || 'http://localhost:4321').replace(/\/$/, '');
 const results = [];
 const check = (name, ok, extra = '') =>
   results.push(`${ok ? 'PASS' : 'FAIL'} ${name}${extra ? ' — ' + extra : ''}`);
