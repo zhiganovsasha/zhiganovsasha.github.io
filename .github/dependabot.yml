@@ -1,0 +1,35 @@
+version: 2
+
+# Dependency updates arrive as pull requests that run the normal Checks
+# workflow (build + site checks), so a broken update cannot reach main.
+# Astro major versions are ignored on purpose: 5 -> 6 -> 7 changes the
+# compiler, the markdown pipeline and the image service, and that migration is
+# a separate, manually tested task (docs/TODO.md), not a weekly bump.
+updates:
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    versioning-strategy: increase
+    commit-message:
+      prefix: "deps"
+    groups:
+      npm-minor-patch:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: astro
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "ci"
+    groups:
+      actions:
+        patterns: ["*"]

@@ -1,0 +1,50 @@
+---
+// Direct YouTube embed. This replaced the click-to-load VideoFacade on
+// 2026-12-28 at the owner's request: the facade kept producing player-sizing
+// problems, and a plain iframe lets YouTube draw the player itself, so there
+// is no custom code between the visitor and the video.
+//
+// Trade-off, recorded in docs/TODO.md: the YouTube player loads on page open
+// instead of on click, which is roughly 1.2 MB per video. loading="lazy"
+// still defers players below the fold.
+interface Props {
+  /** YouTube video id, e.g. "GHEVjcgCb8M" */
+  videoId: string;
+  /** Used for the iframe title and its accessible name */
+  title: string;
+}
+
+const { videoId, title } = Astro.props;
+---
+
+<div class="video-embed">
+  <iframe
+    src={`https://www.youtube-nocookie.com/embed/${videoId}?rel=0`}
+    title={`${title} — video`}
+    loading="lazy"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+    allowfullscreen></iframe>
+</div>
+
+<style>
+  /* The host pages provide the 16:9 slot (.video-frame on /ai, .stage-video
+     on /art/shum). The component fills it and also carries its own ratio so
+     it still has height if a parent has none. */
+  .video-embed {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000000;
+    overflow: hidden;
+  }
+
+  .video-embed iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+</style>

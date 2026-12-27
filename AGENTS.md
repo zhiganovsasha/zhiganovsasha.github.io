@@ -57,6 +57,17 @@ agent working in this repository.
   do not attempt destructive "fixes" (such as wiping `node_modules` or running
   `npm install` with long timeouts). Report the issue clearly to the owner in plain
   language and ask how to proceed.
+- `package-lock.json` is committed and both workflows install with `npm ci`, so a
+  build resolves exactly the versions recorded in the lockfile. When a dependency
+  really has to change, edit `package.json`, run `npm install` locally, and commit
+  `package.json` together with `package-lock.json`. Never hand-edit the lockfile.
+- `.github/dependabot.yml` opens update pull requests every Monday: one grouped
+  npm minor/patch PR and one grouped GitHub Actions PR. Astro major versions are
+  deliberately ignored there, because 5 → 6 → 7 changes the compiler, the Markdown
+  pipeline and the image service and must be migrated and tested by hand.
+- `.github/workflows/security-audit.yml` runs `npm audit` on the first of every
+  month and keeps a single open issue labelled `security` while advisories
+  remain. It is a notice, not a gate: it never blocks a deploy.
 
 ## Publication
 

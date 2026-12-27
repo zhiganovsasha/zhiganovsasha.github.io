@@ -1,7 +1,10 @@
 #!/usr/bin/env node
-// Generates the click-to-load posters for the AI Video Production cases on
-// /ai. VideoFacade shows these instead of an embedded player, so
-// they must be regenerated whenever a case video changes.
+// Generates the poster frames for the AI Video Production cases on /ai.
+//
+// As of 2026-12-28 the page uses direct VideoEmbed players and no longer shows
+// these posters, so nothing depends on them right now. The images are kept so a
+// return to posters stays cheap; regenerate only if a case video changes and
+// the posters are put back into use. See docs/TODO.md.
 //
 //   node scripts/process-video-posters.mjs
 //
