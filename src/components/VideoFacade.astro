@@ -59,6 +59,20 @@ const {
       <span class="play-label">{label}</span>
     </span>
   </button>
+  {
+    /* The player is markup, not something the script creates: Astro scopes
+       component styles to elements present at build time, so an iframe made
+       in JS would drop to the browser default 300x150 inside a wide slot.
+       Empty src means no request until someone presses play. */
+  }
+  <div class="video-player" data-video-frame hidden>
+    <iframe
+      data-video-iframe
+      title={`${title} — video`}
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen
+    ></iframe>
+  </div>
 </div>
 
 <script>
@@ -72,20 +86,17 @@ const {
     const videoId = facade.getAttribute('data-video-id');
     const title = facade.getAttribute('data-video-title') || 'Video';
 
+    const frame = facade.querySelector<HTMLElement>('[data-video-frame]');
+    const iframe = facade.querySelector<HTMLIFrameElement>('[data-video-iframe]');
+
     trigger?.addEventListener('click', () => {
-      if (!videoId) return;
-      const frameContainer = document.createElement('div');
-      frameContainer.className = 'video-frame';
-
-      const iframe = document.createElement('iframe');
+      if (!videoId || !frame || !iframe) return;
       iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`;
-      iframe.title = `${title} — video`;
-      iframe.allow =
-        'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-      iframe.allowFullscreen = true;
-
-      frameContainer.appendChild(iframe);
-      facade.replaceWith(frameContainer);
+      trigger.hidden = true;
+      frame.hidden = false;
+      // Move focus to the player so keyboard users land on it instead of
+      // losing their place on a control that just disappeared.
+      iframe.focus();
     });
   });
 </script>
@@ -163,19 +174,30 @@ const {
     outline-offset: -2px;
   }
 
-  .video-frame {
-    position: relative;
+  /* Named video-player, not video-frame: the host pages already use
+     .video-frame for the outer 16:9 slot, and two elements with the same
+     class made the failure hard to read. */
+  .video-player {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
-    aspect-ratio: 16 / 9;
     background: #000000;
   }
 
-  .video-frame iframe {
+  .video-player[hidden] {
+    display: none;
+  }
+
+  .video-player iframe {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     border: 0;
+  }
+
+  .video-play-btn[hidden] {
+    display: none;
   }
 </style>

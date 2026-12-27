@@ -7,12 +7,29 @@
 // It starts `astro preview` on a free port, waits for it to answer, runs the
 // checks, and always shuts the server down. Exits non-zero if any check fails.
 import { spawn } from 'node:child_process';
+import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const port = Number(process.env.CHECK_PORT || 4331);
+
+// Pick a port that is actually free. This is not cosmetic: astro preview
+// silently falls back to the next port when the requested one is taken, so a
+// fixed port let the checks wait on 4331 while the server answered on 4332 —
+// or, worse, test whatever else was already listening there.
+const findFreePort = (start) =>
+  new Promise((resolve) => {
+    const tryPort = (candidate) => {
+      const server = net.createServer();
+      server.once('error', () => tryPort(candidate + 1));
+      server.once('listening', () => server.close(() => resolve(candidate)));
+      server.listen(candidate, '127.0.0.1');
+    };
+    tryPort(start);
+  });
+
+const port = Number(process.env.CHECK_PORT) || (await findFreePort(4331));
 const base = `http://localhost:${port}`;
 
 if (!existsSync(path.join(projectRoot, 'dist', 'index.html'))) {
@@ -68,6 +85,19 @@ if (!up) {
   stopPreview();
   console.error('Preview server did not start on ' + base);
   if (previewErrors) console.error(previewErrors.slice(-2000));
+  process.exit(1);
+}
+
+// Confirm the answer came from this build. A stale preview of the same project
+// would otherwise be tested instead, and the results would look fine.
+const builtHome = readFileSync(path.join(projectRoot, 'dist', 'index.html'), 'utf8');
+const servedHome = await fetch(base + '/', { signal: AbortSignal.timeout(5000) })
+  .then((response) => response.text())
+  .catch(() => '');
+if (servedHome.trim() !== builtHome.trim()) {
+  stopPreview();
+  console.error('The server on ' + base + ' is not serving dist/. Aborting so the checks');
+  console.error('cannot pass against a stale or unrelated site.');
   process.exit(1);
 }
 
