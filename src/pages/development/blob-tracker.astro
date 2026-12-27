@@ -1,18 +1,19 @@
 ---
-const target = 'https://zhiganovsasha.github.io/ai/blob-tracker';
+const path = '/ai/blob-tracker';
 const label = 'Blob Tracker';
+const canonical = 'https://zhiganovsasha.github.io' + path;
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>Moving — Alexander Zhiganov</title>
-    <link rel="canonical" href={target} />
+    <link rel="canonical" href={canonical} />
     <meta name="robots" content="noindex" />
-    <meta http-equiv="refresh" content={'0; url=' + target} />
+    <meta http-equiv="refresh" content={'0; url=' + path} />
   </head>
   <body>
-    <p>This page has moved to <a href={target}>{label}</a>.</p>
-    <script is:inline>window.location.replace('https://zhiganovsasha.github.io/ai/blob-tracker' + window.location.hash);</script>
+    <p>This page has moved to <a href={path}>{label}</a>.</p>
+    <script is:inline>window.location.replace('/ai/blob-tracker' + window.location.hash);</script>
   </body>
 </html>

@@ -1,18 +1,19 @@
 ---
-const target = 'https://zhiganovsasha.github.io/ai/shum-brain';
+const path = '/ai/shum-brain';
 const label = 'SHUM Brain';
+const canonical = 'https://zhiganovsasha.github.io' + path;
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>Moving — Alexander Zhiganov</title>
-    <link rel="canonical" href={target} />
+    <link rel="canonical" href={canonical} />
     <meta name="robots" content="noindex" />
-    <meta http-equiv="refresh" content={'0; url=' + target} />
+    <meta http-equiv="refresh" content={'0; url=' + path} />
   </head>
   <body>
-    <p>This page has moved to <a href={target}>{label}</a>.</p>
-    <script is:inline>window.location.replace('https://zhiganovsasha.github.io/ai/shum-brain' + window.location.hash);</script>
+    <p>This page has moved to <a href={path}>{label}</a>.</p>
+    <script is:inline>window.location.replace('/ai/shum-brain' + window.location.hash);</script>
   </body>
 </html>
