@@ -1,0 +1,113 @@
+name: Security audit
+
+# Monthly dependency audit. It never blocks the site: deploy.yml keeps
+# publishing regardless. The run opens or refreshes a single tracking issue
+# labelled `security`, and closes it again once the reports come back clean.
+on:
+  schedule:
+    # 06:00 UTC on the first day of every month.
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Collect audit reports
+        run: |
+          set -uo pipefail
+          npm audit --json > full-audit.json || true
+          npm audit --omit=dev --json > prod-audit.json || true
+
+      - name: Build the report
+        # GitHub runs steps with `bash -e`, and the report script exits 1 when
+        # it finds advisories, so the status has to be captured with `||` —
+        # that form is exempt from `-e`, a plain `status=$?` would never run.
+        run: |
+          status=0
+          node scripts/audit-report.mjs full-audit.json prod-audit.json > audit-report.md || status=$?
+          cat audit-report.md
+          if [ "$status" -eq 0 ]; then
+            echo "HAS_ADVISORIES=false" >> "$GITHUB_ENV"
+          else
+            echo "HAS_ADVISORIES=true" >> "$GITHUB_ENV"
+          fi
+
+      - name: Open, refresh, or close the tracking issue
+        uses: actions/github-script@v9
+        env:
+          HAS_ADVISORIES: ${{ env.HAS_ADVISORIES }}
+        with:
+          script: |
+            const fs = require('fs');
+            const hasAdvisories = process.env.HAS_ADVISORIES === 'true';
+            const body = fs.readFileSync('audit-report.md', 'utf8');
+            const title = 'Dependency security audit';
+            const today = new Date().toISOString().slice(0, 10);
+            const label = 'security';
+
+            const open = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: label,
+            });
+            const existing = open.data.find((issue) => issue.title === title);
+
+            if (!hasAdvisories) {
+              if (existing) {
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: existing.number,
+                  body: 'The audit on ' + today + ' found no advisories. Closing.',
+                });
+                await github.rest.issues.update({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: existing.number,
+                  state: 'closed',
+                });
+              }
+              return;
+            }
+
+            if (existing) {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body,
+              });
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existing.number,
+                body: 'Re-audited on ' + today + '.',
+              });
+              return;
+            }
+
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title,
+              body,
+              labels: [label],
+            });
