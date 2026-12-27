@@ -303,9 +303,11 @@ const priorityCollectionGallery =
     font-weight: 650;
   }
 
+  /* The count inherits the tab's own colour. Dimming it below --mute
+     (previously opacity 0.72) pushed 13px numerals under 4.5:1 on
+     --bg-sunken; the parentheses already separate it from the label. */
   .col-count {
     font-variant-numeric: tabular-nums;
-    opacity: 0.72;
   }
 
   .series-desc {

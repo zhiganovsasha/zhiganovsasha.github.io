@@ -79,6 +79,7 @@ Elevation is achieved purely through tone steps, spatial padding, and scale — 
 - **Subtle Signal (`--signal-subtle: rgba(150, 0, 24, 0.08)`)**: Used for soft highlights and interactive table row hover states.
 - **Pull Quotes & Callouts**: Blockquotes, sunken editorial callouts, and key takeaway boxes use an authoritative accent bar on the left: `border-left: 3px solid var(--signal)` with a background of `var(--bg-sunken)` or transparent.
 - **Statement Band Text**: Type on the `--ink` statement band is `--bg-canvas` (`#f6f6f7`), never pure `#ffffff`: the canvas tone reads as the same paper, inverted. Contrast is about 18:1.
+- **Text contrast floor**: every text tone must clear WCAG AA on the surface it sits on — 4.5:1 below 24px, 3:1 at 24px and above. `--mute` (`rgba(11, 11, 11, 0.60)`) measures 5.08:1 on `--bg-canvas`, 5.17:1 on `--bg-surface`, and 4.94:1 on `--bg-sunken`, so it is the quietest tone allowed for text. `--faint` (`0.44`) measures about 3:1 and is **not a text colour**: use it only for non-text marks such as inactive control glyphs, and never as `color` on a label, count, separator, or hint. Dimming text with `opacity` below `--mute` has the same effect and is equally prohibited — drop the dimming or use `--mute`.
 
 ---
 
