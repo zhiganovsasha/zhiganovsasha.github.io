@@ -228,6 +228,135 @@ check(
 );
 for (const failure of contrastFailures.slice(0, 20)) console.log('  contrast: ' + failure);
 
+// --- The player must fill its slot after a click. Astro scopes component
+// styles to elements rendered at build time, so an iframe created in JS fell
+// back to the browser default 300x150 inside a 647px-wide slot (fixed
+// 2026-12-27). Comparing the iframe box to the facade box catches any repeat,
+// whatever the cause.
+//
+// Each facade is first brought on screen the way a visitor reaches it: open
+// closed details, step its carousel, and select its Video tab. The play
+// control is then clicked through a direct element click, because a forced
+// Playwright click during a panel transition can land on an overlay and skip
+// the assertion without failing — that made this check pass on broken code.
+const facadePages = [];
+for (const route of routes) {
+  const file = path.join(distDir, route.replace(/^\//, ''), 'index.html');
+  if (existsSync(file) && readFileSync(file, 'utf8').includes('data-video-facade')) facadePages.push(route);
+}
+
+const playerProblems = [];
+let playersChecked = 0;
+
+const REVEAL = (index) => {
+  const el = document.querySelectorAll('[data-video-facade]')[index];
+  if (!el) return 'missing';
+
+  let cur = el;
+  while (cur) {
+    if (cur.tagName === 'DETAILS' && !cur.open) cur.open = true;
+    cur = cur.parentElement;
+  }
+
+  // Step the carousel forward until this slide is on screen. Counting clicks
+  // from the current position is wrong: the carousel keeps its position
+  // between facades, so "click index times" overshoots on the second one.
+  const slide = el.closest('[data-slide]');
+  const carousel = el.closest('[data-carousel]');
+  if (slide && carousel && slide.hasAttribute('hidden')) {
+    const next = carousel.querySelector('[data-next]');
+    const slides = [...carousel.querySelectorAll('[data-slide]')];
+    for (let guard = 0; guard < slides.length; guard += 1) {
+      if (!slide.hasAttribute('hidden')) break;
+      if (!next || next.disabled) break;
+      next.click();
+    }
+  }
+
+  // The SHUM dossier keeps its video in a separate tab panel.
+  if (el.closest('[hidden]')) {
+    const card = el.closest('.dossier-card') || el.closest('.media-switcher') || document;
+    const videoTab = [...card.querySelectorAll('[role="tab"]')].find((tab) =>
+      /^video$/i.test((tab.textContent || '').trim())
+    );
+    if (videoTab) videoTab.click();
+    else return 'no video tab';
+  }
+  return 'ok';
+};
+
+const PLAY = (index) => {
+  const el = document.querySelectorAll('[data-video-facade]')[index];
+  const btn = el && el.querySelector('[data-play-trigger]');
+  if (!btn) return 'no control';
+  btn.click();
+  return 'ok';
+};
+
+const MEASURE = (index) => {
+  const el = document.querySelectorAll('[data-video-facade]')[index];
+  const iframe = el && el.querySelector('iframe');
+  if (!el || !iframe) return null;
+  const i = iframe.getBoundingClientRect();
+  const f = el.getBoundingClientRect();
+  return {
+    ifW: i.width,
+    ifH: i.height,
+    fW: f.width,
+    fH: f.height,
+    src: iframe.getAttribute('src') || '',
+  };
+};
+
+for (const route of facadePages) {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  await page.goto(base + route, { waitUntil: 'networkidle' });
+
+  const total = await page.locator('[data-video-facade]').count();
+  for (let i = 0; i < total; i += 1) {
+    const revealed = await page.evaluate(REVEAL, i);
+    if (revealed === 'missing') continue;
+    if (revealed !== 'ok') {
+      playerProblems.push(`${route} facade ${i}: ${revealed}`);
+      continue;
+    }
+    // Panel and carousel transitions are CSS-driven; give them a beat.
+    await page.waitForTimeout(350);
+
+    const played = await page.evaluate(PLAY, i);
+    if (played !== 'ok') {
+      playerProblems.push(`${route} facade ${i}: ${played}`);
+      continue;
+    }
+    await page.waitForTimeout(900);
+
+    const measured = await page.evaluate(MEASURE, i);
+    playersChecked += 1;
+    if (!measured) {
+      playerProblems.push(`${route} facade ${i}: no player element after click`);
+      continue;
+    }
+    if (!measured.src.startsWith('https://www.youtube-nocookie.com/embed/')) {
+      playerProblems.push(`${route} facade ${i}: no player loaded (src "${measured.src.slice(0, 30)}")`);
+      continue;
+    }
+    // 2px tolerance for subpixel rounding.
+    if (Math.abs(measured.ifW - measured.fW) > 2 || Math.abs(measured.ifH - measured.fH) > 2) {
+      playerProblems.push(
+        `${route} facade ${i}: player ${Math.round(measured.ifW)}x${Math.round(measured.ifH)} in a ${Math.round(measured.fW)}x${Math.round(measured.fH)} slot`
+      );
+    }
+  }
+  await context.close();
+}
+
+check(
+  'the video player fills its slot after clicking play',
+  facadePages.length > 0 && playersChecked > 0 && playerProblems.length === 0,
+  `${playersChecked} player(s) on ${facadePages.length} page(s)` +
+    (playerProblems.length ? '; ' + playerProblems.slice(0, 4).join('; ') : '')
+);
 // --- Responsive thumbnails. Variants are height-based (560 and 720 tall), so
 // the width descriptors differ per photo; what matters is that every gallery
 // thumbnail offers three candidates, that each file exists, and that the
