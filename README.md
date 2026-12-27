@@ -58,6 +58,12 @@ npm run dev
 node check-site.mjs
 ```
 
+Проверка собранного сайта на повторяющиеся `id` в HTML (запускать после `npm run build`):
+
+```powershell
+node scripts/check-duplicate-ids.mjs
+```
+
 Перед началом работы достаточно убедиться, что активна ветка `dev`:
 
 ```powershell

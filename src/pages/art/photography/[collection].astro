@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import BackLink from '../../../components/nav/BackLink.astro';
 import PhotoGallery from '../../../components/PhotoGallery.astro';
+import PhotoInquiryDialog from '../../../components/PhotoInquiryDialog.astro';
 import {
   PHOTO_COLLECTIONS,
   PHOTO_SERIES,
@@ -213,6 +214,10 @@ const standalonePhotos = collectionPhotos.filter(
       </section>
     )
   }
+
+  {/* Single inquiry dialog for the whole page, outside any <details> so it is
+      reachable from every gallery, including collapsed series accordions. */}
+  {collectionPhotos.length > 0 && <PhotoInquiryDialog />}
 </Base>
 
 <style>

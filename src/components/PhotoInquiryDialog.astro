@@ -1,0 +1,263 @@
+---
+/**
+ * Single print/license inquiry dialog for photography collection pages.
+ * Rendered once per page, outside any <details>, so it is always reachable
+ * from every PhotoGallery lightbox on the page. The dialog controller and
+ * the PhotoSwipe "Ask about a print" trigger live in PhotoGallery.astro.
+ */
+---
+
+<dialog
+  class="dir-dialog inquiry-dialog"
+  id="photo-inquiry-dialog"
+  aria-labelledby="photo-inquiry-title"
+>
+  <div class="inner">
+    <div class="inquiry-head">
+      <h3 id="photo-inquiry-title">Ask About a Print or License</h3>
+      <button
+        type="button"
+        class="inquiry-close-icon"
+        data-inquiry-close
+        aria-label="Close print or license dialog"
+      >
+        ×
+      </button>
+    </div>
+
+    <p class="inquiry-intro">
+      Fine art prints and individual commercial or editorial licenses are
+      arranged directly. Reference the photograph identifier below when reaching
+      out:
+    </p>
+
+    <div class="inquiry-well">
+      <div class="well-row">
+        <div class="well-info">
+          <span class="well-label">Photograph ID:</span>
+          <code class="well-code" data-inquiry-code>AZ-PH-0001</code>
+          <span class="well-meta" data-inquiry-meta></span>
+        </div>
+        <button
+          type="button"
+          class="well-btn"
+          data-copy-code
+          aria-label="Copy photograph identifier to clipboard"
+        >
+          Copy ID
+        </button>
+      </div>
+
+      <div class="well-row">
+        <div class="well-info">
+          <span class="well-label">Email:</span>
+          <span class="well-email">zhiganovalex@gmail.com</span>
+        </div>
+        <button
+          type="button"
+          class="well-btn"
+          data-copy-inquiry-email="zhiganovalex@gmail.com"
+          aria-label="Copy email address zhiganovalex@gmail.com to clipboard"
+        >
+          Copy Email
+        </button>
+      </div>
+    </div>
+
+    <div class="inquiry-channels">
+      <a
+        class="btn-channel"
+        href="https://t.me/zhiganovsasha"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Telegram <span aria-hidden="true">↗</span>
+      </a>
+      <a
+        class="btn-channel"
+        href="https://wa.me/79774613466"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        WhatsApp <span aria-hidden="true">↗</span>
+      </a>
+      <a class="btn-channel btn-channel-muted" href="/art/photography/licensing">
+        Licensing Terms <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+
+    <div class="actions inquiry-footer">
+      <span class="sr-only" aria-live="polite" data-inquiry-live></span>
+      <button type="button" class="close" data-inquiry-close>Close</button>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  /* ---------- INQUIRY DIALOG ---------- */
+
+  .inquiry-dialog {
+    max-width: 540px;
+    z-index: 200000;
+  }
+
+  .inquiry-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+
+  .inquiry-head h3 {
+    margin: 0;
+  }
+
+  .inquiry-close-icon {
+    appearance: none;
+    background: var(--bg-sunken);
+    border: 0;
+    border-radius: 0;
+    color: var(--ink);
+    font-size: var(--type-lead);
+    line-height: 1;
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background var(--dur-fast) var(--ease-out);
+  }
+
+  .inquiry-close-icon:hover {
+    background: rgba(11, 11, 11, 0.14);
+  }
+
+  .inquiry-intro {
+    font-size: var(--type-body);
+    line-height: 1.5;
+    color: var(--mute);
+    margin: 0 0 20px;
+  }
+
+  .inquiry-well {
+    background: var(--bg-sunken);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .well-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+  }
+
+  .well-row + .well-row {
+    padding-top: 14px;
+  }
+
+  .well-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .well-label {
+    font-size: var(--type-small);
+    color: var(--mute);
+  }
+
+  .well-code {
+    font-family: var(--font-code);
+    font-size: var(--type-body);
+    font-weight: 500;
+    color: var(--ink);
+    user-select: all;
+  }
+
+  .well-meta {
+    font-size: var(--type-small);
+    color: var(--mute);
+  }
+
+  .well-email {
+    font-size: var(--type-body);
+    font-weight: 550;
+    color: var(--ink);
+    user-select: all;
+    word-break: break-all;
+  }
+
+  .well-btn {
+    appearance: none;
+    background: var(--bg-surface);
+    border: 0;
+    border-radius: 0;
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: var(--type-small);
+    font-weight: 550;
+    min-height: 40px;
+    padding: 8px 14px;
+    cursor: pointer;
+    transition:
+      background var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .well-btn:hover {
+    background: var(--signal);
+    color: #ffffff;
+  }
+
+  .inquiry-channels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .btn-channel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 10px 16px;
+    background: var(--ink);
+    color: #ffffff;
+    text-decoration: none;
+    font-size: var(--type-small);
+    font-weight: 550;
+    transition:
+      background var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .btn-channel:hover {
+    background: var(--signal);
+  }
+
+  .btn-channel-muted {
+    background: var(--bg-sunken);
+    color: var(--ink);
+  }
+
+  .btn-channel-muted:hover {
+    background: rgba(11, 11, 11, 0.14);
+    color: var(--ink);
+  }
+
+  .inquiry-footer {
+    padding-top: 4px;
+  }
+</style>
