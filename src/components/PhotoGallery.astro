@@ -24,13 +24,37 @@ interface Props {
   photos: PhotoEntry[];
   galleryId?: string;
   includeJsonLd?: boolean;
+  /**
+   * How many leading thumbnails load eagerly. Galleries that start hidden
+   * (collapsed series accordions) pass 0: eager images inside a closed
+   * <details> are still downloaded by Chrome, wasting bytes on photos the
+   * visitor may never open.
+   */
+  eagerCount?: number;
+  /** Mark the first thumbnail as the page's LCP candidate (fetchpriority=high). */
+  priority?: boolean;
 }
 
 const {
   photos,
   galleryId = 'photo-gallery',
   includeJsonLd = true,
+  eagerCount = 6,
+  priority = false,
 } = Astro.props;
+
+// The justified-row layout in the inline script below sizes each card from
+// its aspect ratio: card width is at most 1.15 x targetHeight x ratio (the
+// 1.15 covers a single photo stretched across the last row). targetHeight is
+// 250 / 300 / 350px depending on viewport width, and phones under 520px get
+// one full-width column. Mirroring that here lets sizes describe each photo
+// accurately instead of using one worst-case value for every card, so the
+// browser picks the smallest variant that still renders sharp.
+const thumbSizesFor = (ratio: number) => {
+  const maxCard = (targetHeight: number) =>
+    Math.ceil(targetHeight * 1.15 * ratio);
+  return `(max-width: 519px) 92vw, (max-width: 767px) ${maxCard(250)}px, (max-width: 1079px) ${maxCard(300)}px, ${maxCard(350)}px`;
+};
 
 const SITE_ORIGIN = 'https://zhiganovsasha.github.io';
 const LICENSING_URL = `${SITE_ORIGIN}/art/photography/licensing/`;
@@ -85,6 +109,13 @@ const jsonLdPayload = includeJsonLd
         const metaParts = [photo.location, photo.year].filter(Boolean);
         const metaText = metaParts.join(', ');
         const ratio = (photo.thumbWidth / photo.thumbHeight).toFixed(6);
+        const thumbSrc560 = photo.thumbSrc.replace('/thumbs/', '/thumbs-560/');
+        const thumbSrc720 = photo.thumbSrc.replace('/thumbs/', '/thumbs-720/');
+        // srcset width descriptors must be the real intrinsic width of each
+        // variant, which for portrait photos is smaller than the longest edge.
+        const thumbEdge = Math.max(photo.thumbWidth, photo.thumbHeight);
+        const widthAt = (edge: number) =>
+          Math.round((photo.thumbWidth * edge) / thumbEdge);
         return (
           <li
             class="photo-card"
@@ -109,10 +140,13 @@ const jsonLdPayload = includeJsonLd
                 <img
                   class="photo-thumb"
                   src={photo.thumbSrc}
+                  srcset={`${thumbSrc560} ${widthAt(560)}w, ${thumbSrc720} ${widthAt(720)}w, ${photo.thumbSrc} ${photo.thumbWidth}w`}
+                  sizes={thumbSizesFor(photo.thumbWidth / photo.thumbHeight)}
                   width={photo.thumbWidth}
                   height={photo.thumbHeight}
                   alt={photo.alt}
-                  loading={index < 6 ? 'eager' : 'lazy'}
+                  loading={index < eagerCount ? 'eager' : 'lazy'}
+                  fetchpriority={index === 0 && priority ? 'high' : undefined}
                   decoding="async"
                 />
               </span>

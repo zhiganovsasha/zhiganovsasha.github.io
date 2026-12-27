@@ -58,6 +58,18 @@ const lastGalleryId = standalonePhotos.length
     ? `series-${seriesGroups[seriesGroups.length - 1].series.slug}-gallery`
     : undefined;
 const renderBlockId = lastGalleryId ? `${lastGalleryId}-layout-bound` : undefined;
+
+// fetchpriority=high belongs to the image that paints first. On collection
+// pages that start with a series accordion or an explanatory lede the first
+// grid sits below the fold and the LCP element is text, so no image is
+// marked high: raising one early only competes with the critical path.
+// A gallery gets the hint when it is the first thing on the page, which is
+// the layout without a series section above it.
+const prioritySeriesSlug = seriesGroups.find(
+  (group) => group.series.collapsedByDefault === false
+)?.series.slug;
+const priorityCollectionGallery =
+  !prioritySeriesSlug && seriesGroups.length === 0;
 ---
 
 <Base
@@ -123,7 +135,7 @@ const renderBlockId = lastGalleryId ? `${lastGalleryId}-layout-bound` : undefine
                   {previewPhoto && (
                     <span class="series-accordion-thumb">
                       <img
-                        src={previewPhoto.thumbSrc}
+                        src={previewPhoto.thumbSrc.replace('/thumbs/', '/thumbs-560/')}
                         width={previewPhoto.thumbWidth}
                         height={previewPhoto.thumbHeight}
                         alt=""
@@ -145,6 +157,7 @@ const renderBlockId = lastGalleryId ? `${lastGalleryId}-layout-bound` : undefine
                     photos={photos}
                     galleryId={`series-${series.slug}-gallery`}
                     includeJsonLd={true}
+                    eagerCount={0}
                   />
                 </div>
               </details>
@@ -171,6 +184,7 @@ const renderBlockId = lastGalleryId ? `${lastGalleryId}-layout-bound` : undefine
               photos={photos}
               galleryId={`series-${series.slug}-gallery`}
               includeJsonLd={true}
+              priority={series.slug === prioritySeriesSlug}
             />
           </div>
         </section>
@@ -202,6 +216,7 @@ const renderBlockId = lastGalleryId ? `${lastGalleryId}-layout-bound` : undefine
             photos={standalonePhotos}
             galleryId={`collection-${collectionMeta.slug}-gallery`}
             includeJsonLd={true}
+            priority={priorityCollectionGallery}
           />
         </div>
       </section>
