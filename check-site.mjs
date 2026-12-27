@@ -90,29 +90,23 @@ check(
 await page.click('a[href="#ai-video-production"]');
 check('anchor card scrolls to section', page.url().includes('#ai-video-production'));
 
-// Video case studies ship as click-to-load facades: a poster plus a play
-// button, with the player injected only on click. A direct embed would pull
-// about 1.2 MB of YouTube player code per video on first paint.
-const facades = await page.locator('[data-video-facade]').all();
-const directFrames = await page.locator('iframe[src*="youtube"]').count();
-check('video facades present', facades.length > 0, String(facades.length));
-check('no eager YouTube iframes', directFrames === 0, String(directFrames));
-check(
-  'each facade has a poster and a play control',
-  facades.length > 0 &&
-    (await page.locator('[data-video-facade] img.video-poster-img').count()) === facades.length &&
-    (await page.locator('[data-video-facade] [data-play-trigger]').count()) === facades.length
+// Video case studies ship as direct youtube-nocookie embeds. The click-to-load
+// facade that used to sit here was removed on 2026-12-28 because it kept
+// producing player-sizing defects; see docs/TODO.md for the weight trade-off.
+const embeds = await page.locator('.video-embed iframe').all();
+check('video embeds present', embeds.length > 0, String(embeds.length));
+const embedSources = await page.locator('.video-embed iframe').evaluateAll((frames) =>
+  frames.map((frame) => frame.getAttribute('src') || '')
 );
-if (facades.length > 0) {
-  await page.locator('[data-video-facade] [data-play-trigger]').first().click();
-  await page.waitForSelector('.video-frame iframe', { timeout: 5000 }).catch(() => {});
-  const src = await page.locator('.video-frame iframe').first().getAttribute('src');
-  check(
-    'facade swaps in a youtube-nocookie player',
-    Boolean(src) && src.startsWith('https://www.youtube-nocookie.com/embed/'),
-    String(src)
-  );
-}
+check(
+  'every embed is a youtube-nocookie player',
+  embedSources.length > 0 &&
+    embedSources.every((src) => src.startsWith('https://www.youtube-nocookie.com/embed/')),
+  `${embedSources.length} embed(s)`
+);
+// A facade left behind would mean a dead play button with no player inside.
+const leftoverFacades = await page.locator('[data-video-facade]').count();
+check('no leftover click-to-load facades', leftoverFacades === 0, String(leftoverFacades));
 
 // Email has no mailto
 const mailto = await page.locator('a[href^="mailto:"]').count();

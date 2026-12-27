@@ -3,7 +3,7 @@ import Base from '../../layouts/Base.astro';
 import BackLink from '../../components/nav/BackLink.astro';
 import Tabs from '../../components/nav/Tabs.astro';
 import Carousel from '../../components/nav/Carousel.astro';
-import VideoFacade from '../../components/VideoFacade.astro';
+import VideoEmbed from '../../components/VideoEmbed.astro';
 import worksData from '../../data/shum-works.json';
 import '../../vendor/photoswipe/photoswipe.css';
 
@@ -352,14 +352,7 @@ const jsonLd = {
                           data-stage-video
                           hidden
                         >
-                          <VideoFacade
-                            videoId={work.videoId}
-                            title={work.title}
-                            poster={work.videoPoster.src}
-                            width={work.videoPoster.width}
-                            height={work.videoPoster.height}
-                            alt={work.videoPoster.alt}
-                          />
+                          <VideoEmbed videoId={work.videoId} title={work.title} />
                         </div>
                       )
                     }
@@ -956,8 +949,8 @@ const jsonLd = {
   }
 
   /* ---------- VIDEO IN STAGE ----------
-     The VideoFacade component owns the poster, overlay and the swapped
-     player; this stage only sizes the slot. */
+     VideoEmbed renders one direct 16:9 embed; this stage only shows and
+     hides the panel. */
 
   /* ---------- CTA SECTION ---------- */
   .cta-section {

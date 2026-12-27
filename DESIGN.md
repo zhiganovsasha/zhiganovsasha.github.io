@@ -310,13 +310,17 @@ their current looks must not change until each design is separately approved.
 7. **CopyLink** (`CopyLink.astro`) — the post permalink copy control as a
    text-style button (`color: var(--mute)`, no fill) per §9, one component
    for both blog posts.
-8. **VideoFacade** (`VideoFacade.astro`) — the only way a YouTube video may
-   appear. It renders a `16:9` poster (a frame from the work, `srcset`
-   640w/1280w, `loading="lazy"`) under a play control, and injects the
-   `youtube-nocookie` iframe only after a click. A direct embed costs about
-   1.2 MB of player code, fonts and telemetry per video before playback, so
-   embedded iframes in markup are prohibited. Used by `development/index`
-   (four cases) and `art/shum` (per-work stage).
+8. **VideoEmbed** (`VideoEmbed.astro`) — the only way a YouTube video may
+   appear. It renders one `youtube-nocookie` `16:9` iframe with
+   `loading="lazy"`, filling the slot the host page provides (`.video-frame`
+   on `/ai`, `.stage-video` on `/art/shum`). Used by `ai/index` (four
+   cases) and `art/shum` (per-work stage).
+
+   The click-to-load facade that preceded it was removed on 2026-12-28 at
+   the owner's request: it kept producing player-sizing defects and the owner
+   chose a plain embed over that maintenance. The cost is real and accepted —
+   `/ai` went from 204 KB to about 1.4 MB and loads YouTube player code for
+   every video on page open. The trade-off is tracked in `docs/TODO.md`.
 
 ### Nav Rows
 ExploreIndex rows and Art catalog "direction" rows share one markup: label

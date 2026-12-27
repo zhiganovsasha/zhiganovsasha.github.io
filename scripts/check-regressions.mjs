@@ -10,13 +10,17 @@
 //                 flagged five pages). DESIGN.md §2 makes --mute the
 //                 quietest text tone; this walks every text node and
 //                 recomputes the blended ratio.
-//   third-party   Four direct YouTube iframes loaded 1.19 MB of player
-//                 code before playback. VideoFacade now defers them.
 //   cls           Gallery thumbnails swapped in after paint and the body
 //                 font arrived late (0.17 CLS). Both are fixed at the
 //                 source; this measures the result.
 //   srcset        Collection thumbnails ship 560w/720w/900w variants.
 //                 A missing variant silently falls back to the 900px file.
+//   video         Video slots must be filled by their embed. A player built
+//                 in JS fell back to 304x150 inside a 647px slot.
+//
+// The third-party rule that used to live here was dropped on 2026-12-28, when
+// the owner chose direct YouTube embeds over click-to-load. It would now fail
+// by design. The weight trade-off is recorded in docs/TODO.md.
 import { chromium } from 'playwright';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -160,7 +164,6 @@ try {
   browser = await chromium.launch({ channel: 'chrome' });
 }
 
-const externalHosts = new Set();
 const clsFailures = [];
 const contrastFailures = [];
 let checkedPages = 0;
@@ -169,17 +172,6 @@ for (const route of routes) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
   await page.addInitScript(CLS_BOOTSTRAP);
-
-  const thirdParty = new Set();
-  page.on('request', (request) => {
-    const url = request.url();
-    if (!url.startsWith('http')) return;
-    const origin = new URL(url).origin;
-    if (origin !== base) {
-      thirdParty.add(origin);
-      externalHosts.add(origin);
-    }
-  });
 
   // networkidle is the right signal here: lazy images and the font preload
   // have to settle before layout shift is meaningful. On a slow runner it can
@@ -206,16 +198,11 @@ for (const route of routes) {
   const lowContrast = await page.evaluate(CONTRAST_PROBE);
   for (const item of lowContrast) contrastFailures.push(`${route} ${item.selector} "${item.text}" ${item.ratio}:1 (needs ${item.need}:1)`);
 
-  if (thirdParty.size > 0) {
-    check(`${route} loads no third-party code`, false, [...thirdParty].join(', '));
-  }
-
   checkedPages += 1;
   await context.close();
 }
 
 check(`${checkedPages} built page(s) reachable`, checkedPages === routes.length, `${checkedPages}/${routes.length}`);
-check('no page loads third-party code before interaction', externalHosts.size === 0, [...externalHosts].join(', '));
 check(
   `cumulative layout shift stays under ${CLS_LIMIT}`,
   clsFailures.length === 0,
@@ -228,41 +215,45 @@ check(
 );
 for (const failure of contrastFailures.slice(0, 20)) console.log('  contrast: ' + failure);
 
-// --- The player must fill its slot after a click. Astro scopes component
-// styles to elements rendered at build time, so an iframe created in JS fell
-// back to the browser default 300x150 inside a 647px-wide slot (fixed
-// 2026-12-27). Comparing the iframe box to the facade box catches any repeat,
-// whatever the cause.
-//
-// Each facade is first brought on screen the way a visitor reaches it: open
-// closed details, step its carousel, and select its Video tab. The play
-// control is then clicked through a direct element click, because a forced
-// Playwright click during a panel transition can land on an overlay and skip
-// the assertion without failing — that made this check pass on broken code.
-const facadePages = [];
+// --- Every video slot must be filled by its embed. Before 2026-12-28 the
+// player was built in JS and silently fell back to 304x150 inside a 647px
+// slot; the embeds are plain markup now, and this still compares the iframe
+// box with its slot so a sizing regression cannot return unnoticed.
+const embedPages = [];
 for (const route of routes) {
   const file = path.join(distDir, route.replace(/^\//, ''), 'index.html');
-  if (existsSync(file) && readFileSync(file, 'utf8').includes('data-video-facade')) facadePages.push(route);
+  if (existsSync(file) && readFileSync(file, 'utf8').includes('video-embed')) embedPages.push(route);
 }
 
-const playerProblems = [];
-let playersChecked = 0;
+const embedProblems = [];
+let embedsChecked = 0;
 
-const REVEAL = (index) => {
-  const el = document.querySelectorAll('[data-video-facade]')[index];
-  if (!el) return 'missing';
+// Bring one embed on screen the way a visitor reaches it: open closed details,
+// select the Video tab on the SHUM dossier, and step its carousel until the
+// slide that holds this embed is showing. Carousel slides use the hidden
+// attribute, so they must be switched through the component's own control.
+const REVEAL_EMBED = (index) => {
+  const embed = document.querySelectorAll('.video-embed')[index];
+  if (!embed) return false;
 
-  let cur = el;
+  let cur = embed;
   while (cur) {
     if (cur.tagName === 'DETAILS' && !cur.open) cur.open = true;
     cur = cur.parentElement;
   }
 
-  // Step the carousel forward until this slide is on screen. Counting clicks
-  // from the current position is wrong: the carousel keeps its position
-  // between facades, so "click index times" overshoots on the second one.
-  const slide = el.closest('[data-slide]');
-  const carousel = el.closest('[data-carousel]');
+  if (embed.closest('[hidden]')) {
+    const card = embed.closest('.dossier-card');
+    if (card) {
+      const videoTab = [...card.querySelectorAll('[role="tab"]')].find((tab) =>
+        /^video$/i.test((tab.textContent || '').trim())
+      );
+      if (videoTab) videoTab.click();
+    }
+  }
+
+  const slide = embed.closest('[data-slide]');
+  const carousel = embed.closest('[data-carousel]');
   if (slide && carousel && slide.hasAttribute('hidden')) {
     const next = carousel.querySelector('[data-next]');
     const slides = [...carousel.querySelectorAll('[data-slide]')];
@@ -272,79 +263,57 @@ const REVEAL = (index) => {
       next.click();
     }
   }
-
-  // The SHUM dossier keeps its video in a separate tab panel.
-  if (el.closest('[hidden]')) {
-    const card = el.closest('.dossier-card') || el.closest('.media-switcher') || document;
-    const videoTab = [...card.querySelectorAll('[role="tab"]')].find((tab) =>
-      /^video$/i.test((tab.textContent || '').trim())
-    );
-    if (videoTab) videoTab.click();
-    else return 'no video tab';
-  }
-  return 'ok';
+  return true;
 };
 
-const PLAY = (index) => {
-  const el = document.querySelectorAll('[data-video-facade]')[index];
-  const btn = el && el.querySelector('[data-play-trigger]');
-  if (!btn) return 'no control';
-  btn.click();
-  return 'ok';
-};
-
-const MEASURE = (index) => {
-  const el = document.querySelectorAll('[data-video-facade]')[index];
-  const iframe = el && el.querySelector('iframe');
-  if (!el || !iframe) return null;
-  const i = iframe.getBoundingClientRect();
-  const f = el.getBoundingClientRect();
+const MEASURE_EMBED = (index) => {
+  const embed = document.querySelectorAll('.video-embed')[index];
+  if (!embed) return { missing: true };
+  const iframe = embed.querySelector('iframe');
+  if (!iframe) return { missing: true, noIframe: true };
+  const slot = embed.getBoundingClientRect();
+  const player = iframe.getBoundingClientRect();
   return {
-    ifW: i.width,
-    ifH: i.height,
-    fW: f.width,
-    fH: f.height,
+    slotW: slot.width,
+    slotH: slot.height,
+    playerW: player.width,
+    playerH: player.height,
     src: iframe.getAttribute('src') || '',
   };
 };
 
-for (const route of facadePages) {
+for (const route of embedPages) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
-  await page.goto(base + route, { waitUntil: 'networkidle' });
+  await page.goto(base + route, { waitUntil: 'networkidle', timeout: 45000 });
 
-  const total = await page.locator('[data-video-facade]').count();
+  const total = await page.locator('.video-embed').count();
+  if (total === 0) embedProblems.push(`${route} references video-embed but renders none`);
+
   for (let i = 0; i < total; i += 1) {
-    const revealed = await page.evaluate(REVEAL, i);
-    if (revealed === 'missing') continue;
-    if (revealed !== 'ok') {
-      playerProblems.push(`${route} facade ${i}: ${revealed}`);
-      continue;
-    }
+    await page.evaluate(REVEAL_EMBED, i);
     // Panel and carousel transitions are CSS-driven; give them a beat.
     await page.waitForTimeout(350);
 
-    const played = await page.evaluate(PLAY, i);
-    if (played !== 'ok') {
-      playerProblems.push(`${route} facade ${i}: ${played}`);
-      continue;
-    }
-    await page.waitForTimeout(900);
+    const item = await page.evaluate(MEASURE_EMBED, i);
+    embedsChecked += 1;
 
-    const measured = await page.evaluate(MEASURE, i);
-    playersChecked += 1;
-    if (!measured) {
-      playerProblems.push(`${route} facade ${i}: no player element after click`);
+    if (item.missing) {
+      embedProblems.push(`${route} embed ${i}: no iframe inside the slot`);
       continue;
     }
-    if (!measured.src.startsWith('https://www.youtube-nocookie.com/embed/')) {
-      playerProblems.push(`${route} facade ${i}: no player loaded (src "${measured.src.slice(0, 30)}")`);
+    if (!item.src.startsWith('https://www.youtube-nocookie.com/embed/')) {
+      embedProblems.push(`${route} embed ${i}: unexpected src "${item.src.slice(0, 40)}"`);
+    }
+    // A slot with no height means the layout, not the embed, is broken.
+    if (item.slotH < 80) {
+      embedProblems.push(`${route} embed ${i}: slot collapsed to ${Math.round(item.slotH)}px tall`);
       continue;
     }
     // 2px tolerance for subpixel rounding.
-    if (Math.abs(measured.ifW - measured.fW) > 2 || Math.abs(measured.ifH - measured.fH) > 2) {
-      playerProblems.push(
-        `${route} facade ${i}: player ${Math.round(measured.ifW)}x${Math.round(measured.ifH)} in a ${Math.round(measured.fW)}x${Math.round(measured.fH)} slot`
+    if (Math.abs(item.playerW - item.slotW) > 2 || Math.abs(item.playerH - item.slotH) > 2) {
+      embedProblems.push(
+        `${route} embed ${i}: player ${Math.round(item.playerW)}x${Math.round(item.playerH)} in a ${Math.round(item.slotW)}x${Math.round(item.slotH)} slot`
       );
     }
   }
@@ -352,11 +321,12 @@ for (const route of facadePages) {
 }
 
 check(
-  'the video player fills its slot after clicking play',
-  facadePages.length > 0 && playersChecked > 0 && playerProblems.length === 0,
-  `${playersChecked} player(s) on ${facadePages.length} page(s)` +
-    (playerProblems.length ? '; ' + playerProblems.slice(0, 4).join('; ') : '')
+  'every video embed fills its slot',
+  embedPages.length > 0 && embedsChecked > 0 && embedProblems.length === 0,
+  `${embedsChecked} embed(s) on ${embedPages.length} page(s)` +
+    (embedProblems.length ? '; ' + embedProblems.slice(0, 4).join('; ') : '')
 );
+
 // --- Responsive thumbnails. Variants are height-based (560 and 720 tall), so
 // the width descriptors differ per photo; what matters is that every gallery
 // thumbnail offers three candidates, that each file exists, and that the
