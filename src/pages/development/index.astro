@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import Carousel from '../../components/nav/Carousel.astro';
 import Skills from '../../components/Skills.astro';
+import VideoFacade from '../../components/VideoFacade.astro';
 import assistantCover from '../../assets/shum-telegram-assistant-cover.webp';
 import marketDataResearchCover from '../../assets/generated/development/market-data-research/final.webp';
 import studioShumCover from '../../assets/studio-shum-ru-cover.webp';
@@ -120,12 +121,15 @@ const projects = [
               </p>
             </div>
             <div class="video-frame">
-              <iframe
-                src="https://www.youtube-nocookie.com/embed/GHEVjcgCb8M"
-                title="Kirigami — AI video production case study"
-                loading="lazy"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowfullscreen></iframe>
+              <VideoFacade
+                videoId="GHEVjcgCb8M"
+                title="Kirigami"
+                poster="/images/development/video/video-kirigami.webp"
+                posterSmall="/images/development/video/video-kirigami-640.webp"
+                width={1280}
+                height={720}
+                alt="Dancer in a white paper set for Kirigami"
+              />
             </div>
           </div>
         </div>
@@ -167,12 +171,15 @@ const projects = [
               </p>
             </div>
             <div class="video-frame">
-              <iframe
-                src="https://www.youtube-nocookie.com/embed/9HRzqbhamd0"
-                title="Rubberized — AI video production case study"
-                loading="lazy"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowfullscreen></iframe>
+              <VideoFacade
+                videoId="9HRzqbhamd0"
+                title="Rubberized"
+                poster="/images/development/video/video-rubberized.webp"
+                posterSmall="/images/development/video/video-rubberized-640.webp"
+                width={1280}
+                height={720}
+                alt="Inflatable blue city with SHUM x MAER lettering for Rubberized"
+              />
             </div>
           </div>
         </div>
@@ -201,12 +208,15 @@ const projects = [
               </p>
             </div>
             <div class="video-frame">
-              <iframe
-                src="https://www.youtube-nocookie.com/embed/eEAHjD6OBbI"
-                title="SHUM x MAER — AI video production case study"
-                loading="lazy"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowfullscreen></iframe>
+              <VideoFacade
+                videoId="eEAHjD6OBbI"
+                title="SHUM x MAER"
+                poster="/images/development/video/video-shum-maer.webp"
+                posterSmall="/images/development/video/video-shum-maer-640.webp"
+                width={1280}
+                height={720}
+                alt="Large-format screen showing the Spring Is Coming portrait installation"
+              />
             </div>
           </div>
         </div>
@@ -237,12 +247,15 @@ const projects = [
               </p>
             </div>
             <div class="video-frame">
-              <iframe
-                src="https://www.youtube-nocookie.com/embed/8Ad_SmF3bGE"
-                title="Combinat “Nonsense” — AI video production case study"
-                loading="lazy"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowfullscreen></iframe>
+              <VideoFacade
+                videoId="8Ad_SmF3bGE"
+                title="Combinat “Nonsense”"
+                poster="/images/development/video/video-combinat-nonsense.webp"
+                posterSmall="/images/development/video/video-combinat-nonsense-640.webp"
+                width={1280}
+                height={720}
+                alt="Facade projection reading SHUM feat. Kazas, Combinat Nonsense"
+              />
             </div>
           </div>
         </div>
@@ -324,12 +337,8 @@ const projects = [
     background: var(--ink);
   }
 
-  .video-frame iframe {
-    width: 100%;
-    height: 100%;
-    border: 0;
-    display: block;
-  }
+  /* The facade component owns the poster, overlay and swapped player;
+     this frame only defines the sticky 16:9 slot they fill. */
 
   .section.statement {
     background: var(--ink);

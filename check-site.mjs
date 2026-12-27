@@ -46,11 +46,33 @@ const artBrokenImgs = await page.evaluate(() =>
 );
 check('/art has no broken images on load', artBrokenImgs === 0, String(artBrokenImgs));
 
-// CV download: one direct link, no dropdown (owner decision 2026-12-10)
-const cvHref = await page.getAttribute('.cv-download', 'href');
-check('CV link href', cvHref === '/cv/Alexander-Zhiganov-CV-AI-Developer.pdf', cvHref);
-check('CV link downloads', (await page.getAttribute('.cv-download', 'download')) !== null);
-check('CV dropdown removed', (await page.locator('.cv-menu, .cv-trigger').count()) === 0);
+// CV: a button that opens the list of CV formats (DESIGN.md §11a). The
+// earlier single-direct-link pattern is superseded; these checks follow
+// the shipped markup.
+const cvButton = page.locator('[data-cv-button]');
+check('CV trigger is a button', (await cvButton.count()) === 1);
+check(
+  'CV trigger starts collapsed',
+  (await cvButton.getAttribute('aria-expanded')) === 'false'
+);
+await cvButton.click();
+check(
+  'CV button expands the format list',
+  (await cvButton.getAttribute('aria-expanded')) === 'true' &&
+    (await page.locator('[data-cv-list]').isVisible())
+);
+const cvHrefs = await page.locator('[data-cv-list] a.cv-item').evaluateAll((els) =>
+  els.map((el) => el.getAttribute('href'))
+);
+check('CV menu lists downloadable PDFs', cvHrefs.length > 0, String(cvHrefs.length));
+check(
+  'CV entries point at /cv PDFs and download',
+  cvHrefs.every((h) => h && h.startsWith('/cv/') && h.endsWith('.pdf')) &&
+    (await page
+      .locator('[data-cv-list] a.cv-item')
+      .evaluateAll((els) => els.every((el) => el.hasAttribute('download'))))
+);
+await cvButton.click();
 
 // CV PDF reachable
 const resp = await page.request.get(base + '/cv/Alexander-Zhiganov-CV-AI-Developer.pdf');
@@ -67,14 +89,29 @@ check(
 await page.click('a[href="#ai-video-production"]');
 check('anchor card scrolls to section', page.url().includes('#ai-video-production'));
 
-// YouTube embeds use nocookie
-const frames = await page.locator('.video-frame iframe').all();
-const srcs = await Promise.all(frames.map((f) => f.getAttribute('src')));
-check('video embeds present', frames.length > 0, String(frames.length));
+// Video case studies ship as click-to-load facades: a poster plus a play
+// button, with the player injected only on click. A direct embed would pull
+// about 1.2 MB of YouTube player code per video on first paint.
+const facades = await page.locator('[data-video-facade]').all();
+const directFrames = await page.locator('iframe[src*="youtube"]').count();
+check('video facades present', facades.length > 0, String(facades.length));
+check('no eager YouTube iframes', directFrames === 0, String(directFrames));
 check(
-  'embeds use youtube-nocookie',
-  srcs.every((s) => s.startsWith('https://www.youtube-nocookie.com/embed/'))
+  'each facade has a poster and a play control',
+  facades.length > 0 &&
+    (await page.locator('[data-video-facade] img.video-poster-img').count()) === facades.length &&
+    (await page.locator('[data-video-facade] [data-play-trigger]').count()) === facades.length
 );
+if (facades.length > 0) {
+  await page.locator('[data-video-facade] [data-play-trigger]').first().click();
+  await page.waitForSelector('.video-frame iframe', { timeout: 5000 }).catch(() => {});
+  const src = await page.locator('.video-frame iframe').first().getAttribute('src');
+  check(
+    'facade swaps in a youtube-nocookie player',
+    Boolean(src) && src.startsWith('https://www.youtube-nocookie.com/embed/'),
+    String(src)
+  );
+}
 
 // Email has no mailto
 const mailto = await page.locator('a[href^="mailto:"]').count();

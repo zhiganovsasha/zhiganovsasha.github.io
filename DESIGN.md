@@ -310,6 +310,13 @@ their current looks must not change until each design is separately approved.
 7. **CopyLink** (`CopyLink.astro`) — the post permalink copy control as a
    text-style button (`color: var(--mute)`, no fill) per §9, one component
    for both blog posts.
+8. **VideoFacade** (`VideoFacade.astro`) — the only way a YouTube video may
+   appear. It renders a `16:9` poster (a frame from the work, `srcset`
+   640w/1280w, `loading="lazy"`) under a play control, and injects the
+   `youtube-nocookie` iframe only after a click. A direct embed costs about
+   1.2 MB of player code, fonts and telemetry per video before playback, so
+   embedded iframes in markup are prohibited. Used by `development/index`
+   (four cases) and `art/shum` (per-work stage).
 
 ### Nav Rows
 ExploreIndex rows and Art catalog "direction" rows share one markup: label
