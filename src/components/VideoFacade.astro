@@ -1,0 +1,181 @@
+---
+// YouTube facade: shows a poster with a play control and loads the real
+// player only after a click. An embedded iframe pulls about 1.2 MB of
+// player code, fonts and telemetry per video, even before playback, so a
+// page with four cases paid that four times over. The poster is a frame
+// from the work itself.
+interface Props {
+  /** YouTube video id, e.g. "GHEVjcgCb8M" */
+  videoId: string;
+  /** Used for the button's accessible name and the iframe title */
+  title: string;
+  /** Poster image path under public/, typically 1280x720 */
+  poster: string;
+  /** Optional 640px-wide poster for small screens */
+  posterSmall?: string;
+  width: number;
+  height: number;
+  alt: string;
+  /** Visible control label, defaults to "Play video" */
+  label?: string;
+}
+
+const {
+  videoId,
+  title,
+  poster,
+  posterSmall,
+  width,
+  height,
+  alt,
+  label = 'Play video',
+} = Astro.props;
+---
+
+<div class="video-facade" data-video-facade data-video-id={videoId} data-video-title={title}>
+  <button
+    type="button"
+    class="video-play-btn"
+    data-play-trigger
+    aria-label={`Play video: ${title}`}
+  >
+    <img
+      src={poster}
+      srcset={posterSmall ? `${posterSmall} 640w, ${poster} 1280w` : undefined}
+      sizes="(max-width: 860px) 100vw, 58vw"
+      width={width}
+      height={height}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      class="video-poster-img"
+    />
+    <span class="video-overlay">
+      <span class="play-icon-box" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+      </span>
+      <span class="play-label">{label}</span>
+    </span>
+  </button>
+</div>
+
+<script>
+  // Swap the facade for the real player on click, so the network cost of
+  // YouTube is only paid by people who actually press play.
+  document.querySelectorAll<HTMLElement>('[data-video-facade]').forEach((facade) => {
+    if (facade.hasAttribute('data-facade-bound')) return;
+    facade.setAttribute('data-facade-bound', 'true');
+
+    const trigger = facade.querySelector<HTMLButtonElement>('[data-play-trigger]');
+    const videoId = facade.getAttribute('data-video-id');
+    const title = facade.getAttribute('data-video-title') || 'Video';
+
+    trigger?.addEventListener('click', () => {
+      if (!videoId) return;
+      const frameContainer = document.createElement('div');
+      frameContainer.className = 'video-frame';
+
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`;
+      iframe.title = `${title} — video`;
+      iframe.allow =
+        'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+
+      frameContainer.appendChild(iframe);
+      facade.replaceWith(frameContainer);
+    });
+  });
+</script>
+
+<style>
+  .video-facade {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 16 / 9;
+    background: var(--ink);
+    overflow: hidden;
+  }
+
+  .video-play-btn {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .video-poster-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .video-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(11, 11, 11, 0.34);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    transition: background var(--dur-fast) var(--ease-out);
+  }
+
+  .video-play-btn:hover .video-overlay,
+  .video-play-btn:focus-visible .video-overlay {
+    background: rgba(11, 11, 11, 0.52);
+  }
+
+  .play-icon-box {
+    width: 56px;
+    height: 56px;
+    background: var(--ink);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background var(--dur-fast) var(--ease-out);
+  }
+
+  .video-play-btn:hover .play-icon-box,
+  .video-play-btn:focus-visible .play-icon-box {
+    background: var(--signal);
+  }
+
+  .play-label {
+    color: #ffffff;
+    font-size: var(--type-small);
+    font-weight: 600;
+  }
+
+  .video-play-btn:focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: -2px;
+  }
+
+  .video-frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000000;
+  }
+
+  .video-frame iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+</style>

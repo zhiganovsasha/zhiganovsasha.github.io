@@ -3,7 +3,7 @@
 ## Purpose and placement
 
 - Purpose: project-card cover for the Market Data Research case study, showing a web-scale scraping and filtering pipeline that turns millions of raw catalog records into verified market analytics.
-- Intended page and component: `/development` (`src/pages/development/index.astro`, `ProjectCard.astro`).
+- Intended page and component: `/ai` (`src/pages/ai/index.astro`, `ProjectCard.astro`).
 - Approximate rendered width: 320 to 440 CSS pixels on desktop grid (`minmax(320px, 1fr)`), up to 100vw on mobile (`widths={[400, 720]}`).
 - Aspect ratio: 16:9, `object-fit: cover`.
 - Final pixel dimensions: 1440 by 810 pixels.
@@ -55,7 +55,7 @@ Avoid: generic AI imagery, corporate technology advertising, glassmorphism, blue
 
 ## Generated candidates
 
-Placement checked against the Market Data Research card in the AI Development catalog. Both compositions were checked in the card's 16:9 crop at widths of 320 and 400 CSS pixels. Intended WebP export size is 1440 × 810 pixels.
+Placement checked against the Market Data Research card in the AI Solutions catalog. Both compositions were checked in the card's 16:9 crop at widths of 320 and 400 CSS pixels. Intended WebP export size is 1440 × 810 pixels.
 
 ### Candidate A
 

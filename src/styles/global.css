@@ -30,8 +30,8 @@
   --ink: #0b0b0b;
   --signal: #960018;
   --signal-subtle: rgba(150, 0, 24, 0.08);
-  --mute: rgba(11, 11, 11, 0.60);
-  --faint: rgba(11, 11, 11, 0.44);
+  --mute: rgba(11, 11, 11, 0.60); /* quietest tone allowed for text: 4.94:1 on --bg-sunken */
+  --faint: rgba(11, 11, 11, 0.44); /* non-text marks only; ~3:1, never a text colour (DESIGN.md §2) */
   --rule: rgba(11, 11, 11, 0.08);
   --rule-strong: rgba(11, 11, 11, 0.16);
   --field: #ececee;

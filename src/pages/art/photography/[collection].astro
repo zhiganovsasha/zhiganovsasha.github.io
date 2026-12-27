@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import BackLink from '../../../components/nav/BackLink.astro';
 import PhotoGallery from '../../../components/PhotoGallery.astro';
+import PhotoInquiryDialog from '../../../components/PhotoInquiryDialog.astro';
 import {
   PHOTO_COLLECTIONS,
   PHOTO_SERIES,
@@ -47,12 +48,35 @@ const seriesSlugs = new Set(seriesGroups.map((g) => g.series.slug));
 const standalonePhotos = collectionPhotos.filter(
   (p) => !p.series || !seriesSlugs.has(p.series)
 );
+
+// With rel=expect, the first render waits until the last gallery on the page
+// is parsed. The inline layout script inside PhotoGallery then runs before
+// first paint, so cards never appear unsized (layout shift / CLS).
+const lastGalleryId = standalonePhotos.length
+  ? `collection-${collectionMeta.slug}-gallery`
+  : seriesGroups.length
+    ? `series-${seriesGroups[seriesGroups.length - 1].series.slug}-gallery`
+    : undefined;
+const renderBlockId = lastGalleryId ? `${lastGalleryId}-layout-bound` : undefined;
+
+// fetchpriority=high belongs to the image that paints first. On collection
+// pages that start with a series accordion or an explanatory lede the first
+// grid sits below the fold and the LCP element is text, so no image is
+// marked high: raising one early only competes with the critical path.
+// A gallery gets the hint when it is the first thing on the page, which is
+// the layout without a series section above it.
+const prioritySeriesSlug = seriesGroups.find(
+  (group) => group.series.collapsedByDefault === false
+)?.series.slug;
+const priorityCollectionGallery =
+  !prioritySeriesSlug && seriesGroups.length === 0;
 ---
 
 <Base
   title={`${collectionMeta.title} — Photography — Alexander Zhiganov`}
   description={`${collectionMeta.title} photography collection by Alexander Zhiganov: ${collectionMeta.description}`}
   current="art"
+  renderBlock={renderBlockId}
 >
   <header class="page-head">
     <div class="wrap">
@@ -111,7 +135,7 @@ const standalonePhotos = collectionPhotos.filter(
                   {previewPhoto && (
                     <span class="series-accordion-thumb">
                       <img
-                        src={previewPhoto.thumbSrc}
+                        src={previewPhoto.thumbSrc.replace('/thumbs/', '/thumbs-560/')}
                         width={previewPhoto.thumbWidth}
                         height={previewPhoto.thumbHeight}
                         alt=""
@@ -133,6 +157,7 @@ const standalonePhotos = collectionPhotos.filter(
                     photos={photos}
                     galleryId={`series-${series.slug}-gallery`}
                     includeJsonLd={true}
+                    eagerCount={0}
                   />
                 </div>
               </details>
@@ -159,6 +184,7 @@ const standalonePhotos = collectionPhotos.filter(
               photos={photos}
               galleryId={`series-${series.slug}-gallery`}
               includeJsonLd={true}
+              priority={series.slug === prioritySeriesSlug}
             />
           </div>
         </section>
@@ -190,6 +216,7 @@ const standalonePhotos = collectionPhotos.filter(
             photos={standalonePhotos}
             galleryId={`collection-${collectionMeta.slug}-gallery`}
             includeJsonLd={true}
+            priority={priorityCollectionGallery}
           />
         </div>
       </section>
@@ -213,6 +240,10 @@ const standalonePhotos = collectionPhotos.filter(
       </section>
     )
   }
+
+  {/* Single inquiry dialog for the whole page, outside any <details> so it is
+      reachable from every gallery, including collapsed series accordions. */}
+  {collectionPhotos.length > 0 && <PhotoInquiryDialog />}
 </Base>
 
 <style>
@@ -272,9 +303,11 @@ const standalonePhotos = collectionPhotos.filter(
     font-weight: 650;
   }
 
+  /* The count inherits the tab's own colour. Dimming it below --mute
+     (previously opacity 0.72) pushed 13px numerals under 4.5:1 on
+     --bg-sunken; the parentheses already separate it from the label. */
   .col-count {
     font-variant-numeric: tabular-nums;
-    opacity: 0.72;
   }
 
   .series-desc {

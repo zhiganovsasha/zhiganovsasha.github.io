@@ -32,8 +32,17 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
       - name: Build
         run: npm run build
+
+      # Nothing reaches the live site unless these pass: duplicate ids,
+      # WCAG AA contrast, no third-party code before interaction, layout
+      # shift budget, gallery image variants, and the behaviour checks.
+      - name: Run site checks
+        run: npm run check
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5

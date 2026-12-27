@@ -1,17 +1,18 @@
 ---
-import CaseStudy from '../../layouts/CaseStudy.astro';
-import ShumBrainExplainer from '../../components/ShumBrainExplainer.astro';
-import shumClientLogo from '../../assets/shum-client-logo.jpg';
+const target = 'https://zhiganovsasha.github.io/ai/shum-brain';
+const label = 'SHUM Brain';
 ---
-
-<CaseStudy
-  pageTitle="Second Brain — Alexander Zhiganov"
-  title="Second Brain"
-  role="A RAG knowledge system for a multimedia studio. It turns project files, technical documents, conversations, and production history into source-backed answers for the team and AI agents."
-  rainbowTitle={true}
-  clientLogo={shumClientLogo}
-  clientName="SHUM"
-  clientContext="I am a co-founder and creative producer at SHUM, a multimedia studio."
->
-  <ShumBrainExplainer />
-</CaseStudy>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Moving — Alexander Zhiganov</title>
+    <link rel="canonical" href={target} />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={'0; url=' + target} />
+  </head>
+  <body>
+    <p>This page has moved to <a href={target}>{label}</a>.</p>
+    <script is:inline>window.location.replace('https://zhiganovsasha.github.io/ai/shum-brain' + window.location.hash);</script>
+  </body>
+</html>

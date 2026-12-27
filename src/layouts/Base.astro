@@ -2,12 +2,24 @@
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/global.css';
+// Body text uses Inter Variable everywhere on English pages. Its latin
+// subset is declared with font-display: swap, so without a preload the
+// page paints in the fallback face and then reflows when Inter arrives
+// (0.17 CLS on the longest case study). Importing the file gives us the
+// hashed URL to preload; the @font-face in global.css still owns the
+// actual declaration, so this adds prod only a second reference to the
+// same file.
+import interLatinWoff2 from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 
 interface Props {
   title: string;
   description?: string;
-  current?: 'home' | 'development' | 'art' | 'education' | 'contact' | 'blog';
+  current?: 'home' | 'ai' | 'art' | 'education' | 'contact' | 'blog';
   lang?: string;
+  /** id of an element near the end of the page: with rel=expect, first render
+      waits until that element is parsed (used to let inline gallery layout
+      scripts run before the first paint, preventing layout shift). */
+  renderBlock?: string;
 }
 
 const {
@@ -15,6 +27,7 @@ const {
   description = 'Alexander Zhiganov, Creative Technologist. I bring ideas to life across art, technology, and AI, from research to finished work.',
   current,
   lang = 'en',
+  renderBlock,
 } = Astro.props;
 ---
 
@@ -31,7 +44,7 @@ const {
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    {lang === 'ru' && (
+    {lang === 'ru' ? (
       <link
         rel="preload"
         href="/fonts/MedeoSansVariable.woff2"
@@ -39,8 +52,19 @@ const {
         type="font/woff2"
         crossorigin="anonymous"
       />
+    ) : (
+      <link
+        rel="preload"
+        href={interLatinWoff2}
+        as="font"
+        type="font/woff2"
+        crossorigin="anonymous"
+      />
     )}
     <title>{title}</title>
+    {renderBlock && (
+      <link rel="expect" href={`#${renderBlock}`} blocking="render" />
+    )}
     <script is:inline>
       (function() {
         var palettes = [

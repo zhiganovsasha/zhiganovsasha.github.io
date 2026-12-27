@@ -408,6 +408,37 @@ async function main() {
       .webp({ quality: 84, effort: 5 })
       .toFile(thumbOutPath);
 
+    // 1b. Smaller grid variants for srcset: browsers pick by viewport density
+    // (grid cards are at most ~420px wide on desktop and full-width on
+    // phones). PhotoGallery derives their dimensions from thumbWidth/
+    // thumbHeight, so they keep the same longest-edge rule as the 900px thumb.
+    for (const gridEdge of [560, 720]) {
+      const gridRaw = await sharp(inputPath)
+        .rotate()
+        .resize({
+          width: gridEdge,
+          height: gridEdge,
+          fit: 'inside',
+          withoutEnlargement: true,
+        })
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      const gridDir = path.join(
+        PROJECT_ROOT,
+        `public/images/art/photos/thumbs-${gridEdge}`,
+      );
+      fs.mkdirSync(gridDir, { recursive: true });
+      await sharp(gridRaw.data, {
+        raw: {
+          width: gridRaw.info.width,
+          height: gridRaw.info.height,
+          channels: gridRaw.info.channels,
+        },
+      })
+        .webp({ quality: 84, effort: 5 })
+        .toFile(path.join(gridDir, `${slug}.webp`));
+    }
+
     // 2. Fullscreen version (1800-2000px longest edge -> 1920px, delicate repeating watermark, IPTC/XMP, progressive JPEG, zero EXIF/GPS)
     const { data: fullResizedRaw, info: fullInfo } = await sharp(inputPath)
       .rotate()

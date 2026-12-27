@@ -1,17 +1,18 @@
 ---
-import CaseStudy from '../../layouts/CaseStudy.astro';
-import ShumAssistantExplainer from '../../components/ShumAssistantExplainer.astro';
-import shumClientLogo from '../../assets/shum-client-logo.jpg';
+const target = 'https://zhiganovsasha.github.io/ai/shum-telegram-assistant';
+const label = 'SHUM Telegram Assistant';
 ---
-
-<CaseStudy
-  pageTitle="Telegram Assistant — Alexander Zhiganov"
-  title="Telegram Assistant"
-  role="I conceived, designed, and built the product end to end using AI agents as my development workflow."
-  rainbowTitle={true}
-  clientLogo={shumClientLogo}
-  clientName="SHUM"
-  clientContext="I am a co-founder and creative producer at SHUM, a multimedia studio."
->
-  <ShumAssistantExplainer />
-</CaseStudy>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Moving — Alexander Zhiganov</title>
+    <link rel="canonical" href={target} />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={'0; url=' + target} />
+  </head>
+  <body>
+    <p>This page has moved to <a href={target}>{label}</a>.</p>
+    <script is:inline>window.location.replace('https://zhiganovsasha.github.io/ai/shum-telegram-assistant' + window.location.hash);</script>
+  </body>
+</html>

@@ -64,7 +64,7 @@ Elevation is achieved purely through tone steps, spatial padding, and scale — 
 - **`--bg-canvas` (`#f6f6f7`)**: The foundational page background.
 - **`--bg-surface` (`#ffffff`)**: Elevated surfaces (catalog cards, content containers, modals).
 - **`--bg-sunken` (`#ececee`)**: Sunken fields, code blocks, quote containers, tool wells, and ghost button fills.
-- **`--ink` (`#0b0b0b`)**: Two dark surfaces only, each a deliberate full stop: the site footer, and the statement band on `/development`. A dark surface in the middle of a content page is a one-off device, not a general section style.
+- **`--ink` (`#0b0b0b`)**: Two dark surfaces only, each a deliberate full stop: the site footer, and the statement band on `/ai`. A dark surface in the middle of a content page is a one-off device, not a general section style.
 
 ### Rules of Flat Surfaces
 - **No drop shadows in resting state**: Box shadows are strictly reserved for genuine floating overlays (system dialog modals and the PhotoSwipe fullscreen bar).
@@ -79,6 +79,7 @@ Elevation is achieved purely through tone steps, spatial padding, and scale — 
 - **Subtle Signal (`--signal-subtle: rgba(150, 0, 24, 0.08)`)**: Used for soft highlights and interactive table row hover states.
 - **Pull Quotes & Callouts**: Blockquotes, sunken editorial callouts, and key takeaway boxes use an authoritative accent bar on the left: `border-left: 3px solid var(--signal)` with a background of `var(--bg-sunken)` or transparent.
 - **Statement Band Text**: Type on the `--ink` statement band is `--bg-canvas` (`#f6f6f7`), never pure `#ffffff`: the canvas tone reads as the same paper, inverted. Contrast is about 18:1.
+- **Text contrast floor**: every text tone must clear WCAG AA on the surface it sits on — 4.5:1 below 24px, 3:1 at 24px and above. `--mute` (`rgba(11, 11, 11, 0.60)`) measures 5.08:1 on `--bg-canvas`, 5.17:1 on `--bg-surface`, and 4.94:1 on `--bg-sunken`, so it is the quietest tone allowed for text. `--faint` (`0.44`) measures about 3:1 and is **not a text colour**: use it only for non-text marks such as inactive control glyphs, and never as `color` on a label, count, separator, or hint. Dimming text with `opacity` below `--mute` has the same effect and is equally prohibited — drop the dimming or use `--mute`.
 
 ---
 
@@ -91,14 +92,14 @@ All typography across the site strictly adheres to the canonical fluid steps def
 3. **`--type-lead` (`clamp(20px, 1.1rem + 0.55vw, 24px)`)**: Lede introductions, pull statements, card titles (`h3`), dialog titles.
 4. **`--type-heading` (`clamp(32px, 3.6vw, 48px)`)**: Section headings (`h2`), catalog direction titles, key metric numbers.
 5. **`--type-display` (`clamp(36px, 7.4vw, 108px)`)**: Hero title (`h1`), case study hero titles (`.display`).
-6. **`--type-statement` (`clamp(36px, 5.6vw, 86px)`)**: One use only, the statement band on `/development`. Sits below the hero title and above section headings; it exists so a full-sentence statement can be set as a monument without borrowing the `h1` size.
+6. **`--type-statement` (`clamp(36px, 5.6vw, 86px)`)**: One use only, the statement band on `/ai`. Sits below the hero title and above section headings; it exists so a full-sentence statement can be set as a monument without borrowing the `h1` size.
 
 ### Typographic Rules & Font Families
 - **Inter Variable**: Applied for all editorial text, headings, interface buttons, tables, and captions.
 - **Medeo Sans (Russian pages)**: Every page rendered with `lang="ru"` (currently the blog hub and Russian blog posts; later the full Russian version of the site) is set in Medeo Sans via `html[lang='ru'] { --font: var(--font-ru) }` in `global.css`. Medeo Sans is a variable font (wght 100–900, opsz 14–32, regular and italic), self-hosted in `public/fonts/` under SIL OFL 1.1 (license kept at `public/fonts/OFL.txt`, source: plecido.com/font/ru). Inter Variable remains the fallback and stays the text font on English pages. The Sans file is preloaded only on `lang="ru"` pages in `Base.astro`. Owner decision approved 2026-12-03 after local review; this rule covers all current and future Russian-language pages.
 - **IBM Plex Mono**: Exclusively reserved for real computer code, terminal commands, file paths, variables, and technical identifiers. Never use mono for regular UI labels or badges.
 - **No Arbitrary Font Sizes**: Do not declare ad-hoc pixel font sizes (e.g. `12px`, `15px`, `22px`, `28px`). Always reference the named fluid CSS variables. A new role gets a named token in `global.css` and an entry in this list; it never appears as an inline `clamp()` in a page or component.
-- **Statement Band (owner decision, 2026-12-06)**: On `/development` the line "A year ago, I had never written code. Today, I build and run my own production apps, bots, and AI agents." is the only place where a full-width `--ink` band, `--type-statement`, and extra vertical padding (`clamp(72px, 10vw, 140px)`) appear together. The band is what turns the sentence into the page's turning point before the skills list. It is not a reusable "dark section" component and does not extend to other pages without a new owner decision.
+- **Statement Band (owner decision, 2026-12-06)**: On `/ai` the line "A year ago, I had never written code. Today, I build and run my own production apps, bots, and AI agents." is the only place where a full-width `--ink` band, `--type-statement`, and extra vertical padding (`clamp(72px, 10vw, 140px)`) appear together. The band is what turns the sentence into the page's turning point before the skills list. It is not a reusable "dark section" component and does not extend to other pages without a new owner decision.
 - **Optical Glyph Scaling Exception**: Relative font sizes in `em` (e.g. `font-size: 0.85em`) are permitted solely for optical compensation of inline icons or arrows (`↗`) within a link block to maintain visual balance with adjacent text.
 
 ---
@@ -161,10 +162,10 @@ Rainbow spectrum gradients are a distinctive signature element of the site, but 
 
 ### Permitted Placements
 1. **Home Hero Statement Accent**: Applied only to the text phrase `art, technology, and AI`.
-2. **Case Study Titles**: Case studies in `/development/*` with `rainbowTitle: true`.
+2. **Case Study Titles**: Case studies in `/ai/*` with `rainbowTitle: true`.
 3. **Art Section Headings**: All `h1` headings across the `/art/*` section (including the Art hub `/art`, Photography catalog `/art/photography`, individual photo collections `/art/photography/*`, and Licensing `/art/photography/licensing`) must feature the signature rainbow gradient (`var(--grad-spectrum)`).
 4. **Header Brand & Navigation Hover**: Dual-layer cross-fade on brand name and navigation items upon pointer hover.
-5. **Reading Progress Bar**: The fixed scroll-progress bar at the top of blog article pages (`/blog/*`) and development case study pages (`/development/*`) is filled with `var(--grad-spectrum)` and animated with the existing `rainbow-shimmer` keyframes. The randomizer script gives each page load a different palette.
+5. **Reading Progress Bar**: The fixed scroll-progress bar at the top of blog article pages (`/blog/*`) and AI Solutions case study pages (`/ai/*`) is filled with `var(--grad-spectrum)` and animated with the existing `rainbow-shimmer` keyframes. The randomizer script gives each page load a different palette.
 6. **Active Section Label (phones, owner decision 2026-12-10)**: In the fixed bottom section bar (§11a) the current section's letters themselves carry the palette, via `background-clip: text`. There is no edge rule and no underline. Because the spectrum's yellow (`#feda75`, 1.35:1) and sky (`#38bdf8`, 2.14:1) cannot carry 13px letters on white, text uses the derived `--grad-1t…--grad-7t` stops, which `Base.astro` recomputes from whichever theme it picks so every stop clears 4.6:1. The same derived stops are the only permitted rainbow for any text smaller than `--type-lead`.
 
 ### Prohibited Placements
@@ -309,6 +310,13 @@ their current looks must not change until each design is separately approved.
 7. **CopyLink** (`CopyLink.astro`) — the post permalink copy control as a
    text-style button (`color: var(--mute)`, no fill) per §9, one component
    for both blog posts.
+8. **VideoFacade** (`VideoFacade.astro`) — the only way a YouTube video may
+   appear. It renders a `16:9` poster (a frame from the work, `srcset`
+   640w/1280w, `loading="lazy"`) under a play control, and injects the
+   `youtube-nocookie` iframe only after a click. A direct embed costs about
+   1.2 MB of player code, fonts and telemetry per video before playback, so
+   embedded iframes in markup are prohibited. Used by `development/index`
+   (four cases) and `art/shum` (per-work stage).
 
 ### Nav Rows
 ExploreIndex rows and Art catalog "direction" rows share one markup: label

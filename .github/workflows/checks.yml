@@ -1,0 +1,44 @@
+name: Checks
+
+# Runs on every branch push and on pull requests, so a defect is caught
+# before it reaches main. The deploy workflow stays independent: it still
+# runs only on main, as documented in AGENTS.md.
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# head_ref is set on pull_request runs, so a branch push and its pull
+# request collapse into one run instead of two.
+concurrency:
+  group: checks-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Build
+        run: npm run build
+
+      - name: Run site checks
+        run: npm run check

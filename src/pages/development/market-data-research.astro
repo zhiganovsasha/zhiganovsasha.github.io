@@ -1,13 +1,18 @@
 ---
-import CaseStudy from '../../layouts/CaseStudy.astro';
-import MarketDataResearch from '../../components/MarketDataResearch.astro';
+const target = 'https://zhiganovsasha.github.io/ai/market-data-research';
+const label = 'Market Data Research';
 ---
-
-<CaseStudy
-  pageTitle="Market Data Research — Alexander Zhiganov"
-  title="Market Data Research"
-  role="I designed and built the web-scraping and data pipeline that screened over 130 million records across 70 sources to measure the industry footprint, audience reach, and box office of 1,513 creative professionals."
-  rainbowTitle={true}
->
-  <MarketDataResearch />
-</CaseStudy>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Moving — Alexander Zhiganov</title>
+    <link rel="canonical" href={target} />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={'0; url=' + target} />
+  </head>
+  <body>
+    <p>This page has moved to <a href={target}>{label}</a>.</p>
+    <script is:inline>window.location.replace('https://zhiganovsasha.github.io/ai/market-data-research' + window.location.hash);</script>
+  </body>
+</html>

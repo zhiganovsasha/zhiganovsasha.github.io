@@ -24,13 +24,37 @@ interface Props {
   photos: PhotoEntry[];
   galleryId?: string;
   includeJsonLd?: boolean;
+  /**
+   * How many leading thumbnails load eagerly. Galleries that start hidden
+   * (collapsed series accordions) pass 0: eager images inside a closed
+   * <details> are still downloaded by Chrome, wasting bytes on photos the
+   * visitor may never open.
+   */
+  eagerCount?: number;
+  /** Mark the first thumbnail as the page's LCP candidate (fetchpriority=high). */
+  priority?: boolean;
 }
 
 const {
   photos,
   galleryId = 'photo-gallery',
   includeJsonLd = true,
+  eagerCount = 6,
+  priority = false,
 } = Astro.props;
+
+// The justified-row layout in the inline script below sizes each card from
+// its aspect ratio: card width is at most 1.15 x targetHeight x ratio (the
+// 1.15 covers a single photo stretched across the last row). targetHeight is
+// 250 / 300 / 350px depending on viewport width, and phones under 520px get
+// one full-width column. Mirroring that here lets sizes describe each photo
+// accurately instead of using one worst-case value for every card, so the
+// browser picks the smallest variant that still renders sharp.
+const thumbSizesFor = (ratio: number) => {
+  const maxCard = (targetHeight: number) =>
+    Math.ceil(targetHeight * 1.15 * ratio);
+  return `(max-width: 519px) 92vw, (max-width: 767px) ${maxCard(250)}px, (max-width: 1079px) ${maxCard(300)}px, ${maxCard(350)}px`;
+};
 
 const SITE_ORIGIN = 'https://zhiganovsasha.github.io';
 const LICENSING_URL = `${SITE_ORIGIN}/art/photography/licensing/`;
@@ -85,6 +109,13 @@ const jsonLdPayload = includeJsonLd
         const metaParts = [photo.location, photo.year].filter(Boolean);
         const metaText = metaParts.join(', ');
         const ratio = (photo.thumbWidth / photo.thumbHeight).toFixed(6);
+        const thumbSrc560 = photo.thumbSrc.replace('/thumbs/', '/thumbs-560/');
+        const thumbSrc720 = photo.thumbSrc.replace('/thumbs/', '/thumbs-720/');
+        // srcset width descriptors must be the real intrinsic width of each
+        // variant, which for portrait photos is smaller than the longest edge.
+        const thumbEdge = Math.max(photo.thumbWidth, photo.thumbHeight);
+        const widthAt = (edge: number) =>
+          Math.round((photo.thumbWidth * edge) / thumbEdge);
         return (
           <li
             class="photo-card"
@@ -109,10 +140,13 @@ const jsonLdPayload = includeJsonLd
                 <img
                   class="photo-thumb"
                   src={photo.thumbSrc}
+                  srcset={`${thumbSrc560} ${widthAt(560)}w, ${thumbSrc720} ${widthAt(720)}w, ${photo.thumbSrc} ${photo.thumbWidth}w`}
+                  sizes={thumbSizesFor(photo.thumbWidth / photo.thumbHeight)}
                   width={photo.thumbWidth}
                   height={photo.thumbHeight}
                   alt={photo.alt}
-                  loading={index < 6 ? 'eager' : 'lazy'}
+                  loading={index < eagerCount ? 'eager' : 'lazy'}
+                  fetchpriority={index === 0 && priority ? 'high' : undefined}
                   decoding="async"
                 />
               </span>
@@ -125,91 +159,89 @@ const jsonLdPayload = includeJsonLd
   </ul>
 </div>
 
-<dialog
-  class="dir-dialog inquiry-dialog"
-  id="photo-inquiry-dialog"
-  aria-labelledby="photo-inquiry-title"
->
-  <div class="inner">
-    <div class="inquiry-head">
-      <h3 id="photo-inquiry-title">Ask About a Print or License</h3>
-      <button
-        type="button"
-        class="inquiry-close-icon"
-        data-inquiry-close
-        aria-label="Close print or license dialog"
-      >
-        ×
-      </button>
-    </div>
+<script is:inline define:vars={{ galleryId }}>
+  // Justified-row layout must be applied before first paint: sizing the cards
+  // from a deferred script after paint was the main source of layout shift
+  // (CLS) on gallery pages. The inline script blocks parsing, so the geometry
+  // below is already in place when the browser paints for the first time.
+  // ResizeObserver keeps it correct on resizes and when a collapsed series
+  // accordion opens the grid.
+  (function () {
+    var grid = document.getElementById(galleryId);
+    if (!grid) return;
+    var cards = Array.prototype.slice.call(grid.querySelectorAll('.photo-card'));
+    if (!cards.length) return;
 
-    <p class="inquiry-intro">
-      Fine art prints and individual commercial or editorial licenses are
-      arranged directly. Reference the photograph identifier below when reaching
-      out:
-    </p>
+    var layoutJustifiedGrid = function () {
+      var containerWidth = grid.clientWidth;
+      if (!containerWidth) return;
 
-    <div class="inquiry-well">
-      <div class="well-row">
-        <div class="well-info">
-          <span class="well-label">Photograph ID:</span>
-          <code class="well-code" data-inquiry-code>AZ-PH-0001</code>
-          <span class="well-meta" data-inquiry-meta></span>
-        </div>
-        <button
-          type="button"
-          class="well-btn"
-          data-copy-code
-          aria-label="Copy photograph identifier to clipboard"
-        >
-          Copy ID
-        </button>
-      </div>
+      if (window.innerWidth < 520) {
+        cards.forEach(function (card) {
+          card.style.width = '';
+          card.style.height = '';
+        });
+        return;
+      }
 
-      <div class="well-row">
-        <div class="well-info">
-          <span class="well-label">Email:</span>
-          <span class="well-email">zhiganovalex@gmail.com</span>
-        </div>
-        <button
-          type="button"
-          class="well-btn"
-          data-copy-inquiry-email="zhiganovalex@gmail.com"
-          aria-label="Copy email address zhiganovalex@gmail.com to clipboard"
-        >
-          Copy Email
-        </button>
-      </div>
-    </div>
+      var computedGap = parseFloat(getComputedStyle(grid).columnGap || '20') || 20;
+      var targetHeight =
+        window.innerWidth < 768 ? 250 : window.innerWidth < 1080 ? 300 : 350;
 
-    <div class="inquiry-channels">
-      <a
-        class="btn-channel"
-        href="https://t.me/zhiganovsasha"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Telegram <span aria-hidden="true">↗</span>
-      </a>
-      <a
-        class="btn-channel"
-        href="https://wa.me/79774613466"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        WhatsApp <span aria-hidden="true">↗</span>
-      </a>
-      <a class="btn-channel btn-channel-muted" href="/art/photography/licensing">
-        Licensing Terms <span aria-hidden="true">↗</span>
-      </a>
-    </div>
+      var row = [];
+      var rowRatioSum = 0;
 
-    <div class="actions inquiry-footer">
-      <span class="sr-only" aria-live="polite" data-inquiry-live></span>
-      <button type="button" class="close" data-inquiry-close>Close</button>
-    </div>
-  </div>
-</dialog>
+      var flushRow = function (items, ratioSum, isLastRow) {
+        var totalGap = computedGap * (items.length - 1);
+        var availWidth = containerWidth - totalGap;
+        var rawHeight = availWidth / ratioSum;
+        var rowHeight = isLastRow
+          ? Math.min(rawHeight, targetHeight * 1.15)
+          : rawHeight;
+
+        var usedWidth = 0;
+        items.forEach(function (item, i) {
+          var isLastInFullRow = !isLastRow && i === items.length - 1;
+          var itemWidth = isLastInFullRow
+            ? Math.max(40, availWidth - usedWidth)
+            : Math.round(rowHeight * item.ratio * 100) / 100;
+          usedWidth += itemWidth;
+          item.el.style.width = itemWidth + 'px';
+          item.el.style.height = Math.round(rowHeight * 100) / 100 + 'px';
+        });
+      };
+
+      cards.forEach(function (card, idx) {
+        var ratio = parseFloat(card.getAttribute('data-ratio') || '1') || 1;
+        row.push({ el: card, ratio: ratio });
+        rowRatioSum += ratio;
+
+        var projectedWidth =
+          rowRatioSum * targetHeight + computedGap * (row.length - 1);
+        if (projectedWidth >= containerWidth) {
+          flushRow(row, rowRatioSum, false);
+          row = [];
+          rowRatioSum = 0;
+        } else if (idx === cards.length - 1 && row.length > 0) {
+          flushRow(row, rowRatioSum, true);
+        }
+      });
+    };
+
+    layoutJustifiedGrid();
+
+    if (typeof ResizeObserver !== 'undefined' && !grid.hasAttribute('data-layout-bound')) {
+      grid.setAttribute('data-layout-bound', 'true');
+      var ro = new ResizeObserver(layoutJustifiedGrid);
+      ro.observe(grid);
+    }
+  })();
+</script>
+<!-- Render-blocking anchor (see Base.astro rel=expect): placed after the
+     layout script so first paint waits until the script above has run. -->
+<span id={`${galleryId}-layout-bound`} hidden aria-hidden="true"></span>
+
+<!-- The print/license inquiry dialog lives in PhotoInquiryDialog.astro, rendered once per page. -->
 
 <script>
   import { initPhotoSwipeGallery } from './nav/photoswipe-init';
@@ -286,81 +318,7 @@ const jsonLdPayload = includeJsonLd
       });
     }
 
-    // 2. Justified-row layout preserving natural aspect ratios
-    const layoutJustifiedGrid = (grid: HTMLElement) => {
-      const cards = Array.from(grid.querySelectorAll<HTMLElement>('.photo-card'));
-      if (!cards.length) return;
-
-      const containerWidth = grid.clientWidth;
-      if (!containerWidth) return;
-
-      if (window.innerWidth < 520) {
-        cards.forEach((card) => {
-          card.style.width = '';
-          card.style.height = '';
-        });
-        return;
-      }
-
-      const computedGap = parseFloat(getComputedStyle(grid).columnGap || '20') || 20;
-      const targetHeight =
-        window.innerWidth < 768 ? 250 : window.innerWidth < 1080 ? 300 : 350;
-
-      let row: { el: HTMLElement; ratio: number }[] = [];
-      let rowRatioSum = 0;
-
-      const flushRow = (
-        items: { el: HTMLElement; ratio: number }[],
-        ratioSum: number,
-        isLastRow: boolean
-      ) => {
-        const totalGap = computedGap * (items.length - 1);
-        const availWidth = containerWidth - totalGap;
-        const rawHeight = availWidth / ratioSum;
-        const rowHeight = isLastRow
-          ? Math.min(rawHeight, targetHeight * 1.15)
-          : rawHeight;
-
-        let usedWidth = 0;
-        items.forEach((item, i) => {
-          const isLastInFullRow = !isLastRow && i === items.length - 1;
-          const itemWidth = isLastInFullRow
-            ? Math.max(40, availWidth - usedWidth)
-            : Math.round(rowHeight * item.ratio * 100) / 100;
-          usedWidth += itemWidth;
-          item.el.style.width = `${itemWidth}px`;
-          item.el.style.height = `${Math.round(rowHeight * 100) / 100}px`;
-        });
-      };
-
-      cards.forEach((card, idx) => {
-        const ratio = parseFloat(card.getAttribute('data-ratio') || '1') || 1;
-        row.push({ el: card, ratio });
-        rowRatioSum += ratio;
-
-        const projectedWidth =
-          rowRatioSum * targetHeight + computedGap * (row.length - 1);
-        if (projectedWidth >= containerWidth) {
-          flushRow(row, rowRatioSum, false);
-          row = [];
-          rowRatioSum = 0;
-        } else if (idx === cards.length - 1 && row.length > 0) {
-          flushRow(row, rowRatioSum, true);
-        }
-      });
-    };
-
-    const allGrids = document.querySelectorAll<HTMLElement>('.photo-grid');
-    allGrids.forEach((grid) => {
-      layoutJustifiedGrid(grid);
-      if (typeof ResizeObserver !== 'undefined' && !grid.hasAttribute('data-ro-bound')) {
-        grid.setAttribute('data-ro-bound', 'true');
-        const ro = new ResizeObserver(() => layoutJustifiedGrid(grid));
-        ro.observe(grid);
-      }
-    });
-
-    // 3. PhotoSwipe Lightbox
+    // 2. PhotoSwipe Lightbox
     const galleries = document.querySelectorAll<HTMLElement>('[data-pswp-gallery]');
     // The data-pswp-bound guard lives in initPhotoSwipeGallery (one owner).
     galleries.forEach((galleryEl) => {
@@ -429,10 +387,17 @@ const jsonLdPayload = includeJsonLd
               });
 
               const inquireBtn = el.querySelector<HTMLButtonElement>('[data-pswp-inquire]');
-              inquireBtn?.addEventListener('click', (e) => {
-                e.stopPropagation();
-                openInquiry(code, meta, inquireBtn);
-              });
+              if (inquireBtn) {
+                if (dialog) {
+                  inquireBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openInquiry(code, meta, inquireBtn);
+                  });
+                } else {
+                  // No inquiry dialog on this page: hide the dead trigger.
+                  inquireBtn.remove();
+                }
+              }
             };
 
             pswp.on('change', renderBar);
@@ -597,173 +562,6 @@ const jsonLdPayload = includeJsonLd
     .photo-code {
       transition: none;
     }
-  }
-
-  /* ---------- INQUIRY DIALOG ---------- */
-
-  .inquiry-dialog {
-    max-width: 540px;
-    z-index: 200000;
-  }
-
-  .inquiry-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 14px;
-  }
-
-  .inquiry-head h3 {
-    margin: 0;
-  }
-
-  .inquiry-close-icon {
-    appearance: none;
-    background: var(--bg-sunken);
-    border: 0;
-    border-radius: 0;
-    color: var(--ink);
-    font-size: var(--type-lead);
-    line-height: 1;
-    width: 36px;
-    height: 36px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: background var(--dur-fast) var(--ease-out);
-  }
-
-  .inquiry-close-icon:hover {
-    background: rgba(11, 11, 11, 0.14);
-  }
-
-  .inquiry-intro {
-    font-size: var(--type-body);
-    line-height: 1.5;
-    color: var(--mute);
-    margin: 0 0 20px;
-  }
-
-  .inquiry-well {
-    background: var(--bg-sunken);
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    margin-bottom: 20px;
-  }
-
-  .well-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px 16px;
-  }
-
-  .well-row + .well-row {
-    padding-top: 14px;
-  }
-
-  .well-info {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 8px;
-    min-width: 0;
-  }
-
-  .well-label {
-    font-size: var(--type-small);
-    color: var(--mute);
-  }
-
-  .well-code {
-    font-family: var(--font-code);
-    font-size: var(--type-body);
-    font-weight: 500;
-    color: var(--ink);
-    user-select: all;
-  }
-
-  .well-meta {
-    font-size: var(--type-small);
-    color: var(--mute);
-  }
-
-  .well-email {
-    font-size: var(--type-body);
-    font-weight: 550;
-    color: var(--ink);
-    user-select: all;
-    word-break: break-all;
-  }
-
-  .well-btn {
-    appearance: none;
-    background: var(--bg-surface);
-    border: 0;
-    border-radius: 0;
-    color: var(--ink);
-    font-family: var(--font);
-    font-size: var(--type-small);
-    font-weight: 550;
-    min-height: 40px;
-    padding: 8px 14px;
-    cursor: pointer;
-    transition:
-      background var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out);
-  }
-
-  .well-btn:hover {
-    background: var(--signal);
-    color: #ffffff;
-  }
-
-  .inquiry-channels {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 24px;
-  }
-
-  .btn-channel {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-height: 44px;
-    padding: 10px 16px;
-    background: var(--ink);
-    color: #ffffff;
-    text-decoration: none;
-    font-size: var(--type-small);
-    font-weight: 550;
-    transition:
-      background var(--dur-fast) var(--ease-out),
-      color var(--dur-fast) var(--ease-out);
-  }
-
-  .btn-channel:hover {
-    background: var(--signal);
-  }
-
-  .btn-channel-muted {
-    background: var(--bg-sunken);
-    color: var(--ink);
-  }
-
-  .btn-channel-muted:hover {
-    background: rgba(11, 11, 11, 0.14);
-    color: var(--ink);
-  }
-
-  .inquiry-footer {
-    padding-top: 4px;
   }
 
   /* ---------- PHOTOSWIPE CUSTOM BOTTOM BAR ---------- */

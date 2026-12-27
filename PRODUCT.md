@@ -44,6 +44,7 @@ Core statements:
 - `I turn research into ideas, and ideas into working products.`
 - `I build with AI already, as a habit rather than an experiment.`
 - `Working at the intersection of art, technology, and AI.`
+- `In 2027 I start my solo practice as a multidisciplinary contemporary artist.`
 
 The story must show a repeatable mechanism: research becomes ideas, decisions,
 products, actions, and value. Alexander can develop a concept, assemble a team,
@@ -53,7 +54,9 @@ experiment.
 
 The general positioning must not use `Creative Producer`, `New Media`, or
 `Multimedia`, and must not make Alexander look like a freelancer, an advertising
-specialist, or a mobile advertising campaign specialist.
+specialist, or a mobile advertising campaign specialist. The `New Media` ban
+covers Alexander's title and self-description, not SHUM's profile: the Art page
+describes the studio as `a new media art studio`.
 
 ## Operating Context
 
@@ -61,17 +64,17 @@ The first version is English-only, light-theme, static, and responsive for
 desktop and mobile. It will initially be published through GitHub Pages only
 after separate owner approval.
 
-The first version contains the home page, `/development`, four detailed product
-cases, and AI Video Production inside `/development`. Art Projects, Education &
+The first version contains the home page, `/ai`, four detailed product
+cases, and AI Video Production inside `/ai`. Art Projects, Education &
 Speaking, and Blog are visible directions but remain unavailable until later.
 
 ## Capabilities and Constraints
 
-- Home routes visitors to AI Development, Art Projects, Education & Speaking,
+- Home routes visitors to AI Solutions, Art Projects, Education & Speaking,
   and Blog.
-- AI Development is active in the first version; the other three directions use
+- AI Solutions is active in the first version; the other three directions use
   accessible unavailable-state modal behavior without changing the URL.
-- Primary navigation contains Home, AI Development, and Contact.
+- Primary navigation contains Home, AI Solutions, and Contact.
 - The first version has no language or theme switcher.
 - CV is one action, not a menu: a single `CV` button downloads the AI Developer
   PDF. Creative Director and Educator & Speaker CVs stay planned until their

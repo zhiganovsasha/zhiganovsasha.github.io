@@ -18,14 +18,14 @@ interface Props {
 const { title, role, pageTitle, rainbowTitle = true, clientLogo, clientName, clientContext } = Astro.props;
 ---
 
-<Base title={pageTitle} current="development">
+<Base title={pageTitle} current="ai">
   <article class="case">
     <ReadingProgress container=".case" />
 
     <header class="case-head">
       <div class="wrap">
         <nav class="breadcrumb" aria-label="Breadcrumb">
-          <BackLink href="/development" label="Back to AI Development" />
+          <BackLink href="/ai" label="Back to AI Solutions" />
         </nav>
         <div class="case-title-row">
           <h1 class:list={['display', 'case-title', { 'rainbow-gradient': rainbowTitle }]}>{title}</h1>
