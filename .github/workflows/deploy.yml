@@ -29,8 +29,10 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v6
 
+      # `npm ci` installs exactly what package-lock.json pins, so a deploy
+      # never picks up an unexpected dependency version.
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Install Chromium for Playwright
         run: npx playwright install --with-deps chromium
