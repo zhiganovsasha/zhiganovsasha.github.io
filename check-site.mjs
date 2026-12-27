@@ -80,10 +80,10 @@ const resp = await page.request.get(base + '/cv/Alexander-Zhiganov-CV-AI-Develop
 check('CV PDF 200', resp.status() === 200);
 
 // Active nav state
-await page.goto(base + '/development');
+await page.goto(base + '/ai');
 check(
-  'AI Development aria-current',
-  (await page.getAttribute('.main-nav a[href="/development"]', 'aria-current')) === 'page'
+  'AI Solutions aria-current',
+  (await page.getAttribute('.main-nav a[href="/ai"]', 'aria-current')) === 'page'
 );
 
 // Anchor card to video section
@@ -119,13 +119,13 @@ const mailto = await page.locator('a[href^="mailto:"]').count();
 check('no mailto links anywhere', mailto === 0);
 
 // Case study back link (unified BackLink component, DESIGN.md §11)
-await page.goto(base + '/development/blob-tracker');
-const backLink = page.getByRole('link', { name: 'Back to AI Development' });
+await page.goto(base + '/ai/blob-tracker');
+const backLink = page.getByRole('link', { name: 'Back to AI Solutions' });
 const backLinkCount = await backLink.count();
 check('case study has a back link', backLinkCount === 1, String(backLinkCount));
 if (backLinkCount === 1) {
   await backLink.click();
-  check('back link returns to /development', page.url() === base + '/development', page.url());
+  check('back link returns to /ai', page.url() === base + '/ai', page.url());
 }
 
 // Mobile: dialog opens on tap
@@ -218,7 +218,7 @@ check('page reserves the bar height', parseFloat(barBottom.reserved) >= 44, barB
 
 // Sticky in-page nav on case studies: an anchor target must land below it,
 // not underneath it (the nav wraps to several rows on phones).
-await mob.goto(base + '/development/shum-brain');
+await mob.goto(base + '/ai/shum-brain');
 await mob.click('.brain-nav a:nth-child(3)');
 await mob.waitForTimeout(600);
 const anchorLanding = await mob.evaluate(() => {
@@ -247,7 +247,7 @@ await page.goto(base + '/education');
 check('education page loads', page.url() === base + '/education');
 
 // Middle dot check across pages
-for (const p of ['/', '/development', '/development/shum-brain', '/development/studio-shum-ru', '/development/shum-telegram-assistant', '/development/blob-tracker', '/development/market-data-research', '/education', '/art', '/art/shum', '/blog']) {
+for (const p of ['/', '/ai', '/ai/shum-brain', '/ai/studio-shum-ru', '/ai/shum-telegram-assistant', '/ai/blob-tracker', '/ai/market-data-research', '/education', '/art', '/art/shum', '/blog']) {
   await page.goto(base + p);
   const text = await page.evaluate(() => document.body.innerText);
   check(`no middle dot on ${p}`, !text.includes('·'));

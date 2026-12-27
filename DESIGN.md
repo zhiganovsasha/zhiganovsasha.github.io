@@ -64,7 +64,7 @@ Elevation is achieved purely through tone steps, spatial padding, and scale — 
 - **`--bg-canvas` (`#f6f6f7`)**: The foundational page background.
 - **`--bg-surface` (`#ffffff`)**: Elevated surfaces (catalog cards, content containers, modals).
 - **`--bg-sunken` (`#ececee`)**: Sunken fields, code blocks, quote containers, tool wells, and ghost button fills.
-- **`--ink` (`#0b0b0b`)**: Two dark surfaces only, each a deliberate full stop: the site footer, and the statement band on `/development`. A dark surface in the middle of a content page is a one-off device, not a general section style.
+- **`--ink` (`#0b0b0b`)**: Two dark surfaces only, each a deliberate full stop: the site footer, and the statement band on `/ai`. A dark surface in the middle of a content page is a one-off device, not a general section style.
 
 ### Rules of Flat Surfaces
 - **No drop shadows in resting state**: Box shadows are strictly reserved for genuine floating overlays (system dialog modals and the PhotoSwipe fullscreen bar).
@@ -92,14 +92,14 @@ All typography across the site strictly adheres to the canonical fluid steps def
 3. **`--type-lead` (`clamp(20px, 1.1rem + 0.55vw, 24px)`)**: Lede introductions, pull statements, card titles (`h3`), dialog titles.
 4. **`--type-heading` (`clamp(32px, 3.6vw, 48px)`)**: Section headings (`h2`), catalog direction titles, key metric numbers.
 5. **`--type-display` (`clamp(36px, 7.4vw, 108px)`)**: Hero title (`h1`), case study hero titles (`.display`).
-6. **`--type-statement` (`clamp(36px, 5.6vw, 86px)`)**: One use only, the statement band on `/development`. Sits below the hero title and above section headings; it exists so a full-sentence statement can be set as a monument without borrowing the `h1` size.
+6. **`--type-statement` (`clamp(36px, 5.6vw, 86px)`)**: One use only, the statement band on `/ai`. Sits below the hero title and above section headings; it exists so a full-sentence statement can be set as a monument without borrowing the `h1` size.
 
 ### Typographic Rules & Font Families
 - **Inter Variable**: Applied for all editorial text, headings, interface buttons, tables, and captions.
 - **Medeo Sans (Russian pages)**: Every page rendered with `lang="ru"` (currently the blog hub and Russian blog posts; later the full Russian version of the site) is set in Medeo Sans via `html[lang='ru'] { --font: var(--font-ru) }` in `global.css`. Medeo Sans is a variable font (wght 100–900, opsz 14–32, regular and italic), self-hosted in `public/fonts/` under SIL OFL 1.1 (license kept at `public/fonts/OFL.txt`, source: plecido.com/font/ru). Inter Variable remains the fallback and stays the text font on English pages. The Sans file is preloaded only on `lang="ru"` pages in `Base.astro`. Owner decision approved 2026-12-03 after local review; this rule covers all current and future Russian-language pages.
 - **IBM Plex Mono**: Exclusively reserved for real computer code, terminal commands, file paths, variables, and technical identifiers. Never use mono for regular UI labels or badges.
 - **No Arbitrary Font Sizes**: Do not declare ad-hoc pixel font sizes (e.g. `12px`, `15px`, `22px`, `28px`). Always reference the named fluid CSS variables. A new role gets a named token in `global.css` and an entry in this list; it never appears as an inline `clamp()` in a page or component.
-- **Statement Band (owner decision, 2026-12-06)**: On `/development` the line "A year ago, I had never written code. Today, I build and run my own production apps, bots, and AI agents." is the only place where a full-width `--ink` band, `--type-statement`, and extra vertical padding (`clamp(72px, 10vw, 140px)`) appear together. The band is what turns the sentence into the page's turning point before the skills list. It is not a reusable "dark section" component and does not extend to other pages without a new owner decision.
+- **Statement Band (owner decision, 2026-12-06)**: On `/ai` the line "A year ago, I had never written code. Today, I build and run my own production apps, bots, and AI agents." is the only place where a full-width `--ink` band, `--type-statement`, and extra vertical padding (`clamp(72px, 10vw, 140px)`) appear together. The band is what turns the sentence into the page's turning point before the skills list. It is not a reusable "dark section" component and does not extend to other pages without a new owner decision.
 - **Optical Glyph Scaling Exception**: Relative font sizes in `em` (e.g. `font-size: 0.85em`) are permitted solely for optical compensation of inline icons or arrows (`↗`) within a link block to maintain visual balance with adjacent text.
 
 ---
@@ -162,10 +162,10 @@ Rainbow spectrum gradients are a distinctive signature element of the site, but 
 
 ### Permitted Placements
 1. **Home Hero Statement Accent**: Applied only to the text phrase `art, technology, and AI`.
-2. **Case Study Titles**: Case studies in `/development/*` with `rainbowTitle: true`.
+2. **Case Study Titles**: Case studies in `/ai/*` with `rainbowTitle: true`.
 3. **Art Section Headings**: All `h1` headings across the `/art/*` section (including the Art hub `/art`, Photography catalog `/art/photography`, individual photo collections `/art/photography/*`, and Licensing `/art/photography/licensing`) must feature the signature rainbow gradient (`var(--grad-spectrum)`).
 4. **Header Brand & Navigation Hover**: Dual-layer cross-fade on brand name and navigation items upon pointer hover.
-5. **Reading Progress Bar**: The fixed scroll-progress bar at the top of blog article pages (`/blog/*`) and development case study pages (`/development/*`) is filled with `var(--grad-spectrum)` and animated with the existing `rainbow-shimmer` keyframes. The randomizer script gives each page load a different palette.
+5. **Reading Progress Bar**: The fixed scroll-progress bar at the top of blog article pages (`/blog/*`) and AI Solutions case study pages (`/ai/*`) is filled with `var(--grad-spectrum)` and animated with the existing `rainbow-shimmer` keyframes. The randomizer script gives each page load a different palette.
 6. **Active Section Label (phones, owner decision 2026-12-10)**: In the fixed bottom section bar (§11a) the current section's letters themselves carry the palette, via `background-clip: text`. There is no edge rule and no underline. Because the spectrum's yellow (`#feda75`, 1.35:1) and sky (`#38bdf8`, 2.14:1) cannot carry 13px letters on white, text uses the derived `--grad-1t…--grad-7t` stops, which `Base.astro` recomputes from whichever theme it picks so every stop clears 4.6:1. The same derived stops are the only permitted rainbow for any text smaller than `--type-lead`.
 
 ### Prohibited Placements

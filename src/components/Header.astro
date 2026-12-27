@@ -2,7 +2,7 @@
 import { statSync } from 'node:fs';
 
 interface Props {
-  current?: 'home' | 'development' | 'art' | 'education' | 'contact' | 'blog';
+  current?: 'home' | 'ai' | 'art' | 'education' | 'contact' | 'blog';
 }
 
 const { current } = Astro.props;
@@ -46,10 +46,10 @@ const cvs = [
 
 /* Bottom bar composition (owner decision 2026-12-10): five sections, Art
    exactly in the middle, Contact lives here and never in the header.
-   `AI` is the header-only short label for AI Development, the same
+   `AI` is the header-only short label for AI Solutions, the same
    simplification as `Talks` for Education & Speaking. */
 const sections = [
-  { key: 'development', label: 'AI', href: '/development' },
+  { key: 'ai', label: 'AI', href: '/ai' },
   { key: 'education', label: 'Talks', href: '/education' },
   { key: 'art', label: 'Art', href: '/art' },
   { key: 'blog', label: 'Blog', href: '/blog' },
@@ -64,10 +64,10 @@ const sections = [
       <nav class="main-nav" aria-label="Primary">
         <a href="/" data-text="Home" aria-current={current === 'home' ? 'page' : undefined}>Home</a>
         <a
-          href="/development"
-          data-text="AI Development"
-          aria-current={current === 'development' ? 'page' : undefined}
-          >AI Development</a
+          href="/ai"
+          data-text="AI Solutions"
+          aria-current={current === 'ai' ? 'page' : undefined}
+          >AI Solutions</a
         >
         <a href="/art" data-text="Art" aria-current={current === 'art' ? 'page' : undefined}>Art</a>
         <a

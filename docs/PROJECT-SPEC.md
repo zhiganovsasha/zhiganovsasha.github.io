@@ -43,6 +43,20 @@
 
 `Working at the intersection of art, technology, and AI.`
 
+Текст шапки страницы `/art` (утверждён владельцем 25 декабря 2026 года):
+
+`Photography came first. It gave me light and patience. Video production added a
+crew and a budget. Then came music. In 2023 I co-founded SHUM, a new media art
+studio that builds physical objects, installations, and digital content.`
+
+`In 2027 I start my solo practice as a multidisciplinary contemporary artist.`
+
+Этот текст заменил на `/art` прежние абзацы про `intersection of art,
+technology, and AI` и про прямое наблюдение перед началом работы. Сама
+поддерживающая формулировка остаётся: главная страница говорит
+`I bring ideas to life across art, technology, and AI`. Абзац про 2027 год
+обозначает переход к сольной практике и не отменяет участие в SHUM.
+
 Формулировка о переезде и доступности:
 
 `Relocating to the UAE in November 2026. Open to opportunities in this country and remote worldwide!`
@@ -68,6 +82,10 @@
 - `New Media`
 - `Multimedia`
 
+Запрет на `New Media` относится к заголовку и самоописанию Александра. Профиль
+студии этим запретом не ограничен: на `/art` допустима формулировка
+`a new media art studio` как описание того, что делает SHUM.
+
 Официальные исторические титры проектов можно оставить на внешних источниках,
 например на YouTube, но не нужно воспроизводить их отдельным блоком на сайте.
 
@@ -90,9 +108,9 @@
 В первую версию входят:
 
 - главная страница;
-- `/development`;
+- `/ai`;
 - четыре подробные страницы проектов;
-- раздел AI Video Production внутри `/development`;
+- раздел AI Video Production внутри `/ai`;
 - адаптивная версия;
 - английский контент;
 - светлая тема.
@@ -133,7 +151,7 @@
 
 Главная страница состоит только из hero-блока и индекса направлений. Цитата
 `A year ago, I had never written code...` и раздел `My favorite agent skills`
-относятся к направлению AI Development и размещаются на странице `/development`,
+относятся к направлению AI Solutions и размещаются на странице `/ai`,
 а не на главной.
 
 Основной вопрос:
@@ -144,7 +162,7 @@
 
 | Название | Путь | Состояние в первой версии |
 |---|---|---|
-| AI Development | `/development` | Активно |
+| AI Solutions | `/ai` | Активно |
 | Art Projects | `/art` | Недоступно |
 | Education & Speaking | `/education` | Недоступно |
 | Blog | `/blog` | Недоступно |
@@ -170,14 +188,14 @@
 Навигация первой версии (утверждённый состав после добавления разделов `Education & Speaking` и `Art`):
 
 - Home (`/`)
-- AI Development (`/development`)
+- AI Solutions (`/ai`)
 - Art (`/art`)
 - Talks (`/education`)
 - Contact (`#contact`)
 
 В шапке ссылка на раздел `/education` осознанно называется `Talks`, тогда как на главной странице в карточке направлений и в заголовке `h1` самой страницы используется полное название `Education & Speaking`. Эта разница утверждена владельцем 30 ноября 2026 года специально для упрощения и компактности шапки сайта.
 
-По той же причине в мобильной панели раздел `/development` подписан коротко `AI`. На самой странице и в карточке главной остаётся `AI Development`. Решение принято 10 декабря 2026 года.
+По той же причине в мобильной панели раздел `/ai` подписан коротко `AI`. На самой странице и в карточке главной остаётся `AI Solutions`. Решение принято 10 декабря 2026 года.
 
 ### Мобильная шапка и нижняя панель (10 декабря 2026)
 
@@ -236,15 +254,17 @@ Email показывается обычным копируемым тексто�
 
 Временный файл `E:\ai-job-search-uae-ai\cv\Resume_Master.pdf` из более ранней версии спеки больше не используется.
 
-## 9. AI Development
+## 9. AI Solutions
 
 Публичный путь:
 
-`/development`
+`/ai`
 
 Заголовок страницы:
 
-`AI Development`
+`AI Solutions`
+
+До 27 декабря 2026 года раздел назывался `AI Development` и находился на `/development` (переименование по решению владельца от 27 декабря 2026 года). Старые адреса `/development` и `/development/<кейс>` сохранены как статичные страницы-редиректы (meta refresh, canonical, noindex) на соответствующие адреса `/ai` и `/ai/<кейс>`: GitHub Pages не поддерживает серверные 301-редиректы. Вся внутренняя навигация использует только новые адреса `/ai`.
 
 Страница является каталогом карточек проектов. Карточка содержит:
 
@@ -264,15 +284,15 @@ Email показывается обычным копируемым тексто�
 
 Подробные маршруты:
 
-- `/development/shum-telegram-assistant`
-- `/development/studio-shum-ru`
-- `/development/blob-tracker`
-- `/development/shum-brain`
+- `/ai/shum-telegram-assistant`
+- `/ai/studio-shum-ru`
+- `/ai/blob-tracker`
+- `/ai/shum-brain`
 
-AI Video Production остаётся разделом внутри `/development` и не получает
+AI Video Production остаётся разделом внутри `/ai` и не получает
 отдельный маршрут.
 
-На странице `/development` также размещаются:
+На странице `/ai` также размещаются:
 
 - цитата `A year ago, I had never written code. Today, I build and run my own
   production apps, bots, and AI agents.`;
@@ -426,7 +446,7 @@ AI Video Production остаётся разделом внутри `/development
 
 ## 14. AI Video Production
 
-Это отдельный раздел внутри `/development`, а не карточка с подробной страницей.
+Это отдельный раздел внутри `/ai`, а не карточка с подробной страницей.
 Раздел оформлен как листаемая галерея кейсов: два столбика (слева название и
 тексты кейса, справа встроенное видео), под столбиками по центру стрелки
 назад и вперёд для перелистывания кейсов. Правый столбик с видео закреплён

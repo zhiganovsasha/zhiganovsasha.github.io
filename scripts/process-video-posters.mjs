@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Generates the click-to-load posters for the AI Video Production cases on
-// /development. VideoFacade shows these instead of an embedded player, so
+// /ai. VideoFacade shows these instead of an embedded player, so
 // they must be regenerated whenever a case video changes.
 //
 //   node scripts/process-video-posters.mjs
@@ -15,9 +15,9 @@ import sharp from 'sharp';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
-const OUT_DIR = path.join(ROOT, 'public', 'images', 'development', 'video');
+const OUT_DIR = path.join(ROOT, 'public', 'images', 'ai', 'video');
 
-// slug must match the poster filenames used in src/pages/development/index.astro
+// slug must match the poster filenames used in src/pages/ai/index.astro
 const CASES = [
   { slug: 'kirigami', videoId: 'GHEVjcgCb8M' },
   { slug: 'rubberized', videoId: '9HRzqbhamd0' },
