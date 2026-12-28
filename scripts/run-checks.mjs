@@ -6,6 +6,14 @@
 //
 // It starts `astro preview` on a free port, waits for it to answer, runs the
 // checks, and always shuts the server down. Exits non-zero if any check fails.
+//
+// Astro 7 changed how `astro preview` runs: it now hands the server to a
+// background process and guards it with a lock file, so "already running"
+// short-circuits to a message instead of serving a second build, and killing
+// the spawned process no longer stops the server. `--ignore-lock` keeps the
+// server in the foreground, tied to the process this script owns, which is why
+// it is passed below. Without it a leftover server from an earlier run made
+// every following run fail with "Preview server did not start".
 import { spawn } from 'node:child_process';
 import net from 'node:net';
 import path from 'node:path';
@@ -62,10 +70,14 @@ async function waitForServer(timeoutMs = 60000) {
   return false;
 }
 
-const preview = spawn(bin('astro'), ['preview', '--port', String(port), '--host', '127.0.0.1'], {
-  cwd: projectRoot,
-  stdio: ['ignore', 'ignore', 'pipe'],
-});
+const preview = spawn(
+  bin('astro'),
+  ['preview', '--port', String(port), '--host', '127.0.0.1', '--ignore-lock'],
+  {
+    cwd: projectRoot,
+    stdio: ['ignore', 'ignore', 'pipe'],
+  },
+);
 let previewErrors = '';
 preview.stderr.on('data', (chunk) => {
   previewErrors += chunk.toString();
