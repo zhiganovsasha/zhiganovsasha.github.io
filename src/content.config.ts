@@ -1,4 +1,7 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+// `z` moved out of `astro:content` in Astro 7: the old export is deprecated
+// and disappears in Astro 8, so the schema library comes from `astro/zod`.
+import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 
 export const PHOTO_COLLECTION_SLUGS = [

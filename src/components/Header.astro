@@ -1,5 +1,6 @@
 ---
 import { statSync } from 'node:fs';
+import { publicDir } from 'astro:config/server';
 
 interface Props {
   current?: 'home' | 'ai' | 'art' | 'education' | 'contact' | 'blog';
@@ -17,8 +18,11 @@ const fmtBytes = (bytes: number) =>
 const aiPdf = 'Alexander-Zhiganov-CV-AI-Developer.pdf';
 const creativePdf = 'Alexander-Zhiganov-CV-Creative-Director.pdf';
 
-const aiSize = fmtBytes(statSync(new URL(`../../public/cv/${aiPdf}`, import.meta.url)).size);
-const creativeSize = fmtBytes(statSync(new URL(`../../public/cv/${creativePdf}`, import.meta.url)).size);
+/* The files are located through Astro's public directory, not through
+   import.meta.url: since Astro 7 this component is bundled into a chunk under
+   dist/, so import.meta.url points inside the output instead of src/components. */
+const aiSize = fmtBytes(statSync(new URL('cv/' + aiPdf, publicDir)).size);
+const creativeSize = fmtBytes(statSync(new URL('cv/' + creativePdf, publicDir)).size);
 
 /* CV menu (owner decision 2026-12-10, revised the same day): the button opens
    a list instead of downloading one file, because two live formats now exist.
